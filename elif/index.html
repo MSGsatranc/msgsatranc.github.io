@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elif'le Satranç Öğren</title>
+<meta name="claude:search" content="Çocuklar için sesli ve görsel satranç dersi paneli. Çizgi film kahramanı Elif ormanda çocuğa adıyla seslenir, tahta üzerinde ders anlatır, alıştırma ve soru sorar, ödev verir. Başlangıç seviyesini Elif, sonraki seviyeyi ablası anlatır; veliler için ilerleme raporu vardır.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff8ec,#14241a);--ink:light-dark(#2b1d10,#f6efe2);--soft:light-dark(#6b5a48,#c9bba6);--leaf:light-dark(#1f6b3a,#7fd39a);--sun:#ffc83d;--berry:#e4573d;--card:light-dark(#ffffff,#1d3325);--line:light-dark(#ecdcc2,#2f4a38);--lt:#f3e3c3;--dk:#8a5a36}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,.sq:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.btn{min-height:44px;padding:10px 18px;border-radius:999px;border:0;background:var(--leaf);color:#fff;font-weight:700}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn.sun{background:var(--sun);color:#2b1d10}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--leaf);color:#fff}
+.top .wrap{display:flex;align-items:center;gap:12px;min-height:60px;flex-wrap:wrap}
+.top h1{font-size:26px;flex:1}
+.chip{background:rgba(255,255,255,.18);border-radius:999px;padding:6px 14px;font-weight:700}
+.top .btn{background:#fff;color:var(--leaf);min-height:40px;padding:6px 14px}
+</style>
+<header class="top"><div class="wrap">
+  <h1>Elif'le Satranç Öğren</h1>
+  <span class="chip" id="whoChip">Hoş geldin!</span>
+  <button class="btn" id="reportBtn">Veli raporu</button>
+</div></header>
+
+<style>
+.hero{position:relative;background:#2f6b33 url(orman.webp) center/cover;min-height:360px;display:flex;align-items:flex-end;overflow:hidden}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.05),rgba(0,0,0,.35))}
+.hero .wrap{position:relative;z-index:1;width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:12px}
+.elif{height:340px;justify-self:end;filter:drop-shadow(0 8px 12px rgba(0,0,0,.35));transform-origin:bottom center}
+.elif.talk{animation:bob .6s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-6px) rotate(-1deg)}}
+.bubble{background:#fff;color:#2b1d10;border-radius:22px;padding:18px 20px;margin-bottom:60px;max-width:560px;justify-self:end;box-shadow:0 10px 30px rgba(0,0,0,.25);position:relative}
+.bubble::after{content:"";position:absolute;right:-14px;bottom:26px;border:14px solid transparent;border-left-color:#fff;border-right:0}
+.bubble .who{font:800 15px "Baloo 2",sans-serif;color:var(--berry)}
+.bubble p{margin:4px 0 10px;font-size:18px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.inp{min-height:44px;font-size:16px;padding:8px 14px;border-radius:14px;border:2px solid #e0cfae;background:#fffdf7;color:#2b1d10;flex:1}
+.mic{width:44px;height:44px;border-radius:50%;border:2px solid #e0cfae;background:#fff;display:grid;place-items:center}
+.mic.on{background:var(--berry);border-color:var(--berry)}
+.mic svg{width:20px;height:20px}
+.spk{border:0;background:none;color:var(--leaf);font-weight:700;padding:6px 0;min-height:32px}
+@media(max-width:700px){.hero .wrap{grid-template-columns:1fr}.elif{height:220px;justify-self:center;order:-1}.bubble{margin:0 0 16px;justify-self:stretch}.bubble::after{display:none}}
+</style>
+<section class="hero" aria-label="Elif'in ormanı"><div class="wrap">
+  <div class="bubble" id="bubble">
+    <div class="who" id="speaker">Elif</div>
+    <p id="say">Merhaba! Ben Elif. Seninle satranç öğrenmek istiyorum. Senin adın ne?</p>
+    <div class="row" id="nameRow">
+      <input class="inp" id="nameInp" placeholder="Adını yaz" maxlength="24" autocomplete="off">
+      <button class="mic" id="nameMic" title="Söyle" hidden><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-2.1A7 7 0 0 0 19 12z"/></svg></button>
+      <button class="btn sun" id="nameGo">Tanış</button>
+    </div>
+    <button class="spk" id="sayAgain" hidden>Tekrar dinle</button>
+  </div>
+  <img class="elif" id="elifImg" src="elif.webp" alt="Elif">
+</div></section>
+
+<style>
+.sec{padding:32px 0}
+.sec h2{font-size:34px;margin-bottom:6px}
+.sub{color:var(--soft);margin:0 0 18px}
+.path{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.lv{display:flex;align-items:center;gap:12px;margin:24px 0 12px}
+.lv img,.lv .av{width:54px;height:54px;border-radius:50%;background:#fff;object-fit:cover;object-position:top}
+.lv .av{display:grid;place-items:center;background:var(--berry);color:#fff;font:800 20px "Baloo 2"}
+.lv h3{font-size:24px}
+.ls{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:14px;text-align:left;color:var(--ink);min-height:96px;display:flex;flex-direction:column;gap:4px}
+.ls b{font:700 19px "Baloo 2",sans-serif}
+.ls small{color:var(--soft)}
+.ls.done{border-color:var(--leaf)}
+.ls.done small{color:var(--leaf);font-weight:700}
+.ls[disabled]{opacity:.5;cursor:not-allowed}
+.hw{background:var(--sun);color:#2b1d10;border-radius:20px;padding:16px 18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.hw p{margin:0;flex:1;font-weight:700}
+</style>
+<section class="sec"><div class="wrap">
+  <h2>Ders yolun</h2>
+  <p class="sub">Önce Elif başlangıç derslerini anlatır. Hepsini bitirince ablasıyla tanışırsın.</p>
+  <div id="hwBox"></div>
+  <div class="lv"><img src="elif.webp" alt=""><h3>1. Seviye: Elif'le başlangıç</h3></div>
+  <div class="path" id="path1"></div>
+  <div class="lv"><span class="av">A</span><h3>2. Seviye: Abla ile devam</h3></div>
+  <div class="path" id="path2"></div>
+</div></section>
+
+<style>
+.lesson{background:light-dark(#f3ead9,#10200f);border-top:4px solid var(--leaf)}
+.lgrid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:820px){.lgrid{grid-template-columns:1fr}}
+.board{display:grid;grid-template-columns:22px repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr)) 22px;aspect-ratio:1/1;max-width:560px;width:100%;background:#6b4226;border-radius:14px;padding:10px 10px 6px 6px;box-shadow:0 12px 30px rgba(0,0,0,.2)}
+.sq{position:relative;border:0;padding:0;display:grid;place-items:center;font-size:clamp(22px,5.4vw,46px);line-height:1;transition:background .25s}
+.sq.l{background:var(--lt)}.sq.d{background:var(--dk)}
+.sq.hi::after{content:"";position:absolute;inset:3px;border-radius:6px;background:rgba(228,87,61,.55);animation:pulse 1.2s ease-in-out infinite alternate}
+.sq.ok::after{content:"";position:absolute;inset:3px;border-radius:6px;background:rgba(31,140,70,.6)}
+.sq.no{animation:shake .3s}
+@keyframes pulse{from{opacity:.45}to{opacity:1}}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.pc{position:relative;z-index:1}
+.pc.w{color:#fffaf0;text-shadow:0 0 2px #3a2614,0 0 1px #3a2614,0 2px 3px rgba(0,0,0,.4)}
+.pc.b{color:#1d140c;text-shadow:0 1px 1px rgba(255,255,255,.35)}
+.lab{display:grid;place-items:center;color:#f3e3c3;font:700 13px Nunito,sans-serif}
+.panel{background:var(--card);border-radius:22px;padding:20px;border:2px solid var(--line)}
+.panel .who{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.panel .who img,.panel .who .av{width:46px;height:46px;border-radius:50%;object-fit:cover;object-position:top;background:#fff}
+.panel .who .av{display:grid;place-items:center;background:var(--berry);color:#fff;font:800 18px "Baloo 2"}
+.panel h3{font-size:26px}
+.ltext{font-size:19px;min-height:84px;margin:8px 0 14px}
+.steps{display:flex;gap:6px;margin-bottom:12px}
+.steps i{height:6px;flex:1;border-radius:4px;background:var(--line)}
+.steps i.on{background:var(--leaf)}
+.opts{display:grid;gap:8px;margin:6px 0 12px}
+.opt{min-height:48px;border-radius:14px;border:2px solid var(--line);background:transparent;color:var(--ink);text-align:left;padding:10px 14px;font-weight:700}
+.opt.right{background:var(--leaf);border-color:var(--leaf);color:#fff}
+.opt.wrong{background:var(--berry);border-color:var(--berry);color:#fff}
+.fb{font-weight:800;min-height:26px;color:var(--leaf)}
+</style>
+<section class="sec lesson" id="lessonSec" hidden><div class="wrap">
+  <div class="lgrid">
+    <div class="board" id="board" role="grid" aria-label="Satranç tahtası"></div>
+    <div class="panel">
+      <div class="who" id="lWho"></div>
+      <h3 id="lTitle"></h3>
+      <div class="steps" id="lSteps"></div>
+      <p class="ltext" id="lText"></p>
+      <div class="opts" id="lOpts"></div>
+      <p class="fb" id="lFb"></p>
+      <div class="row">
+        <button class="btn alt" id="lBack">Derslere dön</button>
+        <button class="btn alt" id="lHear">Dinle</button>
+        <button class="btn" id="lNext">Devam</button>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.ask{background:var(--leaf);color:#fff}
+.ask .sub{color:#d9f2e0}
+.chat{background:rgba(0,0,0,.18);border-radius:20px;padding:14px;max-height:340px;overflow:auto;display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.msg{max-width:86%;padding:10px 14px;border-radius:16px;font-size:17px}
+.msg.me{align-self:flex-end;background:var(--sun);color:#2b1d10}
+.msg.el{align-self:flex-start;background:#fff;color:#2b1d10}
+.ask .inp{border-color:transparent}
+</style>
+<section class="sec ask"><div class="wrap">
+  <h2>Elif'e soru sor</h2>
+  <p class="sub">Satrançla ilgili ne merak ediyorsan yaz ya da söyle. Elif cevap verir ve sesli okur.</p>
+  <div class="chat" id="chat" aria-live="polite"></div>
+  <form class="row" id="askForm">
+    <input class="inp" id="askInp" placeholder="Örneğin: At nasıl gider?" autocomplete="off">
+    <button class="mic" type="button" id="askMic" title="Söyle" hidden><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-2.1A7 7 0 0 0 19 12z"/></svg></button>
+    <button class="btn sun" type="submit">Sor</button>
+  </form>
+  <p class="sub" id="askNote" style="margin-top:10px"></p>
+</div></section>
+
+<style>
+.rep{position:fixed;inset:0;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:16px;z-index:9}
+.rep[hidden]{display:none}
+.rep .box{background:var(--card);color:var(--ink);border-radius:22px;padding:22px;max-width:520px;width:100%;max-height:90vh;overflow:auto}
+.rep pre{white-space:pre-wrap;font:15px/1.5 Nunito,sans-serif;background:var(--bg);border-radius:14px;padding:12px}
+footer{padding:24px 0;color:var(--soft);font-size:14px}
+</style>
+<div class="rep" id="rep" hidden><div class="box">
+  <h3 style="font-size:26px">Veli raporu</h3>
+  <pre id="repText"></pre>
+  <div class="row"><button class="btn" id="repCopy">Kopyala</button><button class="btn alt" id="repClose">Kapat</button></div>
+</div></div>
+
+<footer><div class="wrap">msgsatranc.com için deneme paneli. Ses, tarayıcıdaki hazır bir sesle okunur; çizgi filmdeki Elif sesi siteye taşındığında değişecek.</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const F='abcdefgh';
+const G={K:'♔',Q:'♕',R:'♖',B:'♗',N:'♘',P:'♙',k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'};
+const sqs=[];for(let r=8;r>=1;r--)for(let f=0;f<8;f++)sqs.push(F[f]+r);
+const fi=s=>F.indexOf(s[0]),ri=s=>+s[1];
+const on=(f,r)=>f>=0&&f<8&&r>=1&&r<=8;
+const ray=(s,dirs,max=7)=>{const o=[];for(const[df,dr]of dirs){let f=fi(s),r=ri(s);for(let i=0;i<max;i++){f+=df;r+=dr;if(!on(f,r))break;o.push(F[f]+r)}}return o};
+const ST=[[1,0],[-1,0],[0,1],[0,-1]],DG=[[1,1],[1,-1],[-1,1],[-1,-1]];
+const MV={R:s=>ray(s,ST),B:s=>ray(s,DG),Q:s=>ray(s,ST.concat(DG)),K:s=>ray(s,ST.concat(DG),1),
+ N:s=>[[1,2],[2,1],[2,-1],[1,-2],[-1,-2],[-2,-1],[-2,1],[-1,2]].map(([a,b])=>[fi(s)+a,ri(s)+b]).filter(([f,r])=>on(f,r)).map(([f,r])=>F[f]+r),
+ P:s=>ri(s)===2?[s[0]+3,s[0]+4]:[s[0]+(ri(s)+1)]};
+const file=c=>[1,2,3,4,5,6,7,8].map(r=>c+r), rank=n=>F.split('').map(c=>c+n);
+const START={a1:'R',b1:'N',c1:'B',d1:'Q',e1:'K',f1:'B',g1:'N',h1:'R',a8:'r',b8:'n',c8:'b',d8:'q',e8:'k',f8:'b',g8:'n',h8:'r'};
+F.split('').forEach(c=>{START[c+2]='P';START[c+7]='p'});
+
+/* Lessons: steps {t, hi, pos}; then exercise {t, pos, target, need}; then quiz [{q, o, a, hi}]; homework {t, pos, target, need} */
+const L1=[
+ {id:'tahta',name:'Satranç tahtası',steps:[
+   {t:'Bak, bu bir satranç tahtası! Üzerinde tam 64 kare var.',hi:sqs},
+   {t:'Kareler sırayla dizilir: siyah, beyaz, siyah, beyaz...',hi:rank(1)},
+   {t:'Bunu hiç unutma: sağ alt köşedeki kare her zaman beyazdır!',hi:['h1']}],
+  ex:{t:'Haydi, sağ alt köşedeki beyaz kareye dokun.',target:['h1'],need:1},
+  quiz:[{q:'Satranç tahtasında kaç kare vardır?',o:['32','64','100'],a:1},{q:'Sağ alt köşedeki kare hangi renktir?',o:['Siyah','Beyaz'],a:1},{q:'Kareler hangi sırayla dizilir?',o:['Siyah, beyaz, siyah, beyaz','İki siyah, iki beyaz'],a:0}],
+  hw:{t:'Ödev: Tahtanın dört köşesindeki beyaz kareleri bul.',target:['h1','a8'],need:2}},
+ {id:'koord',name:'Karelerin adları',steps:[
+   {t:'Yukarıdan aşağı inen sıralara dikey sıra deriz. Harflerle adlandırılır: a, b, c... h.',hi:file('e')},
+   {t:'Yan yana duran sıralara yatay sıra deriz. Rakamlarla adlandırılır: 1, 2... 8.',hi:rank(4)},
+   {t:'Harf ile rakam birleşince karenin adı olur. Bu kare e4!',hi:['e4']}],
+  ex:{t:'Şimdi sen bul: d5 karesine dokun.',target:['d5'],need:1},
+  quiz:[{q:'Yanan kare hangisi?',o:['c3','f6','a1'],a:0,hi:['c3']},{q:'Dikey sıralar neyle adlandırılır?',o:['Harflerle','Rakamlarla'],a:0},{q:'Yanan kare hangisi?',o:['h8','g7','b2'],a:1,hi:['g7']}],
+  hw:{t:'Ödev: a1, e4 ve h8 karelerini bul.',target:['a1','e4','h8'],need:3}},
+ {id:'kale',name:'Kale',steps:[
+   {t:'Bu kale. Kale dimdik ve yan yana, düz çizgide gider.',pos:{d4:'R'},hi:MV.R('d4')},
+   {t:'İstediği kadar kare gidebilir, ama yolunda bir taş varsa üstünden atlayamaz.',pos:{d4:'R',d7:'p'},hi:['d5','d6','d7']}],
+  ex:{t:'Kalenin gidebileceği üç kareye dokun.',pos:{d4:'R'},target:MV.R('d4'),need:3},
+  quiz:[{q:'Kale nasıl gider?',o:['Çapraz','Düz: dikey ve yatay','L şeklinde'],a:1},{q:'Kale bir taşın üstünden atlayabilir mi?',o:['Evet','Hayır'],a:1}],
+  hw:{t:'Ödev: a1\'deki kalenin gidebileceği dört kare bul.',pos:{a1:'R'},target:MV.R('a1'),need:4}},
+ {id:'fil',name:'Fil',steps:[
+   {t:'Bu fil. Fil çapraz gider, hep kendi renginde kalır.',pos:{c1:'B'},hi:MV.B('c1')},
+   {t:'Tahtanın ortasındaki fil dört yöne de gidebilir.',pos:{e4:'B'},hi:MV.B('e4')}],
+  ex:{t:'e4\'teki filin gidebileceği üç kareye dokun.',pos:{e4:'B'},target:MV.B('e4'),need:3},
+  quiz:[{q:'Fil nasıl gider?',o:['Çapraz','Düz','L şeklinde'],a:0},{q:'Beyaz karedeki fil hangi renk karelerde dolaşır?',o:['Sadece beyaz','Siyah ve beyaz'],a:0}],
+  hw:{t:'Ödev: f1\'deki filin gidebileceği üç kareyi bul.',pos:{f1:'B'},target:MV.B('f1'),need:3}},
+ {id:'vezir',name:'Vezir',steps:[
+   {t:'Bu vezir, en güçlü taş! Hem kale gibi düz, hem fil gibi çapraz gider.',pos:{d4:'Q'},hi:MV.Q('d4')}],
+  ex:{t:'Vezirin gidebileceği dört kareye dokun.',pos:{d4:'Q'},target:MV.Q('d4'),need:4},
+  quiz:[{q:'Vezir nasıl gider?',o:['Sadece düz','Düz ve çapraz','Sadece çapraz'],a:1},{q:'En güçlü taş hangisi?',o:['Piyon','Vezir','At'],a:1}],
+  hw:{t:'Ödev: h1\'deki vezirin gidebileceği üç kareyi bul.',pos:{h1:'Q'},target:MV.Q('h1'),need:3}},
+ {id:'sah',name:'Şah',steps:[
+   {t:'Bu şah, en önemli taş. Her yöne gider ama sadece bir kare.',pos:{e4:'K'},hi:MV.K('e4')},
+   {t:'Şahımızı her zaman korumalıyız!',pos:{e1:'K'},hi:['e1']}],
+  ex:{t:'Şahın gidebileceği üç kareye dokun.',pos:{e4:'K'},target:MV.K('e4'),need:3},
+  quiz:[{q:'Şah bir hamlede kaç kare gider?',o:['Bir','İki','İstediği kadar'],a:0},{q:'En önemli taş hangisi?',o:['Vezir','Şah','Kale'],a:1}],
+  hw:{t:'Ödev: a1\'deki şahın gidebileceği bütün kareleri bul.',pos:{a1:'K'},target:MV.K('a1'),need:3}},
+ {id:'at',name:'At',steps:[
+   {t:'Bu at. At L harfi gibi gider: iki kare düz, bir kare yana.',pos:{d4:'N'},hi:MV.N('d4')},
+   {t:'At, taşların üstünden atlayabilen tek taştır!',pos:{g1:'N',f2:'P',g2:'P',h2:'P'},hi:MV.N('g1')}],
+  ex:{t:'Atın gidebileceği üç kareye dokun.',pos:{d4:'N'},target:MV.N('d4'),need:3},
+  quiz:[{q:'At nasıl gider?',o:['Düz','Çapraz','L şeklinde'],a:2},{q:'Taşların üstünden atlayabilen taş hangisi?',o:['At','Fil','Vezir'],a:0}],
+  hw:{t:'Ödev: b1\'deki atın gidebileceği bütün kareleri bul.',pos:{b1:'N'},target:MV.N('b1'),need:3}},
+ {id:'piyon',name:'Piyon',steps:[
+   {t:'Bu piyon. Piyon hep ileri gider, bir kare.',pos:{e3:'P'},hi:['e4']},
+   {t:'İlk hamlesinde isterse iki kare gidebilir.',pos:{e2:'P'},hi:['e3','e4']},
+   {t:'Ama taş alırken çapraz alır!',pos:{e4:'P',d5:'p'},hi:['d5']}],
+  ex:{t:'e2\'deki piyonun gidebileceği iki kareye dokun.',pos:{e2:'P'},target:['e3','e4'],need:2},
+  quiz:[{q:'Piyon nereye gider?',o:['İleri','Geri','Yana'],a:0},{q:'Piyon taşı nasıl alır?',o:['Düz','Çapraz'],a:1}],
+  hw:{t:'Ödev: d2\'deki piyonun gidebileceği kareleri bul.',pos:{d2:'P'},target:['d3','d4'],need:2}},
+ {id:'dizilis',name:'Taşları dizelim',steps:[
+   {t:'Oyun başında taşlar böyle dizilir. Beyazlar altta, siyahlar üstte.',pos:START,hi:rank(1).concat(rank(2))},
+   {t:'Beyaz vezir beyaz kareye, siyah vezir siyah kareye konur.',pos:START,hi:['d1','d8']}],
+  ex:{t:'Beyaz vezirin başladığı kareye dokun.',pos:START,target:['d1'],need:1},
+  quiz:[{q:'Beyaz vezir hangi karede başlar?',o:['d1','e1','d8'],a:0},{q:'Beyaz taşlar hangi tarafta?',o:['Altta','Üstte'],a:0}],
+  hw:{t:'Ödev: İki beyaz kalenin başladığı kareleri bul.',pos:START,target:['a1','h1'],need:2}}
+];
+const L2=[
+ {id:'rok',name:'Rok',ab:1,steps:[{t:'Rok, şah ile kalenin birlikte yaptığı özel bir hamledir. Kısa rokta şah g1\'e, kale f1\'e geçer.',pos:{e1:'K',h1:'R'},hi:['g1','f1']},{t:'Uzun rokta şah c1\'e, kale d1\'e geçer.',pos:{e1:'K',a1:'R'},hi:['c1','d1']}],
+  ex:{t:'Kısa rokta şahın gideceği kareye dokun.',pos:{e1:'K',h1:'R'},target:['g1'],need:1},
+  quiz:[{q:'Rok hangi iki taşla yapılır?',o:['Şah ve kale','Vezir ve fil'],a:0}],hw:{t:'Ödev: Uzun rokta kalenin gideceği kareyi bul.',pos:{e1:'K',a1:'R'},target:['d1'],need:1}},
+ {id:'mat',name:'Şah, mat ve pat',ab:1,steps:[{t:'Şaha saldırıya "şah" denir. Şah kaçamıyor, korunamıyorsa bu "mat"tır ve oyun biter.',pos:{h8:'k',g6:'K',a8:'R'},hi:['h8']},{t:'Sırası gelen tarafın hiç hamlesi yoksa ama şahı tehdit altında değilse bu "pat"tır, oyun berabere biter.',pos:{h8:'k',f7:'K',g6:'Q'},hi:['h8']}],
+  ex:{t:'Mat eden kaleye dokun.',pos:{h8:'k',g6:'K',a8:'R'},target:['a8'],need:1},
+  quiz:[{q:'Şah kaçamıyor ve korunamıyorsa ne olur?',o:['Pat','Mat'],a:1}],hw:{t:'Ödev: Pat örneğinde beyaz veziri bul.',pos:{h8:'k',f7:'K',g6:'Q'},target:['g6'],need:1}},
+ {id:'cat',name:'Çatal',ab:1,steps:[{t:'Çatal, bir taşın aynı anda iki taşa saldırmasıdır. Bak, at hem şaha hem kaleye saldırıyor!',pos:{c7:'N',e8:'k',a8:'r'},hi:['e8','a8']}],
+  ex:{t:'Çatal yapan ata dokun.',pos:{c7:'N',e8:'k',a8:'r'},target:['c7'],need:1},
+  quiz:[{q:'Çatal nedir?',o:['Bir taşın iki taşa birden saldırması','Taşın geri çekilmesi'],a:0}],hw:{t:'Ödev: Atın saldırdığı iki taşı bul.',pos:{c7:'N',e8:'k',a8:'r'},target:['e8','a8'],need:2}},
+ {id:'acmaz',name:'Açmaz ve şiş',ab:1,steps:[{t:'Açmazda arkadaki daha değerli taş yüzünden öndeki taş kımıldayamaz. Bak, at kımıldarsa şah açıkta kalır.',pos:{b5:'B',c6:'n',e8:'k'},hi:['c6','e8']},{t:'Şişte önce değerli taşa saldırılır, o kaçınca arkadaki taş alınır.',pos:{a4:'B',c6:'k',e8:'r'},hi:['c6','e8']}],
+  ex:{t:'Açmazdaki ata dokun.',pos:{b5:'B',c6:'n',e8:'k'},target:['c6'],need:1},
+  quiz:[{q:'Açmazdaki taş neden kımıldayamaz?',o:['Arkasındaki şah açıkta kalır','Yorulmuştur'],a:0}],hw:{t:'Ödev: Şiş örneğinde saldıran fili bul.',pos:{a4:'B',c6:'k',e8:'r'},target:['a4'],need:1}}
+];
+const ALL=L1.concat(L2);
+
+/* state */
+let st={name:'',done:{},scores:{},hw:null,hwDone:[]};
+const KEY='elif_panel_v1';
+let db=null,uid=null,tts=null,dict=null,sample=null;
+const loadLocal=()=>{try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v)st=Object.assign(st,v)}catch(e){}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}if(db&&uid){db.doc('data/users/'+uid+'/progress').set(JSON.parse(JSON.stringify(st))).catch(()=>{})}};
+loadLocal();
+
+/* speech */
+let lastSay='';
+const speak=(text,who)=>{lastSay=text;const img=$('elifImg');img.classList.add('talk');
+  if(!tts){setTimeout(()=>img.classList.remove('talk'),1500);return}
+  tts.speak(text,{language:'tr',voice:who==='abla'?'rounded':'airy',rate:.95}).catch(()=>{}).finally(()=>img.classList.remove('talk'))};
+const elifSays=(t,who)=>{$('say').textContent=t;$('speaker').textContent=who==='abla'?'Abla':'Elif';$('sayAgain').hidden=false;speak(t,who)};
+
+/* header + hero */
+const greet=()=>{
+  const n=st.name;$('whoChip').textContent=n?'Merhaba '+n+'!':'Hoş geldin!';
+  if(!n)return;
+  $('nameRow').hidden=true;
+  const next=L1.find(l=>!st.done[l.id]);
+  let t;
+  if(st.hw&&!st.hwDone.includes(st.hw))t='Merhaba '+n+'! Seni gördüğüme çok sevindim. Ödevini yaptın mı? Hadi birlikte bakalım!';
+  else if(next)t='Merhaba '+n+'! Bugün "'+next.name+'" dersini öğrenelim mi?';
+  else t='Harikasın '+n+'! Bütün derslerimi bitirdin. Artık seni ablamla tanıştırabilirim!';
+  elifSays(t);
+};
+$('nameGo').onclick=()=>{const v=$('nameInp').value.trim().replace(/\s+/g,' ');if(!v){$('nameInp').focus();return}
+  st.name=v.charAt(0).toLocaleUpperCase('tr')+v.slice(1);save();render();greet()};
+$('nameInp').onkeydown=e=>{if(e.key==='Enter')$('nameGo').click()};
+$('sayAgain').onclick=()=>speak(lastSay,$('speaker').textContent==='Abla'?'abla':'');
+
+/* path */
+const card=(l,locked)=>{const d=st.done[l.id];const sc=st.scores[l.id];
+  return '<button class="ls'+(d?' done':'')+'" data-id="'+l.id+'"'+(locked?' disabled':'')+'><b>'+esc(l.name)+'</b><small>'+(d?'Tamamlandı'+(sc!=null?' · '+sc+' doğru':''):locked?'Kilitli':'Başla')+'</small></button>'};
+const render=()=>{
+  const l1done=L1.every(l=>st.done[l.id]);
+  $('path1').innerHTML=L1.map(l=>card(l,!st.name)).join('');
+  $('path2').innerHTML=L2.map(l=>card(l,!l1done)).join('');
+  document.querySelectorAll('.ls').forEach(b=>b.onclick=()=>openLesson(b.dataset.id));
+  const hw=st.hw&&!st.hwDone.includes(st.hw)?ALL.find(l=>l.id===st.hw):null;
+  $('hwBox').innerHTML=hw?'<div class="hw"><p>'+esc(hw.hw.t)+'</p><button class="btn" id="hwGo">Ödevi yap</button></div>':'';
+  if(hw)$('hwGo').onclick=()=>openLesson(hw.id,'hw');
+};
+
+/* board */
+let pos={},hi=[],onTap=null;
+const drawBoard=()=>{
+  let h='';
+  for(let r=8;r>=1;r--){h+='<span class="lab">'+r+'</span>';
+    for(let f=0;f<8;f++){const s=F[f]+r,light=(f+r)%2===1,p=pos[s];
+      h+='<button class="sq '+(light?'l':'d')+(hi.includes(s)?' hi':'')+'" data-s="'+s+'" aria-label="'+s+(p?' '+p:'')+'">'+(p?'<span class="pc '+(p===p.toUpperCase()?'w':'b')+'">'+G[p]+'</span>':'')+'</button>'}}
+  h+='<span></span>'+F.split('').map(c=>'<span class="lab">'+c+'</span>').join('');
+  $('board').innerHTML=h;
+  $('board').querySelectorAll('.sq').forEach(b=>b.onclick=()=>onTap&&onTap(b.dataset.s,b));
+};
+
+/* lesson flow */
+let cur=null,phase=[],pi=0;
+const openLesson=(id,mode)=>{
+  cur=ALL.find(l=>l.id===id);const ab=!!cur.ab;
+  $('lWho').innerHTML=ab?'<span class="av">A</span><b>Abla anlatıyor</b>':'<img src="elif.webp" alt=""><b>Elif anlatıyor</b>';
+  $('lTitle').textContent=cur.name;
+  phase=[];
+  if(mode!=='hw'){cur.steps.forEach(s=>phase.push({k:'step',s}));phase.push({k:'ex',s:cur.ex});cur.quiz.forEach(q=>phase.push({k:'q',s:q}));phase.push({k:'end'})}
+  else{phase.push({k:'hw',s:cur.hw})}
+  pi=0;cur.correct=0;
+  $('lSteps').innerHTML=phase.map(()=>'<i></i>').join('');
+  $('lessonSec').hidden=false;$('lessonSec').scrollIntoView({behavior:'smooth'});
+  show();
+};
+const who=()=>cur&&cur.ab?'abla':'';
+const show=()=>{
+  const p=phase[pi];[...$('lSteps').children].forEach((x,i)=>x.classList.toggle('on',i<=pi));
+  $('lOpts').innerHTML='';$('lFb').textContent='';onTap=null;$('lNext').hidden=false;
+  const n=st.name||'arkadaşım';
+  if(p.k==='step'){pos=p.s.pos||{};hi=p.s.hi||[];$('lText').textContent=p.s.t}
+  else if(p.k==='ex'||p.k==='hw'){pos=p.s.pos||{};hi=[];$('lText').textContent=p.s.t;$('lNext').hidden=true;
+    const got=new Set();
+    onTap=(s,b)=>{if(p.s.target.includes(s)){if(!got.has(s)){got.add(s);b.classList.add('ok')}
+        if(got.size>=Math.min(p.s.need,p.s.target.length)){onTap=null;const t='Aferin '+n+'! Çok güzel buldun.';$('lFb').textContent=t;speak(t,who());
+          if(p.k==='hw'){st.hwDone.push(cur.id);save();render();$('lNext').textContent='Bitir';}
+          $('lNext').hidden=false}}
+      else{b.classList.remove('no');void b.offsetWidth;b.classList.add('no');$('lFb').textContent='Olmadı, bir daha dene!'}}}
+  else if(p.k==='q'){pos=p.s.pos||{};hi=p.s.hi||[];$('lText').textContent=p.s.q;$('lNext').hidden=true;
+    $('lOpts').innerHTML=p.s.o.map((o,i)=>'<button class="opt" data-i="'+i+'">'+esc(o)+'</button>').join('');
+    let tried=false;
+    $('lOpts').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;
+      if(i===p.s.a){b.classList.add('right');if(!tried)cur.correct++;const t=tried?'Evet, doğrusu bu!':'Doğru! Harikasın '+n+'!';$('lFb').textContent=t;speak(t,who());$('lOpts').querySelectorAll('.opt').forEach(x=>x.disabled=true);$('lNext').hidden=false}
+      else{tried=true;b.classList.add('wrong');b.disabled=true;$('lFb').textContent='Hımm, bir daha düşün!'}})}
+  else if(p.k==='end'){pos={};hi=[];const q=cur.quiz.length;
+    st.done[cur.id]=true;st.scores[cur.id]=cur.correct+'/'+q;st.hw=cur.id;save();render();
+    const t='Dersi bitirdin '+n+'! '+q+' sorudan '+cur.correct+' tanesini ilk denemede bildin. Sana bir ödev verdim: '+cur.hw.t.replace('Ödev: ','');
+    $('lText').textContent=t;$('lNext').textContent='Derslere dön'}
+  if(p.k!=='end'&&!(p.k==='hw'&&$('lNext').textContent==='Bitir'))$('lNext').textContent='Devam';
+  drawBoard();
+  if(p.k!=='end'||true)speak($('lText').textContent,who());
+};
+$('lNext').onclick=()=>{if(pi<phase.length-1){pi++;show()}else{$('lessonSec').hidden=true;window.scrollTo({top:0,behavior:'smooth'});greet()}};
+$('lBack').onclick=()=>{$('lessonSec').hidden=true;if(tts)tts.stop();greet()};
+$('lHear').onclick=()=>speak($('lText').textContent,who());
+
+/* ask */
+const hist=[];
+const addMsg=(t,me)=>{const d=document.createElement('div');d.className='msg '+(me?'me':'el');d.textContent=t;$('chat').appendChild(d);$('chat').scrollTop=1e6;return d};
+addMsg('Merhaba! Bana satrançla ilgili her şeyi sorabilirsin.',false);
+$('askForm').onsubmit=async e=>{e.preventDefault();const q=$('askInp').value.trim();if(!q)return;$('askInp').value='';addMsg(q,true);
+  if(!sample){addMsg('Şu an cevap veremiyorum, biraz sonra tekrar dener misin?',false);return}
+  const box=addMsg('Düşünüyorum...',false);
+  const l1done=L1.every(l=>st.done[l.id]);
+  const sys='Sen Elif\'sin: 8 yaşında, neşeli, sevimli bir kız ve "Elif ile Can" satranç çizgi filminin kahramanısın. Çocuklara Türkçe satranç öğretiyorsun. Konuştuğun çocuğun adı: '+(st.name||'bilinmiyor')+'. Bitirdiği dersler: '+(Object.keys(st.done).join(', ')||'henüz yok')+'.\nKurallar: 2-4 kısa, basit cümleyle cevap ver; çocuğa adıyla seslen; sık sık cesaretlendir. Sadece temel satranç: tahta (64 kare, sağ alt köşe beyaz, kareler "siyah, beyaz" sırayla), karelerin adları, taşların hareketi, taş alma, şah, mat, pat, rok, terfi, geçerken alma, basit taktikler. '+(l1done?'':'Açılış teorisi gibi ileri konularda "Bunu ablam daha iyi anlatır, önce derslerimizi bitirelim!" de. ')+'Satranç dışı konularda nazikçe satranca dön. Kişisel bilgi (adres, okul, telefon) isteme, verirse kaydetme ve bir büyüğüne söylemesini öner. Düz metin yaz, madde işareti ya da emoji kullanma.';
+  hist.push({role:'user',content:q});
+  try{const r=await sample([{role:'user',content:sys+'\n\nÇocuğun sorusu ve konuşma:\n'+hist.slice(-6).map(h=>(h.role==='user'?'Çocuk: ':'Elif: ')+h.content).join('\n')}],{modelTier:'quick',cache:false,onText:({text})=>{box.textContent=text}});
+    box.textContent=r.text;hist.push({role:'assistant',content:r.text});speak(r.text)}
+  catch(err){box.textContent=err&&err.code==='rate_limited'?'Biraz yoruldum, birazdan tekrar sorar mısın?':'Şu an cevap veremiyorum, biraz sonra tekrar dener misin?'}
+};
+
+/* mic */
+const micFor=(btn,inp,after)=>{btn.hidden=false;btn.onclick=()=>{
+  if(btn.classList.contains('on')){dict.stop().catch(()=>{});return}
+  dict.start().catch(()=>{btn.classList.remove('on')});};};
+let micTarget=null;
+
+/* report */
+$('reportBtn').onclick=()=>{const n=st.name||'Öğrenci';
+  const lines=[n+' için ilerleme raporu','',...ALL.map(l=>(st.done[l.id]?'✓ ':'· ')+l.name+(st.scores[l.id]?' (sorular: '+st.scores[l.id]+')':'')),'',
+    'Bitirilen ders: '+Object.keys(st.done).length+' / '+ALL.length,
+    'Yapılan ödev: '+st.hwDone.length,
+    st.hw&&!st.hwDone.includes(st.hw)?'Bekleyen ödev: '+ALL.find(l=>l.id===st.hw).hw.t.replace('Ödev: ',''):'Bekleyen ödev yok.'];
+  $('repText').textContent=lines.join('\n');$('rep').hidden=false};
+$('repClose').onclick=()=>$('rep').hidden=true;
+$('repCopy').onclick=()=>{navigator.clipboard.writeText($('repText').textContent).then(()=>$('repCopy').textContent='Kopyalandı',()=>{})};
+
+render();drawBoard();if(st.name)greet();
+
+/* capabilities, lit up when ready */
+(async()=>{const c=window.claude;if(!c)return;
+  c.use('tts').then(t=>{tts=t}).catch(()=>{});
+  c.use('sample').then(s=>{sample=s;if(!s)$('askNote').textContent='Soru sorma bu görünümde kapalı.'}).catch(()=>{});
+  c.use('dictation').then(d=>{if(!d)return;dict=d;
+    d.onFinal(({text})=>{if(micTarget)micTarget.value=(micTarget.value+' '+text).trim()});
+    d.onState(({state})=>{document.querySelectorAll('.mic').forEach(b=>b.classList.toggle('on',state==='listening'&&b===micBtn));
+      if(state==='idle'&&micBtn){const f=micBtn.id==='askMic'?()=>$('askForm').requestSubmit():()=>$('nameGo').click();micBtn=null;if(micTarget&&micTarget.value.trim())f()}});
+    for(const[bid,iid]of[['nameMic','nameInp'],['askMic','askInp']]){const b=$(bid);b.hidden=false;
+      b.onclick=()=>{if(micBtn){d.stop().catch(()=>{});return}micBtn=b;micTarget=$(iid);d.start().catch(()=>{micBtn=null;b.classList.remove('on')})}}}).catch(()=>{});
+  try{const user=await c.use('user');const d=await c.use('db');
+    if(user&&d){uid=await user.id();db=d;
+      const snap=await d.doc('data/users/'+uid+'/progress').get();
+      if(snap.exists&&!snap.metadata?.fromCache){st=Object.assign(st,snap.data());render();if(st.name)greet()}}}catch(e){}
+})();
+var micBtn=null;
+/* doğrudan ders: ...#ders=mat veya ?ders=mat */
+(()=>{try{const q=(location.hash+'&'+location.search).match(/ders=([a-z]+)/);const id=q&&q[1];
+  if(id&&ALL.find(l=>l.id===id))setTimeout(()=>openLesson(id),300)}catch(e){}})();
+
+}
+
+</script>
+</body>
+</html>
