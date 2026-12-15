@@ -112,7 +112,7 @@ button:focus-visible,input:focus-visible,.sq:focus-visible{outline:3px solid var
 @keyframes pulse{from{opacity:.45}to{opacity:1}}
 @keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 .pc{position:relative;z-index:1}
-.pc.w{color:#fffaf0;text-shadow:0 0 2px #3a2614,0 0 1px #3a2614,0 2px 3px rgba(0,0,0,.4)}
+.pc.w{color:#fffaf0;-webkit-text-stroke:1.2px #3a2614;paint-order:stroke fill;text-shadow:0 2px 3px rgba(0,0,0,.35)}
 .pc.b{color:#1d140c;text-shadow:0 1px 1px rgba(255,255,255,.35)}
 .lab{display:grid;place-items:center;color:#f3e3c3;font:700 13px Nunito,sans-serif}
 .panel{background:var(--card);border-radius:22px;padding:20px;border:2px solid var(--line)}
@@ -191,7 +191,8 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const F='abcdefgh';
 const KSVG=c=>'<svg viewBox="0 0 40 40" style="width:72%;height:72%;position:relative;z-index:1" aria-hidden="true"><g fill="'+(c?'#fffaf0':'#1d140c')+'" stroke="'+(c?'#3a2614':'#1d140c')+'" stroke-width="1.6" stroke-linejoin="round"><circle cx="20" cy="7" r="3.4"/><path d="M8 30 L6 14 L14 21 L20 11 L26 21 L34 14 L32 30 Z"/><rect x="7" y="30" width="26" height="5" rx="2"/></g></svg>';
-const G={K:'♔',Q:'♕',R:'♖',B:'♗',N:'♘',P:'♙',k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'};
+const BISHOP=w=>'<svg viewBox="0 0 40 40" style="width:74%;height:74%;position:relative;z-index:1" aria-hidden="true"><g fill="'+(w?'#fffaf0':'#1d140c')+'" stroke="'+(w?'#3a2614':'#1d140c')+'" stroke-width="1.6" stroke-linejoin="round"><circle cx="20" cy="6" r="3"/><path d="M20 9 C12 15 12 24 15 28 L25 28 C28 24 28 15 20 9 Z"/><rect x="9" y="29" width="22" height="6" rx="2"/></g><path d="M17 22 L24 15" stroke="'+(w?'#3a2614':'#fffaf0')+'" stroke-width="1.8" stroke-linecap="round"/></svg>';
+const G={K:'♚',Q:'♛',R:'♜',B:'♝',N:'♞',P:'♟',k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'};
 const sqs=[];for(let r=8;r>=1;r--)for(let f=0;f<8;f++)sqs.push(F[f]+r);
 const fi=s=>F.indexOf(s[0]),ri=s=>+s[1];
 const on=(f,r)=>f>=0&&f<8&&r>=1&&r<=8;
@@ -330,7 +331,7 @@ const drawBoard=()=>{
   let h='';
   for(let r=8;r>=1;r--){h+='<span class="lab">'+r+'</span>';
     for(let f=0;f<8;f++){const s=F[f]+r,light=(f+r)%2===0,p=pos[s];
-      h+='<button class="sq '+(light?'l':'d')+(hi.includes(s)?' hi':'')+'" data-s="'+s+'" aria-label="'+s+(p?' '+p:'')+'">'+(p?(p==='K'||p==='k'?KSVG(p==='K'):'<span class="pc '+(p===p.toUpperCase()?'w':'b')+'">'+G[p]+'</span>'):'')+'</button>'}}
+      h+='<button class="sq '+(light?'l':'d')+(hi.includes(s)?' hi':'')+'" data-s="'+s+'" aria-label="'+s+(p?' '+p:'')+'">'+(p?(p==='K'||p==='k'?KSVG(p==='K'):p==='B'||p==='b'?BISHOP(p==='B'):'<span class="pc '+(p===p.toUpperCase()?'w':'b')+'">'+G[p]+'</span>'):'')+'</button>'}}
   h+='<span></span>'+F.split('').map(c=>'<span class="lab">'+c+'</span>').join('');
   $('board').innerHTML=h;
   $('board').querySelectorAll('.sq').forEach(b=>b.onclick=()=>onTap&&onTap(b.dataset.s,b));

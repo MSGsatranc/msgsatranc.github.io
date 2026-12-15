@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Satranç oyna · MSGsatranc.com</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../konular/konu.css">
+<style>
+.sekme{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+.sekme button,.sev button,.ctl button{font:800 16px Nunito,sans-serif;border:2px solid #f0e3c8;background:#fff;border-radius:999px;padding:8px 16px;cursor:pointer;color:#2b1d10}
+.sekme button.on,.sev button.on{background:#1f6b3a;color:#fff;border-color:#1f6b3a}
+.oyun{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+#tahta{flex:0 1 480px;width:480px;max-width:100%}
+#tahta .tahta{box-shadow:0 6px 20px rgba(43,29,16,.15)}
+#tahta .kare{cursor:pointer;font-size:clamp(24px,6vw,44px)}
+#tahta .kare.sec{outline:4px solid #ffc83d;outline-offset:-4px}
+#tahta .kare.hedef::before{content:"";position:absolute;width:26%;height:26%;border-radius:50%;background:rgba(31,107,58,.55);z-index:2}
+#tahta .kare.son{box-shadow:inset 0 0 0 999px rgba(255,200,61,.35)}
+.panel{flex:1 1 280px;background:#fff;border-radius:20px;padding:18px;box-shadow:0 6px 20px rgba(43,29,16,.08)}
+#durum{font-weight:800;font-size:18px;min-height:28px}
+.sev{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#hamleler{font-size:14px;color:#6b5a48;margin-top:10px;max-height:160px;overflow:auto}
+</style></head><body>
+<header><div class="ic"><a class="logo" href="../">MSGsatranc.com</a><a class="geri" href="../">← Ana sayfa</a></div></header>
+<div class="bas"><div class="ic"><p class="ust">Satranç oyna</p><h1>Oyna, çöz, öğren</h1><p style="margin:0">Bilgisayara karşı oyna, Freestyle satranç dene ya da seviye seviye bulmaca çöz.</p></div></div>
+<main class="ic">
+<div class="sekme" role="tablist">
+<button class="on" data-mod="klasik">♞ Bilgisayarla oyna</button>
+<button data-mod="freestyle">🎲 Freestyle (960)</button>
+<button data-mod="bulmaca">🧩 Bulmacalar</button>
+</div>
+<div class="oyun">
+<div id="tahta"></div>
+<div class="panel">
+<p id="durum">Yükleniyor…</p>
+<div id="ayar"></div>
+<div class="ctl" id="ctl"></div>
+<div id="hamleler"></div>
+</div></div>
+<div class="notlar" id="bilgi"></div>
+</main>
+<footer><div class="ic">© 2026 MSG Satranç · <a href="../">Ana sayfa</a></div></footer>
+<script type="module">
+import { Chess } from '../uc-nokta/chess.js';
+const PUZ=[{"k": "m1", "fen": "6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1", "sol": ["a1a8"]}, {"k": "m1", "fen": "5r1k/6pp/8/6NQ/8/8/5PPP/6K1 w - - 0 1", "sol": ["h5h7"]}, {"k": "m1", "fen": "6rk/6pp/8/4N3/8/8/6PP/6K1 w - - 0 1", "sol": ["e5f7"]}, {"k": "m1", "fen": "k7/8/1K6/8/8/8/8/2Q5 w - - 0 1", "sol": ["c1c8"]}, {"k": "mat", "fen": "6k1/3q1p1p/8/8/4N3/8/5PPP/6K1 w - - 0 1", "sol": ["e4f6"]}, {"k": "mat", "fen": "4k3/pp3ppp/2n5/1B6/3P4/8/PP3PPP/6K1 w - - 0 1", "sol": ["d4d5"]}, {"k": "mat", "fen": "r7/5p2/2k5/8/8/8/6P1/3B2K1 w - - 0 1", "sol": ["d1f3"]}, {"k": "m2", "fen": "2r3k1/5ppp/8/8/8/8/4QPPP/4R1K1 w - - 0 1", "sol": ["e2e8"]}, {"k": "m2", "fen": "4k3/8/8/8/8/8/1R6/R5K1 w - - 0 1", "sol": ["a1a7", "b2b7"]}, {"k": "m2", "fen": "7k/8/5K2/8/8/8/8/3Q4 w - - 0 1", "sol": ["d1g1", "f6f7", "f6g6", "d1d7", "d1g4"]}], AD={"m1": "1 hamlede mat", "mat": "Taş kazan", "m2": "2 hamlede mat"}, IP={"m1": "Beyaz oynar ve tek hamlede mat eder.", "mat": "Beyaz oynar ve taş kazanır.", "m2": "Beyaz oynar ve iki hamlede mat eder."};
+const G={q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'},F='abcdefgh';
+const KING=w=>'<svg viewBox="0 0 40 40" class="kral" aria-hidden="true"><g fill="'+(w?'#fffaf0':'#1d140c')+'" stroke="'+(w?'#3a2614':'#1d140c')+'" stroke-width="1.6" stroke-linejoin="round"><circle cx="20" cy="7" r="3.4"/><path d="M8 30 L6 14 L14 21 L20 11 L26 21 L34 14 L32 30 Z"/><rect x="7" y="30" width="26" height="5" rx="2"/></g></svg>';
+const W=G;
+const BISHOP=w=>'<svg viewBox="0 0 40 40" style="width:74%;height:74%;position:relative;z-index:1" aria-hidden="true"><g fill="'+(w?'#fffaf0':'#1d140c')+'" stroke="'+(w?'#3a2614':'#1d140c')+'" stroke-width="1.6" stroke-linejoin="round"><circle cx="20" cy="6" r="3"/><path d="M20 9 C12 15 12 24 15 28 L25 28 C28 24 28 15 20 9 Z"/><rect x="9" y="29" width="22" height="6" rx="2"/></g><path d="M17 22 L24 15" stroke="'+(w?'#3a2614':'#fffaf0')+'" stroke-width="1.8" stroke-linecap="round"/></svg>';
+
+let ch=new Chess(),mod='klasik',sec=null,son=[],seviye=2,motor=null,dusunuyor=false,pz=null,pzAsama=0,pzSev='m1',pzNo=0;
+const $=id=>document.getElementById(id);
+/* motor */
+try{motor=new Worker('../uc-nokta/stockfish-19-lite-single.js');motor.postMessage('uci');motor.postMessage('isready')}catch(e){motor=null}
+let bekle=null;if(motor)motor.onmessage=e=>{const l=String(e.data);if(l.startsWith('bestmove')&&bekle){const b=bekle;bekle=null;b(l.split(' ')[1])}};
+const SKILL=[0,3,7,12,20],SURE=[150,250,400,700,1200];
+const motorHamle=(cb)=>{if(!motor){cb(null);return}dusunuyor=true;bekle=u=>{dusunuyor=false;cb(u)};
+  motor.postMessage('setoption name Skill Level value '+(mod==='bulmaca'?20:SKILL[seviye]));motor.postMessage('position fen '+ch.fen());motor.postMessage('go movetime '+(mod==='bulmaca'?600:SURE[seviye]))};
+/* tahta */
+function ciz(){let h='<div class="tahta">';const hedef=sec?ch.moves({square:sec,verbose:true}).map(m=>m.to):[];
+  for(let r=8;r>=1;r--){h+='<span class="lab">'+r+'</span>';for(let f=0;f<8;f++){const s=F[f]+r,p=ch.get(s),light=(f+r)%2===0;
+    h+='<span class="kare '+(light?'a':'k')+(s===sec?' sec':'')+(hedef.includes(s)?' hedef':'')+(son.includes(s)?' son':'')+'" data-s="'+s+'">'+(p?(p.type==='k'?KING(p.color==='w'):p.type==='b'?BISHOP(p.color==='w'):'<span class="tas '+(p.color==='w'?'b':'s')+'">'+(p.color==='w'?W:G)[p.type]+'</span>'):'')+'</span>'}}
+  h+='<span></span>'+F.split('').map(c=>'<span class="lab">'+c+'</span>').join('')+'</div>';$('tahta').innerHTML=h;
+  $('tahta').querySelectorAll('.kare').forEach(k=>k.onclick=()=>tik(k.dataset.s));
+  $('hamleler').textContent=mod==='bulmaca'?'':ch.history().map((m,i)=>(i%2?'':(i/2+1)+'. ')+m).join(' ')}
+function tik(s){if(dusunuyor||ch.isGameOver())return;if(mod!=='bulmaca'&&ch.turn()!=='w')return;
+  const p=ch.get(s);if(sec){const m=ch.moves({square:sec,verbose:true}).find(m=>m.to===s);if(m){oyna(m);return}}
+  sec=p&&p.color===ch.turn()?s:null;ciz()}
+function oyna(m){const r=ch.move({from:m.from,to:m.to,promotion:'q'});sec=null;son=[r.from,r.to];ciz();
+  if(mod==='bulmaca'){pzKontrol(r);return}
+  if(bitti())return;$('durum').textContent='Bilgisayar düşünüyor…';
+  motorHamle(u=>{if(!u||u==='(none)'){bitti();return}const r2=ch.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]||'q'});son=[r2.from,r2.to];ciz();if(!bitti())$('durum').textContent='Sıra sende (beyaz).'})}
+function bitti(){if(ch.isCheckmate()){$('durum').textContent=ch.turn()==='w'?'Mat oldun. Bir daha dene!':'Mat! Tebrikler, kazandın!';return true}
+  if(ch.isDraw()||ch.isStalemate()){$('durum').textContent='Berabere.';return true}
+  if(ch.inCheck())$('durum').textContent=ch.turn()==='w'?'Şah! Şahını kurtar.':'Şah çektin!';return false}
+/* freestyle */
+function fr960(){const a=Array(8).fill(null),bos=()=>a.map((x,i)=>x?null:i).filter(i=>i!==null),rnd=l=>l[Math.floor(Math.random()*l.length)];
+  a[rnd([0,2,4,6])]='b';a[rnd([1,3,5,7])]='b';a[rnd(bos())]='q';a[rnd(bos())]='n';a[rnd(bos())]='n';const k=bos();a[k[0]]='r';a[k[1]]='k';a[k[2]]='r';
+  const s=a.join('');return s+'/pppppppp/8/8/8/8/PPPPPPPP/'+s.toUpperCase()+' w - - 0 1'}
+/* bulmaca */
+const LIST=()=>PUZ.filter(p=>p.k===pzSev);
+function pzYukle(){const l=LIST();pzNo=(pzNo+l.length)%l.length;pz=l[pzNo];ch=new Chess(pz.fen);pzAsama=0;sec=null;son=[];
+  $('durum').textContent='Bulmaca '+(pzNo+1)+'/'+l.length+': '+IP[pzSev];ciz()}
+function pzKontrol(r){const u=r.from+r.to;
+  if(pzSev==='m1'){if(ch.isCheckmate())$('durum').textContent='Aferin! Mat ettin. ✔';else geri('Bu hamle mat etmiyor. Bir daha düşün.');return}
+  if(pzSev==='mat'){if(pz.sol.includes(u))$('durum').textContent='Çok güzel! Taş kazandın. ✔';else geri('Bu hamleyle taş kazanamazsın. Bir daha düşün.');return}
+  if(pzAsama===0){if(!pz.sol.includes(u)){geri('Bu hamleden sonra iki hamlede mat yok. Bir daha düşün.');return}
+    pzAsama=1;$('durum').textContent='Güzel! Siyah cevap veriyor…';motorHamle(v=>{if(v&&v!=='(none)'){const r2=ch.move({from:v.slice(0,2),to:v.slice(2,4),promotion:v[4]||'q'});son=[r2.from,r2.to]}ciz();$('durum').textContent='Şimdi mat et!'});return}
+  if(ch.isCheckmate())$('durum').textContent='Harika! İki hamlede mat ettin. ✔';else geri('Bu hamle mat etmiyor. Bir daha dene.')}
+function geri(t){setTimeout(()=>{ch.undo();son=[];ciz();$('durum').textContent=t},500)}
+/* modlar */
+function kur(m){mod=m;document.querySelectorAll('.sekme button').forEach(b=>b.classList.toggle('on',b.dataset.mod===m));sec=null;son=[];
+  if(m==='bulmaca'){$('ayar').innerHTML='<div class="sev">'+Object.keys(AD).map(k=>'<button data-k="'+k+'" class="'+(k===pzSev?'on':'')+'">'+AD[k]+'</button>').join('')+'</div>';
+    $('ayar').querySelectorAll('button').forEach(b=>b.onclick=()=>{pzSev=b.dataset.k;pzNo=0;kur('bulmaca')});
+    $('ctl').innerHTML='<button id="onc">← Önceki</button><button id="sonr">Sonraki →</button><button id="tekrar">Baştan</button>';
+    $('onc').onclick=()=>{pzNo--;pzYukle()};$('sonr').onclick=()=>{pzNo++;pzYukle()};$('tekrar').onclick=pzYukle;
+    $('bilgi').innerHTML='<b>Bulmacalar seviye seviye:</b> 1 hamlede mat → taş kazan → 2 hamlede mat. Bütün bulmacalar Stockfish satranç motoruyla denetlendi.';pzYukle();return}
+  $('ayar').innerHTML='<p style="margin:0 0 4px;font-weight:700">Bilgisayarın seviyesi:</p><div class="sev">'+[1,2,3,4,5].map(i=>'<button data-i="'+(i-1)+'" class="'+(i-1===seviye?'on':'')+'">'+i+'</button>').join('')+'</div>';
+  $('ayar').querySelectorAll('button').forEach(b=>b.onclick=()=>{seviye=+b.dataset.i;$('ayar').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))});
+  $('ctl').innerHTML='<button id="yeni">Yeni oyun</button><button id="geri">Hamleyi geri al</button>';
+  $('yeni').onclick=()=>kur(mod);$('geri').onclick=()=>{if(dusunuyor)return;ch.undo();if(ch.turn()==='b')ch.undo();son=[];ciz();$('durum').textContent='Sıra sende (beyaz).'};
+  ch=new Chess(m==='freestyle'?fr960():undefined);
+  $('bilgi').innerHTML=m==='freestyle'?'<b>Freestyle (Chess960):</b> Arka sıradaki taşlar her oyunda karışık dizilir; filler farklı renkte, şah iki kalenin arasında olur. Ezber açılış işe yaramaz, düşünerek oynarsın. Bu sürümde rok yapılamaz.':'<b>Bilgisayarla oyna:</b> Sen beyazsın. Taşa dokun, sonra gideceği kareye dokun. Seviyeyi 1 ile 5 arasında seçebilirsin.';
+  $('durum').textContent=motor?'Sıra sende (beyaz).':'Bilgisayar şu an kullanılamıyor.';ciz()}
+document.querySelectorAll('.sekme button').forEach(b=>b.onclick=()=>kur(b.dataset.mod));
+const q=location.hash.slice(1);kur(['klasik','freestyle','bulmaca'].includes(q)?q:'klasik');
+</script></body></html>
