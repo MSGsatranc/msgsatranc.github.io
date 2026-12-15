@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Üç Nokta · sesli asistan örneği</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#0b0b0b;color:#fff;margin:0;padding:24px;font-size:20px}
+button{font-size:22px;font-weight:700;padding:16px 22px;border-radius:14px;border:0;cursor:pointer;min-width:44px;min-height:44px}
+#mik{background:#FFD43B;color:#0b0b0b;width:160px;height:160px;border-radius:50%}
+#mik[aria-pressed="true"]{outline:6px solid #fff}
+:focus-visible{outline:4px solid #FFD43B;outline-offset:3px}
+label{display:flex;gap:10px;align-items:center;margin:10px 0}
+input[type=checkbox]{width:26px;height:26px}
+#kayit{border:2px solid #444;border-radius:14px;padding:14px;min-height:120px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>Sorun, biz cevap verelim</h1>
+<p id="durum">Hazır.</p>
+<button id="mik" type="button" aria-pressed="false" aria-describedby="ipucu">Konuş</button>
+<p id="ipucu">Düğmeye basın ya da Boşluk tuşuna basın. Bitince tekrar basın.</p>
+
+<form id="yazi"><label for="soru">Ya da yazarak sorun</label><input id="soru" type="text" style="font-size:20px;padding:10px;width:60%"> <button type="submit">Sor</button></form>
+
+<fieldset><legend>Ayarlar</legend>
+<label><input id="eo" type="checkbox"> Ekran okuyucu kullanıyorum (sitenin sesi kapanır)</label>
+<label><input id="sy" type="checkbox" checked> Cevapları sesli oku</label>
+</fieldset>
+
+<h2>Sohbet</h2>
+<div id="kayit" role="log" aria-label="Sohbet"></div>
+<div id="canli" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+</main>
+<script src="ses-asistani.js"></script>
+<script src="konum-ses.js"></script>
+<script src="motor.js"></script>
+<script type="module">
+import { Chess } from './chess.js';
+// Motor: Stockfish ziyaretçinin kendi tarayıcısında çalışır (stockfish-19-lite-single.js + .wasm aynı klasörde olmalı)
+var M = new UcNoktaMotor({ Chess: Chess, KonumSes: KonumSes, motorYolu: 'stockfish-19-lite-single.js' });
+var bilgisayarRakip = false, rakipSeviye = 5, ipucuSeviye = 1;
+
+var A = new UcNoktaAsistan({
+  lang: 'tr-TR',
+  liveRegion: document.getElementById('canli'),
+  onState: function (s) {
+    document.getElementById('durum').textContent = {hazir:'Hazır.',dinliyor:'Dinliyor…',isleniyor:'Düşünüyor…',hata:'Bir sorun oldu.'}[s];
+    document.getElementById('mik').setAttribute('aria-pressed', s === 'dinliyor' ? 'true' : 'false');
+  },
+  onText: function (t) { ekle('Siz', t); cevapla(t); },
+  serverSTT: null,
+  serverTTS: null    // 2. adım: ElevenLabs ve Mehmet Hoca'nın sesi buraya bağlanacak
+});
+var y = A.yetenek();
+if (!y.tarayiciTanima && !y.sunucuTanima) document.getElementById('ipucu').textContent = 'Bu tarayıcıda sesli komut yok; yazarak sorabilirsiniz.';
+document.getElementById('eo').checked = A.ekranOkuyucu;
+document.getElementById('sy').checked = A.sesliYanit;
+document.getElementById('eo').onchange = function () { A.ayar('ekranOkuyucu', this.checked); };
+document.getElementById('sy').onchange = function () { A.ayar('sesliYanit', this.checked); };
+var dinliyor = false;
+function bas() { if (dinliyor) { A.durdur(); dinliyor = false; } else { A.dinle(); dinliyor = true; } }
+document.getElementById('mik').onclick = bas;
+document.addEventListener('keydown', function (e) {
+  if (e.code === 'Space' && !/INPUT|TEXTAREA|SELECT|BUTTON/.test(document.activeElement.tagName) && !e.repeat) { e.preventDefault(); bas(); }
+});
+document.getElementById('yazi').onsubmit = function (e) { e.preventDefault(); var s = document.getElementById('soru'); if (s.value) { ekle('Siz', s.value); cevapla(s.value); s.value=''; } };
+function ekle(kim, m) { var p = document.createElement('p'); p.innerHTML = '<strong></strong> '; p.firstChild.textContent = kim + ':'; p.appendChild(document.createTextNode(m)); document.getElementById('kayit').appendChild(p); }
+function soyle(c) { ekle('Asistan', c); A.yanitla(c); }
+
+function cevapla(t) {
+  var k = KonumSes.komutAnla(t, 'tr'), j = ' ' + t.toLocaleLowerCase('tr') + ' ', fen = M.oyun.fen();
+  if (/ yeni oyun/.test(j)) { bilgisayarRakip = false; return soyle(M.yeniOyun().sesli); }
+  if (/ bilgisayar(la| ile)/.test(j)) { bilgisayarRakip = true; M.yeniOyun(); return soyle('Tamam, bilgisayara karşı oynuyoruz. Sen beyazsın, ilk hamle senin.'); }
+  if (/ durum| kim önde| değerlendir /.test(j)) return M.durum().then(function (c) { soyle(c.sesli); });
+  if (/ tehdit/.test(j)) return M.tehditler().then(function (c) { soyle(c.sesli); });
+  if (k.tip === 'ipucu') { var sev = ipucuSeviye; ipucuSeviye = 2; return M.ipucu(sev).then(function (c) { soyle(c.sesli); }); }
+  if (k.tip === 'ozet') return soyle(KonumSes.ozet(fen, 'tr'));
+  if (k.tip === 'renk') return soyle(KonumSes.renkOku(fen, k.renk, 'tr'));
+  if (k.tip === 'kare') return soyle(KonumSes.kareSor(fen, k.kare, 'tr'));
+  if (k.tip === 'tasNerede') return soyle(KonumSes.tasNerede(fen, k.renk, k.tas, 'tr'));
+  if (k.tip === 'sonHamle') return soyle(M.sonHamleSoz().sesli);
+  if (k.tip === 'geriAl') { var g = M.geriAl(); if (bilgisayarRakip) g = M.geriAl(); return soyle(g.sesli); }
+  if (k.tip === 'hamle') {
+    ipucuSeviye = 1;
+    return M.degerlendir(k.san).then(function (c) {
+      soyle(c.sesli);
+      if (c.ok && bilgisayarRakip && !c.bitti) return M.rakipOyna(rakipSeviye).then(function (r) { soyle(r.sesli); });
+    });
+  }
+  soyle('Anlayamadım. Örnek: “at f üç”, “pozisyonu oku”, “ipucu ver”, “tehdit ne”, “durum ne”, “bilgisayarla oyna”.');
+}
+</script>
+</body>
+</html>
