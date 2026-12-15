@@ -264,18 +264,18 @@ const L1=[
   hw:{t:'Ödev: İki beyaz kalenin başladığı kareleri bul.',pos:START,target:['a1','h1'],need:2}}
 ];
 const L2=[
- {id:'rok',name:'Rok',ab:1,steps:[{t:'Rok, şah ile kalenin birlikte yaptığı özel bir hamledir. Kısa rokta şah g1\'e, kale f1\'e geçer.',pos:{e1:'K',h1:'R'},hi:['g1','f1']},{t:'Uzun rokta şah c1\'e, kale d1\'e geçer.',pos:{e1:'K',a1:'R'},hi:['c1','d1']}],
-  ex:{t:'Kısa rokta şahın gideceği kareye dokun.',pos:{e1:'K',h1:'R'},target:['g1'],need:1},
-  quiz:[{q:'Rok hangi iki taşla yapılır?',o:['Şah ve kale','Vezir ve fil'],a:0}],hw:{t:'Ödev: Uzun rokta kalenin gideceği kareyi bul.',pos:{e1:'K',a1:'R'},target:['d1'],need:1}},
+ {id:'rok',name:'Rok',ab:1,steps:[{t:'Rok, şah ile kalenin birlikte yaptığı özel bir hamledir. Kısa rokta şah g1\'e, kale f1\'e geçer.',pos:{e1:'K',h1:'R',e8:'k'},hi:['g1','f1']},{t:'Uzun rokta şah c1\'e, kale d1\'e geçer.',pos:{e1:'K',a1:'R',e8:'k'},hi:['c1','d1']}],
+  ex:{t:'Kısa rokta şahın gideceği kareye dokun.',pos:{e1:'K',h1:'R',e8:'k'},target:['g1'],need:1},
+  quiz:[{q:'Rok hangi iki taşla yapılır?',o:['Şah ve kale','Vezir ve fil'],a:0}],hw:{t:'Ödev: Uzun rokta kalenin gideceği kareyi bul.',pos:{e1:'K',a1:'R',e8:'k'},target:['d1'],need:1}},
  {id:'mat',name:'Şah, mat ve pat',ab:1,steps:[{t:'Şaha saldırıya "şah" denir. Şah kaçamıyor, korunamıyorsa bu "mat"tır ve oyun biter.',pos:{h8:'k',g6:'K',a8:'R'},hi:['h8']},{t:'Sırası gelen tarafın hiç hamlesi yoksa ama şahı tehdit altında değilse bu "pat"tır, oyun berabere biter.',pos:{h8:'k',f7:'K',g6:'Q'},hi:['h8']}],
   ex:{t:'Mat eden kaleye dokun.',pos:{h8:'k',g6:'K',a8:'R'},target:['a8'],need:1},
   quiz:[{q:'Şah kaçamıyor ve korunamıyorsa ne olur?',o:['Pat','Mat'],a:1}],hw:{t:'Ödev: Pat örneğinde beyaz veziri bul.',pos:{h8:'k',f7:'K',g6:'Q'},target:['g6'],need:1}},
- {id:'cat',name:'Çatal',ab:1,steps:[{t:'Çatal, bir taşın aynı anda iki taşa saldırmasıdır. Bak, at hem şaha hem kaleye saldırıyor!',pos:{c7:'N',e8:'k',a8:'r'},hi:['e8','a8']}],
-  ex:{t:'Çatal yapan ata dokun.',pos:{c7:'N',e8:'k',a8:'r'},target:['c7'],need:1},
-  quiz:[{q:'Çatal nedir?',o:['Bir taşın iki taşa birden saldırması','Taşın geri çekilmesi'],a:0}],hw:{t:'Ödev: Atın saldırdığı iki taşı bul.',pos:{c7:'N',e8:'k',a8:'r'},target:['e8','a8'],need:2}},
- {id:'acmaz',name:'Açmaz ve şiş',ab:1,steps:[{t:'Açmazda arkadaki daha değerli taş yüzünden öndeki taş kımıldayamaz. Bak, at kımıldarsa şah açıkta kalır.',pos:{b5:'B',c6:'n',e8:'k'},hi:['c6','e8']},{t:'Şişte önce değerli taşa saldırılır, o kaçınca arkadaki taş alınır.',pos:{a4:'B',c6:'k',e8:'r'},hi:['c6','e8']}],
-  ex:{t:'Açmazdaki ata dokun.',pos:{b5:'B',c6:'n',e8:'k'},target:['c6'],need:1},
-  quiz:[{q:'Açmazdaki taş neden kımıldayamaz?',o:['Arkasındaki şah açıkta kalır','Yorulmuştur'],a:0}],hw:{t:'Ödev: Şiş örneğinde saldıran fili bul.',pos:{a4:'B',c6:'k',e8:'r'},target:['a4'],need:1}}
+ {id:'cat',name:'Çatal',ab:1,steps:[{t:'Çatal, bir taşın aynı anda iki taşa saldırmasıdır. Bak, at hem şaha hem kaleye saldırıyor!',pos:{c7:'N',e8:'k',a8:'r',g1:'K',g2:'P',h2:'P',h7:'p'},hi:['e8','a8']}],
+  ex:{t:'Çatal yapan ata dokun.',pos:{c7:'N',e8:'k',a8:'r',g1:'K',g2:'P',h2:'P',h7:'p'},target:['c7'],need:1},
+  quiz:[{q:'Çatal nedir?',o:['Bir taşın iki taşa birden saldırması','Taşın geri çekilmesi'],a:0}],hw:{t:'Ödev: Atın saldırdığı iki taşı bul.',pos:{c7:'N',e8:'k',a8:'r',g1:'K',g2:'P',h2:'P',h7:'p'},target:['e8','a8'],need:2}},
+ {id:'acmaz',name:'Açmaz ve şiş',ab:1,steps:[{t:'Açmazda arkadaki daha değerli taş yüzünden öndeki taş kımıldayamaz. Bak, at kımıldarsa şah açıkta kalır.',pos:{b5:'B',c6:'n',e8:'k',g1:'K',d5:'P',h2:'P'},hi:['c6','e8']},{t:'Şişte önce değerli taşa saldırılır, o kaçınca arkadaki taş alınır.',pos:{a4:'B',c6:'k',e8:'r',g1:'K',g2:'P'},hi:['c6','e8']}],
+  ex:{t:'Açmazdaki ata dokun.',pos:{b5:'B',c6:'n',e8:'k',g1:'K',d5:'P',h2:'P'},target:['c6'],need:1},
+  quiz:[{q:'Açmazdaki taş neden kımıldayamaz?',o:['Arkasındaki şah açıkta kalır','Yorulmuştur'],a:0}],hw:{t:'Ödev: Şiş örneğinde saldıran fili bul.',pos:{a4:'B',c6:'k',e8:'r',g1:'K',g2:'P'},target:['a4'],need:1}}
 ];
 const ALL=L1.concat(L2);
 
