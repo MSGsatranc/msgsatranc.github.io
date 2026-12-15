@@ -1,0 +1,17 @@
+Telif Hakkı © 2026 Mehmet Selahaddin Güleş / MSG Satranç. Tüm hakları saklıdır.
+
+Bu depodaki MSG Satranç ve Üç Nokta'ya ait içerik, metinler, tasarımlar ve kod
+(ses-asistani.js, konum-ses.js, motor.js, uc-nokta.html, ornek.html, index.html ve
+diğer özgün dosyalar) yazılı izin olmadan kopyalanamaz, çoğaltılamaz, değiştirilemez,
+dağıtılamaz ve ticari ya da ticari olmayan başka bir amaçla kullanılamaz.
+Dosyaların bu depoda herkese açık görünmesi, kullanım izni verildiği anlamına gelmez.
+
+İzin talepleri için: MSG Satranç ile iletişime geçin.
+
+ÜÇÜNCÜ TARAF PARÇALAR
+Aşağıdaki dosyalar başka geliştiricilere aittir ve kendi lisanslarıyla dağıtılır.
+Yukarıdaki "tüm hakları saklıdır" notu bu dosyaları kapsamaz.
+- uc-nokta/stockfish-19-lite-single.js ve .wasm: Stockfish (GNU GPL 3.0),
+  kaynak kodu: https://github.com/nmrugg/stockfish.js — lisans: uc-nokta/lisanslar/stockfish-GPL-3.0.txt
+- uc-nokta/chess.js: chess.js, Jeff Hlywa (BSD 2 maddeli lisans) — uc-nokta/lisanslar/chess.js-BSD-2.txt
+- uc-nokta/elevenlabs-client.js: ElevenLabs istemci kütüphanesi (MIT) — uc-nokta/lisanslar/elevenlabs-client-MIT.txt
