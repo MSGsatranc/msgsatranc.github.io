@@ -16,6 +16,11 @@ h1{font-size:30px;margin:0 0 8px}
 #kayit p{margin:6px 0}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 a{color:#FFD43B}
+fieldset{border:2px solid #444;border-radius:14px;padding:12px 16px;margin:18px 0}
+legend{font-weight:800;padding:0 6px}
+fieldset label{display:flex;gap:12px;align-items:center;padding:8px 0;min-height:44px;cursor:pointer}
+fieldset input{width:26px;height:26px;accent-color:#FFD43B}
+.not{font-size:16px;color:#bbb;margin:4px 0 0}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -23,6 +28,15 @@ a{color:#FFD43B}
 <main>
 <h1>Üç Nokta</h1>
 <p>Sesli satranç hocan. Düğmeye bir kez bas ya da Boşluk tuşuna bas, sonra sadece konuş. Bitirmek için yine bas.</p>
+
+<fieldset id="sesler">
+<legend>Anlatıcının sesi</legend>
+<label><input type="radio" name="ses" value="exRx32NL158PW5v9XGp1" checked> Murat: erkek, sabırlı ve samimi</label>
+<label><input type="radio" name="ses" value="3TVN4XRI2DCgooGeRXCC"> Ayşe: kadın, açık ve yardımsever</label>
+<label><input type="radio" name="ses" value="LqfPcVyzHjabG8gyw09v"> Elara: kadın, öğretmen gibi tane tane</label>
+<label><input type="radio" name="ses" value="yLicw52DLpAN2Snhr13z"> Bade: genç kadın, arkadaş gibi</label>
+<p class="not">Çocuk anlatıcı yakında eklenecek.</p>
+</fieldset>
 
 <button id="bas" type="button" aria-pressed="false">Başla</button>
 <p id="durum" role="status">Hazır.</p>
@@ -105,8 +119,10 @@ async function baslat() {
     durum('Mikrofon izni verilmedi. Tarayıcı ayarlarından izin verin.'); return;
   }
   try {
+    const secili = document.querySelector('input[name=ses]:checked');
     sohbet = await ElevenLabsClient.Conversation.startSession({
       agentId: AJAN,
+      overrides: { tts: { voiceId: secili ? secili.value : 'exRx32NL158PW5v9XGp1' } },
       connectionType: 'webrtc',
       clientTools: araclar,
       onConnect: () => { $('bas').setAttribute('aria-pressed', 'true'); $('bas').textContent = 'Bitir'; durum('Dinliyorum. Konuşabilirsin.'); },
@@ -122,6 +138,9 @@ async function baslat() {
 async function bitir() { if (sohbet) await sohbet.endSession(); }
 function bas() { sohbet ? bitir() : baslat(); }
 
+// seçilen ses bu tarayıcıda hatırlansın
+try { const k = localStorage.getItem('ucnokta.ses'); const r = k && document.querySelector('input[name=ses][value="' + k + '"]'); if (r) r.checked = true; } catch (e) {}
+document.querySelectorAll('input[name=ses]').forEach(r => r.onchange = () => { try { localStorage.setItem('ucnokta.ses', r.value); } catch (e) {} });
 $('bas').onclick = bas;
 // Boşluk tuşu: yazı alanında ya da bir düğmedeyken çalışmaz (ekran okuyucu kısayolları bozulmasın)
 document.addEventListener('keydown', e => {
