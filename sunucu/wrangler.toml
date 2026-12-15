@@ -1,0 +1,12 @@
+name = "ucnokta-giris"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+AGENT_ID = "agent_9301m9x4tbryeks8af8nfy9b9aa1"
+IZINLI_SITELER = "https://msgsatranc.github.io,https://msgsatranc.com,https://www.msgsatranc.com"
+GUNLUK_OTURUM = "3"
+
+[[kv_namespaces]]
+binding = "KODLAR"
+id = "BURAYA_KV_KIMLIGI"

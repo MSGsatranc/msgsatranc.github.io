@@ -14,6 +14,8 @@ h1{font-size:30px;margin:0 0 8px}
 #durum{text-align:center;font-size:24px;font-weight:700;min-height:36px}
 #kayit{border:2px solid #444;border-radius:14px;padding:14px;min-height:140px;margin-top:20px}
 #kayit p{margin:6px 0}
+#kodAlani{border:2px solid #FFD43B;border-radius:14px;padding:12px 16px;margin:18px 0}
+#kodAlani button{font-size:20px;font-weight:700;padding:12px 18px;border-radius:12px;border:0;background:#FFD43B;color:#0b0b0b;min-height:44px;cursor:pointer;margin:6px 0}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 a{color:#FFD43B}
 fieldset{border:2px solid #444;border-radius:14px;padding:12px 16px;margin:18px 0}
@@ -37,6 +39,15 @@ fieldset input{width:26px;height:26px;accent-color:#FFD43B}
 <label><input type="radio" name="ses" value="yLicw52DLpAN2Snhr13z"> Bade: genç kadın, arkadaş gibi</label>
 <p class="not">Çocuk anlatıcı yakında eklenecek.</p>
 </fieldset>
+
+<section id="kodAlani" hidden aria-labelledby="kodBaslik">
+<h2 id="kodBaslik">Davet kodu</h2>
+<p>Üç Nokta'yı kullanmak için kurumunun verdiği altı haneli davet kodu gerekiyor. Kodu bir kez girmen yeter, bu cihaz hatırlar.</p>
+<button id="kodSesle" type="button">Kodu sesle söyle</button>
+<form id="kodForm"><label for="kodGir">Ya da yaz</label>
+<input id="kodGir" inputmode="numeric" autocomplete="one-time-code" maxlength="9" style="font-size:24px;padding:10px;width:9em;letter-spacing:4px">
+<button type="submit">Kodla gir</button></form>
+</section>
 
 <button id="bas" type="button" aria-pressed="false">Başla</button>
 <p id="durum" role="status">Hazır.</p>
@@ -181,8 +192,64 @@ const araclar = {
   }
 };
 
+// Davet kodu sunucusu. Boşsa (sunucu kurulana kadar) eski, kodsuz yol çalışır.
+const SUNUCU = '';
+const DIGIT = { 'sıfır':0, sifir:0, bir:1, iki:2, 'üç':3, uc:3, 'dört':4, dort:4, 'beş':5, bes:5, 'altı':6, alti:6, yedi:7, sekiz:8, dokuz:9 };
+function koduAyikla(metin) {
+  const sozler = metin.toLocaleLowerCase('tr').replace(/[.,!?-]/g, ' ').split(/\s+/).filter(Boolean);
+  let rakam = '';
+  for (const w of sozler) { if (/^\d+$/.test(w)) rakam += w; else if (DIGIT[w] !== undefined) rakam += DIGIT[w]; }
+  return rakam;
+}
+function kodAl() { try { return localStorage.getItem('ucnokta.kod') || ''; } catch (e) { return ''; } }
+function kodYaz(k) { try { k ? localStorage.setItem('ucnokta.kod', k) : localStorage.removeItem('ucnokta.kod'); } catch (e) {} }
+function seslendir(t) {
+  durum(t);
+  try { const u = new SpeechSynthesisUtterance(t); u.lang = 'tr-TR'; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {}
+}
+function kodIste(mesaj) {
+  $('kodAlani').hidden = false;
+  seslendir(mesaj || 'Davet kodunu söylemek için Kodu sesle söyle düğmesine bas, ya da kodu yaz.');
+  $('kodSesle').focus();
+}
+async function girisDene(kod) {
+  const r = await fetch(SUNUCU + '/giris', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kod }) });
+  const v = await r.json().catch(() => ({}));
+  if (!r.ok) { if (v.hata === 'kod_yok' || v.hata === 'kod_gecersiz') kodYaz(''); throw v; }
+  return v;
+}
+async function koduKullan(kod) {
+  kod = koduAyikla(kod);
+  if (kod.length !== 6) return kodIste('Altı rakam duyamadım. Bir daha dener misin? Rakamları tek tek söyle, örneğin dört, yedi, iki, dokuz, bir, sıfır.');
+  kodYaz(kod); $('kodAlani').hidden = true;
+  seslendir('Teşekkürler. Bağlanıyorum.');
+  baslat();
+}
+$('kodForm').onsubmit = e => { e.preventDefault(); koduKullan($('kodGir').value); };
+$('kodSesle').onclick = () => {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return kodIste('Bu tarayıcı sesle kod almayı desteklemiyor. Lütfen kodu yaz.');
+  const r = new SR(); r.lang = 'tr-TR'; r.interimResults = false; r.maxAlternatives = 3;
+  r.onresult = e => { const alts = Array.from(e.results[0]).map(a => a.transcript); koduKullan(alts.find(a => koduAyikla(a).length === 6) || alts[0]); };
+  r.onerror = () => kodIste('Seni duyamadım. Bir daha dener misin?');
+  speechSynthesis.cancel(); durum('Dinliyorum, kodunu söyle.'); r.start();
+};
+
 async function baslat() {
   durum('Bağlanıyor…');
+  let baglanti = { agentId: AJAN, connectionType: 'webrtc' };
+  if (SUNUCU) {
+    const kod = kodAl();
+    if (!kod) return kodIste();
+    try {
+      const g = await girisDene(kod);
+      baglanti = { signedUrl: g.signedUrl, connectionType: 'websocket' };
+      if (g.kalan === 0) ekle('Not', 'Bu bugünkü son dersin.');
+    } catch (v) {
+      if (v && (v.hata === 'kod_yok' || v.hata === 'kod_gecersiz')) return kodIste('Bu davet kodu geçerli değil. Kodu bir daha söyler misin?');
+      return seslendir((v && v.mesaj) || 'Bağlanılamadı. İnternet bağlantını kontrol edip tekrar dene.');
+    }
+  }
   try {
     await navigator.mediaDevices.getUserMedia({ audio: true });
   } catch (e) {
@@ -191,9 +258,8 @@ async function baslat() {
   try {
     const secili = document.querySelector('input[name=ses]:checked');
     sohbet = await ElevenLabsClient.Conversation.startSession({
-      agentId: AJAN,
+      ...baglanti,
       overrides: { tts: { voiceId: secili ? secili.value : 'exRx32NL158PW5v9XGp1' } },
-      connectionType: 'webrtc',
       clientTools: araclar,
       onConnect: () => { $('bas').setAttribute('aria-pressed', 'true'); $('bas').textContent = 'Bitir'; durum('Dinliyorum. Konuşabilirsin.'); },
       onDisconnect: () => { sohbet = null; $('bas').setAttribute('aria-pressed', 'false'); $('bas').textContent = 'Başla'; durum('Görüşme bitti.'); },
@@ -217,6 +283,7 @@ document.addEventListener('keydown', e => {
   if (e.code === 'Space' && !/INPUT|TEXTAREA|SELECT|BUTTON|A/.test(document.activeElement.tagName) && !e.repeat) { e.preventDefault(); bas(); }
 });
 window.__ucNoktaAraclar = araclar;   // deneme için
+window.__koduAyikla = koduAyikla;
 </script>
 </body>
 </html>

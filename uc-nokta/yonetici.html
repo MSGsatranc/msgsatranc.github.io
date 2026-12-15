@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Üç Nokta · Davet kodları</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#0b0b0b;color:#fff;margin:0;padding:24px;font-size:18px;line-height:1.5}
+main{max-width:900px;margin:0 auto}
+h1{font-size:28px;margin:0 0 6px}
+fieldset{border:2px solid #444;border-radius:14px;padding:14px 18px;margin:18px 0}
+legend{font-weight:800;padding:0 6px}
+label{display:block;margin:10px 0 4px;font-weight:700}
+input{font-size:18px;padding:10px;border-radius:10px;border:2px solid #555;background:#161616;color:#fff;width:min(100%,360px)}
+button{font-size:18px;font-weight:800;padding:12px 18px;border-radius:12px;border:0;background:#FFD43B;color:#0b0b0b;cursor:pointer;min-height:44px;margin-top:12px}
+button.ikincil{background:#333;color:#fff}
+:focus-visible{outline:4px solid #FFD43B;outline-offset:3px}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:16px}
+th,td{border-bottom:1px solid #333;padding:8px;text-align:left}
+td.kod{font-family:ui-monospace,monospace;font-size:20px;letter-spacing:2px}
+#mesaj{min-height:28px;font-weight:700;color:#FFD43B}
+textarea{width:100%;min-height:120px;font-size:18px;background:#161616;color:#fff;border:2px solid #555;border-radius:10px;padding:10px}
+.scroll{overflow-x:auto}
+</style>
+</head>
+<body>
+<main>
+<h1>Üç Nokta · Davet kodları</h1>
+<p>Kurumlara verilecek davet kodlarını buradan üretir, kullanımını izler, gerektiğinde kapatırsın.</p>
+<p id="mesaj" role="status"></p>
+
+<fieldset id="girisAlani">
+<legend>Giriş</legend>
+<label for="sifre">Yönetici şifresi</label>
+<input id="sifre" type="password" autocomplete="current-password">
+<br><button id="girisBtn" type="button">Giriş yap</button>
+</fieldset>
+
+<div id="panel" hidden>
+<fieldset>
+<legend>Yeni kod üret</legend>
+<label for="kurum">Kurum adı</label>
+<input id="kurum" placeholder="Örneğin Altı Nokta Körler Derneği">
+<label for="adet">Kaç kod</label>
+<input id="adet" type="number" min="1" max="200" value="10">
+<label for="gunluk">Bir kişinin günlük ders hakkı (her ders en fazla 30 dakika)</label>
+<input id="gunluk" type="number" min="1" max="20" value="3">
+<br><button id="uretBtn" type="button">Kodları üret</button>
+<div id="yeniAlani" hidden>
+<label for="yeniKodlar">Yeni kodlar (kuruma gönder)</label>
+<textarea id="yeniKodlar" readonly></textarea>
+<button id="kopyalaBtn" type="button" class="ikincil">Kodları kopyala</button>
+</div>
+</fieldset>
+
+<fieldset>
+<legend>Tüm kodlar</legend>
+<button id="yenileBtn" type="button" class="ikincil">Listeyi yenile</button>
+<div class="scroll"><table>
+<thead><tr><th>Kod</th><th>Kurum</th><th>Bugün</th><th>Günlük hak</th><th>Toplam ders</th><th>Son kullanım</th><th>Durum</th></tr></thead>
+<tbody id="liste"></tbody>
+</table></div>
+</fieldset>
+</div>
+</main>
+<script>
+{
+const SUNUCU = '';   // davet kodu sunucusunun adresi, kurulunca yazılacak
+const $ = id => document.getElementById(id);
+let sifre = '';
+try { sifre = sessionStorage.getItem('ucnokta.yonetici') || ''; } catch (e) {}
+
+function mesaj(t) { $('mesaj').textContent = t; }
+async function istek(yol, govde) {
+  const r = await fetch(SUNUCU + yol, {
+    method: govde ? 'POST' : 'GET',
+    headers: { 'content-type': 'application/json', 'x-yonetici-sifresi': sifre },
+    body: govde ? JSON.stringify(govde) : undefined
+  });
+  const v = await r.json().catch(() => ({}));
+  if (!r.ok) throw v;
+  return v;
+}
+function tarih(t) { return t ? new Date(t).toLocaleString('tr-TR') : '—'; }
+
+async function listele() {
+  const v = await istek('/yonetici/kodlar');
+  const tb = $('liste'); tb.textContent = '';
+  v.kodlar.sort((a, b) => (b.olusturma || '').localeCompare(a.olusturma || '')).forEach(k => {
+    const tr = document.createElement('tr');
+    [k.kod, k.kurum || '—', String(k.bugun || 0), String(k.gunluk), String(k.toplam || 0), tarih(k.son)].forEach((d, i) => {
+      const td = document.createElement('td'); td.textContent = d; if (i === 0) td.className = 'kod'; tr.append(td);
+    });
+    const td = document.createElement('td'), b = document.createElement('button');
+    b.type = 'button'; b.className = 'ikincil';
+    b.textContent = k.kapali ? 'Kapalı · aç' : 'Açık · kapat';
+    b.setAttribute('aria-label', 'Kod ' + k.kod.split('').join(' ') + (k.kapali ? ' kapalı, açmak için bas' : ' açık, kapatmak için bas'));
+    b.onclick = async () => { try { await istek('/yonetici/kod-kapat', { kod: k.kod, ac: !!k.kapali }); mesaj('Kod ' + k.kod + (k.kapali ? ' açıldı.' : ' kapatıldı.')); listele(); } catch (e) { mesaj(e.mesaj || 'İşlem yapılamadı.'); } };
+    td.append(b); tr.append(td); tb.append(tr);
+  });
+  mesaj(v.kodlar.length + ' kod var.');
+}
+
+async function giris() {
+  if (!SUNUCU) return mesaj('Sunucu adresi henüz yazılmadı.');
+  try {
+    await listele();
+    try { sessionStorage.setItem('ucnokta.yonetici', sifre); } catch (e) {}
+    $('girisAlani').hidden = true; $('panel').hidden = false;
+  } catch (e) { mesaj(e.mesaj || 'Giriş yapılamadı.'); sifre = ''; }
+}
+$('girisBtn').onclick = () => { sifre = $('sifre').value; giris(); };
+$('sifre').onkeydown = e => { if (e.key === 'Enter') { sifre = $('sifre').value; giris(); } };
+$('uretBtn').onclick = async () => {
+  try {
+    const v = await istek('/yonetici/kod-uret', { kurum: $('kurum').value, adet: +$('adet').value, gunluk: +$('gunluk').value });
+    $('yeniKodlar').value = 'Üç Nokta davet kodları · ' + (v.kurum || '') + '\nAdres: https://msgsatranc.github.io/uc-nokta/\nHer kod bir kişi içindir. Günlük ders hakkı: ' + v.gunluk + '\n\n' + v.kodlar.join('\n');
+    $('yeniAlani').hidden = false; mesaj(v.kodlar.length + ' yeni kod üretildi.'); listele();
+  } catch (e) { mesaj(e.mesaj || 'Kod üretilemedi.'); }
+};
+$('kopyalaBtn').onclick = async () => { try { await navigator.clipboard.writeText($('yeniKodlar').value); mesaj('Kodlar kopyalandı.'); } catch (e) { $('yeniKodlar').select(); mesaj('Kodlar seçildi, Ctrl ve C ile kopyalayabilirsin.'); } };
+$('yenileBtn').onclick = () => listele().catch(e => mesaj(e.mesaj || 'Liste alınamadı.'));
+if (sifre && SUNUCU) giris();
+}
+</script>
+</body>
+</html>
