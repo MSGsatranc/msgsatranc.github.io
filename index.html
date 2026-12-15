@@ -160,7 +160,7 @@ a{color:#1f6b3a}a:hover{color:#14492a}
 <h2 style="margin: 0 0 10px; font: 800 38px/1.05 'Baloo 2', sans-serif">{{t.ucN}}</h2>
 <p style="margin: 0 0 18px; font-size: 18px">{{t.ucP}}</p>
 <p style="margin: 0 0 20px; font-size: 15px; color: #e5d8c2">{{t.ucS}}</p>
-<a href="https://msgsatranc.github.io/uc-nokta/" target="_blank" style="display: inline-block; background: #ffc83d; color: #2b1d10; text-decoration: none; font-weight: 800; border-radius: 999px; padding: 14px 24px">{{t.ucB}}</a>
+<a href="./uc-nokta/" target="_blank" style="display: inline-block; background: #ffc83d; color: #2b1d10; text-decoration: none; font-weight: 800; border-radius: 999px; padding: 14px 24px">{{t.ucB}}</a>
 </div>
 <div id="ozelders" style="background: #ffffff; border-radius: 26px; padding: 32px; box-shadow: 0 6px 20px rgba(43,29,16,.08)">
 <h2 style="margin: 0 0 10px; font: 800 38px/1.05 'Baloo 2', sans-serif; color: #1f6b3a">{{t.ozH}}</h2>
@@ -232,7 +232,7 @@ class Component {
       ...Object.fromEntries(codes.flatMap((c) => [['pick' + c, () => this.setState({ lang: c })], ['st' + c, c === L ? 'background:#1f6b3a;color:#ffffff;border-color:#1f6b3a' : '']])),
       kids: t.kids.map(([a, b]) => ({ t: a, d: b })),
       topics: t.topics.map(([a, b], i) => {
-        const u = ['elif/#ders=tahta', 'elif/#ders=mat', 'elif/#ders=cat', '', 'https://www.youtube.com/@elifilecansatranc', ''][i];
+        const u = ['konular/tahta-ve-taslar/', 'konular/matlar/', 'konular/taktikler/', 'konular/acilis-ve-oyunsonu/', 'https://www.youtube.com/@elifilecansatranc', 'konular/rakibime-hazirlan/'][i];
         return { t: a, d: b, u: u || '#icerik', tg: u ? '_blank' : '_self', go: u ? t.open + ' →' : t.soon, c: u ? '#e4573d' : '#a8977f',
           st: 'display:block;text-decoration:none;background:#ffffff;border-radius:16px;padding:14px;box-shadow:0 6px 20px rgba(43,29,16,.08);' + (u ? 'cursor:pointer' : 'cursor:default') };
       }),
