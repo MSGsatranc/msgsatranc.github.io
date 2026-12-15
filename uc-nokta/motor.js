@@ -223,7 +223,7 @@
     // hamleden sonra saldırılan değerli rakip taşlar
     var hedefler = [];
     g.board().forEach(function (sira) { sira.forEach(function (k) {
-      if (k && k.color === g.turn() && k.type !== 'p' && g.attackers(k.square, m.color).indexOf(m.to) >= 0) hedefler.push(k);
+      if (k && k.color === g.turn() && k.type !== 'p' && k.type !== 'k' && g.attackers(k.square, m.color).indexOf(m.to) >= 0) hedefler.push(k);
     }); });
     if (hedefler.length >= 2) r.push('Aynı anda iki taşa saldırıyor: ' + hedefler.slice(0, 2).map(function (k) { return deki(k.square) + ' ' + AD[k.type]; }).join(' ve ') + '. Bu bir çatal.');
     else if (hedefler.length === 1 && !m.captured) r.push(deki(hedefler[0].square) + ' ' + AD[hedefler[0].type] + ' tehdit altına giriyor.');

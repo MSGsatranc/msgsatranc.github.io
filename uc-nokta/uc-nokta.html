@@ -66,6 +66,60 @@ function ekle(kim, m) {
   b.textContent = kim + ': '; p.append(b, document.createTextNode(m)); $('kayit').append(p);
 }
 
+// Hazır pozisyonlar: her biri Stockfish ile doğrulandı (15 Aralık 2026)
+const KONUMLAR = {
+ "lucena": {
+  "ad": "Lucena pozisyonu (köprü kurma)",
+  "fen": "1K1k4/1P6/8/8/8/8/r7/2R5 w - - 0 1",
+  "not": "Beyaz kazanır. Fikir: kale dördüncü yataya gelir ve şaha köprü kurar."
+ },
+ "philidor": {
+  "ad": "Philidor pozisyonu (üçüncü yatay savunması)",
+  "fen": "4k3/8/r7/4PK2/8/8/8/1R6 b - - 0 1",
+  "not": "Siyah berabere yapar. Fikir: kale altıncı yatayda bekler, piyon ilerleyince arkadan şah çeker."
+ },
+ "vezir_mati": {
+  "ad": "Şah ve vezirle mat",
+  "fen": "8/8/8/4k3/8/8/8/3QK3 w - - 0 1",
+  "not": "Beyaz kazanır. Vezir rakip şahı kenara iter, kendi şahı yardıma gelir."
+ },
+ "kale_mati": {
+  "ad": "Şah ve kaleyle mat",
+  "fen": "8/8/8/4k3/8/8/8/R3K3 w - - 0 1",
+  "not": "Beyaz kazanır. Kale bir kutu çizer ve kutuyu küçültür."
+ },
+ "sah_piyon": {
+  "ad": "Şah ve piyon, şah karşısında (karşı karşıya gelme)",
+  "fen": "4k3/8/4K3/4P3/8/8/8/8 w - - 0 1",
+  "not": "Beyaz kazanır. Şah piyonun önünde altıncı yatayda."
+ },
+ "kare_kurali": {
+  "ad": "Karenin kuralı",
+  "fen": "7k/8/8/p7/8/8/8/4K3 w - - 0 1",
+  "not": "Beyaz şah piyonun karesine girerse piyonu yakalar."
+ },
+ "reti_etudu": {
+  "ad": "Réti etüdü",
+  "fen": "7K/8/k1P5/7p/8/8/8/8 w - - 0 1",
+  "not": "Beyaz berabere yapar. Şah iki hedefe birden yürür."
+ },
+ "arka_sira_mati": {
+  "ad": "Arka sıra matı",
+  "fen": "6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1",
+  "not": "Beyaz tek hamlede mat eder: kale a sekize."
+ },
+ "bogmaca_mat": {
+  "ad": "Boğmaca mat",
+  "fen": "6rk/6pp/8/4N3/8/8/8/6K1 w - - 0 1",
+  "not": "Beyaz tek hamlede mat eder: at f yediye."
+ },
+ "saavedra": {
+  "ad": "Saavedra etüdü",
+  "fen": "8/8/1KP5/3r4/8/8/8/k7 w - - 0 1",
+  "not": "Beyaz kazanır. Piyon c yediye ilerler; sonunda kaleye terfi ünlü fikirdir."
+ }
+};
+
 const TAS = { sah: 'k', vezir: 'q', kale: 'r', fil: 'b', at: 'n', piyon: 'p' };
 const RENK = { beyaz: 'w', siyah: 'b' };
 
@@ -88,8 +142,24 @@ const araclar = {
     if (kapsam === 'son_hamle') return M.sonHamleSoz().sesli;
     return KonumSes.ozet(fen, 'tr');
   },
-  konum_kur: async ({ hamleler }) => {
-    bilgisayarRakip = false; M.yeniOyun();
+  konum_kur: async ({ hamleler, ad, fen }) => {
+    bilgisayarRakip = false;
+    // 1) hazır pozisyon kütüphanesinden (motorla doğrulanmış)
+    if (ad && KONUMLAR[ad]) {
+      const k = KONUMLAR[ad]; M.yeniOyun(k.fen);
+      return k.ad + ' kuruldu. ' + k.not + ' ' + KonumSes.ozet(k.fen, 'tr');
+    }
+    // 2) serbest pozisyon (FEN): kurallara uygunluk denetlenir
+    if (fen) {
+      let g;
+      try { g = new Chess(fen.trim()); } catch (e) { return 'Bu pozisyon kurulamadı, kurallara uygun değil. Taşları bir daha kontrol edelim.'; }
+      const ters = fen.trim().split(/\s+/); ters[1] = ters[1] === 'w' ? 'b' : 'w'; ters[3] = '-';
+      try { if (new Chess(ters.join(' ')).inCheck()) return 'Bu pozisyon kurulamadı: sırası olmayan tarafın şahı tehdit altında, bu imkânsız bir durum.'; } catch (e) {}
+      M.yeniOyun(g.fen());
+      return 'Pozisyon kuruldu. ' + KonumSes.ozet(g.fen(), 'tr');
+    }
+    // 3) başlangıçtan hamle hamle
+    M.yeniOyun();
     const liste = String(hamleler || '').replace(/\d+\.+/g, ' ').split(/\s+/).filter(Boolean), out = [];
     for (const h of liste) {
       const r = M.hamleYap(h);
