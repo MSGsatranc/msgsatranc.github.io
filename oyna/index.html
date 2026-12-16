@@ -44,6 +44,17 @@
 #terfi button{background:#f3ead8;border:2px solid #e0cfae;border-radius:10px;width:56px;height:56px;cursor:pointer;padding:4px}
 #terfi img{width:100%;height:100%}
 .not{font-size:13px;color:#6b5a48;margin-top:8px}
+#odul{margin:6px 0 4px;background:#faf5ea;border-radius:14px;padding:10px 12px}
+#odul .bar{height:10px;background:#efe3c9;border-radius:6px;overflow:hidden;margin:6px 0}#odul .bar span{display:block;height:100%;background:linear-gradient(90deg,#1f6b3a,#ffc83d)}
+#odul .seri{font-size:14px;color:#6b5a48}
+.rozetler{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.rozet{display:flex;flex-direction:column;align-items:center;width:70px;font-size:26px;filter:grayscale(1);opacity:.35;cursor:help}
+.rozet small{font:700 10px/1.2 Nunito,sans-serif;text-align:center;color:#2b1d10}
+.rozet.var{filter:none;opacity:1}
+.kutlama{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:100;background:#fff;border:4px solid #ffc83d;border-radius:24px;padding:22px 28px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.3);animation:kt .5s ease-out}
+.kutlama .ik{font-size:64px}.kutlama b{font-size:22px;display:block}.kutlama p{margin:6px 0 12px}
+.kutlama button{font:800 16px Nunito,sans-serif;background:#1f6b3a;color:#fff;border:0;border-radius:999px;padding:8px 22px;cursor:pointer}
+@keyframes kt{from{transform:translate(-50%,-50%) scale(.4);opacity:0}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
 </style></head><body>
 <header><div class="ic"><a class="logo" href="../">MSGsatranc.com</a><a class="geri" href="../">← Ana sayfa</a></div></header>
 <div class="bas"><div class="ic"><p class="ust">Satranç oyna</p><h1>Oyna, çöz, öğren</h1><p style="margin:0">Bilgisayara karşı saatli oyna, Freestyle satranç dene ya da seviye seviye bulmaca çöz.</p></div></div>
@@ -223,14 +234,14 @@ fetch('bulmacalar.json').then(r=>r.ok?r.json():null).then(j=>{if(j&&j.bulmacalar
 const LIST=()=>PZ.filter(p=>p.k===pzSev);
 const IP2={m1:'1 hamlede mat et.',mat:'taş kazan.',m2:'2 hamlede mat et.',m3:'3 hamlede mat et.'};
 function pzYukle(){const l=LIST();if(!l.length)return;pzNo=(pzNo+l.length)%l.length;pz=l[pzNo];ch=new Chess(pz.fen);baslangicFen=pz.fen;
-  insan=ch.turn();cevir=false;pzAsama=0;ipucu=0;cozuluyor=false;sec=null;bitis=false;dusunuyor=false;
+  insan=ch.turn();cevir=false;pzAsama=0;ipucu=0;cozuluyor=false;hataYapti=false;cozumBakti=false;sec=null;bitis=false;dusunuyor=false;
   son=pz.son?[pz.son.slice(0,2),pz.son.slice(2,4)]:[];
-  $('durum').textContent='Bulmaca '+(pzNo+1)+'/'+l.length+': '+(insan==='w'?'Beyaz':'Siyah')+' oynar ve '+IP2[pzSev];ciz()}
+  $('durum').textContent='Bulmaca '+(pzNo+1)+'/'+l.length+': '+(insan==='w'?'Beyaz':'Siyah')+' oynar ve '+IP2[pzSev]+(IL.cozulen[pid(pz)]?' ✔ (daha önce çözdün)':'');ciz();odulCiz()}
 function uci(r){return r.from+r.to+(r.promotion&&r.promotion!=='q'?r.promotion:'')}
 function sanTR(fen,u){const c=new Chess(fen);const r=c.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]||'q'});return trSAN(r.san)}
 function pzKontrol(r){const i=2*pzAsama,dogru=pz.sol[i],u=uci(r);
   const ok=u===dogru||u===dogru.slice(0,4)||(pzSev!=='mat'&&i===pz.sol.length-1&&ch.isCheckmate());
-  if(!ok){setTimeout(()=>{ch.undo();son=[];ciz();$('durum').textContent='Bu hamle değil. Bir daha düşün'+(ipucu?'.':' ya da İpucu düğmesine bas.')},450);return}
+  if(!ok){hataKaydet();setTimeout(()=>{ch.undo();son=[];ciz();$('durum').textContent='Bu hamle değil. Bir daha düşün'+(ipucu?'.':' ya da İpucu düğmesine bas.')},450);return}
   pzAsama++;ipucu=0;
   if(i+1>=pz.sol.length||ch.isCheckmate()){bitis=true;$('durum').textContent=(pzSev==='mat'?'Çok güzel! Taşı kazandın.':'Aferin! Mat ettin.')+' ✔ Sonraki bulmacaya geçebilirsin.';kontrolPz();return}
   dusunuyor=true;$('durum').textContent='Doğru! Rakip cevap veriyor…';
@@ -240,20 +251,56 @@ function ipucuVer(){if(bitis||!pz)return;const m=pz.sol[2*pzAsama],p=ch.get(m.sl
   if(ipucu===1){const t=new Chess(ch.fen()),r=t.move({from:m.slice(0,2),to:m.slice(2,4),promotion:m[4]||'q'});
     $('durum').textContent='İpucu: '+TASAD[p.type]+' ile oyna'+(r.san.includes('+')||r.san.includes('#')?', şah çekerek.':r.captured?', bir taş alarak.':'.')}
   else{sec=m.slice(0,2);ciz();$('durum').textContent='İpucu: Sarı karedeki '+TASAD[p.type].toLowerCase()+' ile oyna.'}}
-function cozumGoster(){if(!pz||cozuluyor)return;cozuluyor=true;bitis=true;ch=new Chess(pz.fen);son=[];sec=null;ciz();
+function cozumGoster(){if(!pz||cozuluyor)return;cozumBakti=true;if(!bitis){IL.seri=0;kaydetIL();odulCiz()}cozuluyor=true;bitis=true;ch=new Chess(pz.fen);son=[];sec=null;ciz();
   const yaz=[];let f=pz.fen;const no0=+pz.fen.split(' ')[5],ilk=pz.fen.split(' ')[1];
   pz.sol.forEach((u,j)=>{const c=new Chess(f);const r=c.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]||'q'});
     const n=no0+Math.floor((j+(ilk==='b'?1:0))/2);yaz.push((j===0&&ilk==='b'?n+'... ':(c.turn()==='b'?n+'. ':''))+trSAN(r.san));f=c.fen()});
   $('durum').textContent='Çözüm: '+yaz.join(' ');
   pz.sol.forEach((u,j)=>setTimeout(()=>{if(mod!=='bulmaca')return;const r=ch.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]||'q'});son=[r.from,r.to];ciz()},700*(j+1)))}
-function kontrolPz(){}
+/* ---- rozetler ve kupalar ---- */
+const ODUL_ANAHTAR='msg_bulmaca_ilerleme_v1';
+let IL={cozulen:{},seri:0,enIyiSeri:0,rozet:{}};
+try{const v=JSON.parse(localStorage.getItem(ODUL_ANAHTAR)||'null');if(v&&v.cozulen)IL=Object.assign(IL,v)}catch(e){}
+const kaydetIL=()=>{try{localStorage.setItem(ODUL_ANAHTAR,JSON.stringify(IL))}catch(e){}};
+const SEV_AD={m1:'1. Seviye',mat:'2. Seviye',m2:'3. Seviye',m3:'4. Seviye'};
+const ROZETLER=[
+ {id:'ilk',ad:'İlk Adım',ik:'🌱',ac:'İlk bulmacanı çözdün.',kos:()=>toplamCoz()>=1},
+ {id:'seri10',ad:'Taktik Ustası',ik:'🏅',ac:'10 bulmacayı üst üste hatasız çözdün.',kos:()=>IL.enIyiSeri>=10},
+ {id:'seri25',ad:'Şimşek Seri',ik:'⚡',ac:'25 bulmacayı üst üste hatasız çözdün.',kos:()=>IL.enIyiSeri>=25},
+ {id:'avci50',ad:'Bulmaca Avcısı',ik:'🎯',ac:'Toplam 50 bulmaca çözdün.',kos:()=>toplamCoz()>=50},
+ {id:'avci100',ad:'Bulmaca Kaşifi',ik:'🧭',ac:'Toplam 100 bulmaca çözdün.',kos:()=>toplamCoz()>=100},
+ {id:'kupa_m1',ad:'1. Seviye Kupası',ik:'🏆',ac:'1 hamlede mat bulmacalarının hepsini çözdün.',kos:()=>sevCoz('m1')>=sevTop('m1')},
+ {id:'kupa_mat',ad:'2. Seviye Kupası',ik:'🏆',ac:'Taş kazan bulmacalarının hepsini çözdün.',kos:()=>sevCoz('mat')>=sevTop('mat')},
+ {id:'kupa_m2',ad:'3. Seviye Kupası',ik:'🏆',ac:'2 hamlede mat bulmacalarının hepsini çözdün.',kos:()=>sevCoz('m2')>=sevTop('m2')},
+ {id:'kupa_m3',ad:'4. Seviye Kupası',ik:'🏆',ac:'3 hamlede mat bulmacalarının hepsini çözdün.',kos:()=>sevCoz('m3')>=sevTop('m3')},
+ {id:'buyuk',ad:'Büyük Kupa',ik:'👑',ac:'Dört seviyenin bütün bulmacalarını çözdün!',kos:()=>['m1','mat','m2','m3'].every(k=>sevCoz(k)>=sevTop(k))}
+];
+const pid=p=>p.id||(p.k+'|'+p.fen);
+const toplamCoz=()=>Object.keys(IL.cozulen).length;
+const sevTop=k=>PZ.filter(p=>p.k===k).length||1;
+const sevCoz=k=>PZ.filter(p=>p.k===k&&IL.cozulen[pid(p)]).length;
+let hataYapti=false,cozumBakti=false;
+function odulCiz(){const el=$('odul');if(!el)return;
+  const t=sevTop(pzSev),c=sevCoz(pzSev),y=Math.round(100*c/t);
+  el.innerHTML='<div class="ilerleme"><b>'+SEV_AD[pzSev]+':</b> '+c+' / '+t+' çözüldü<div class="bar"><span style="width:'+y+'%"></span></div>'+
+   '<div class="seri">Üst üste hatasız: <b>'+IL.seri+'</b> · En iyi seri: <b>'+IL.enIyiSeri+'</b></div></div>'+
+   '<div class="rozetler">'+ROZETLER.map(r=>'<span class="rozet'+(IL.rozet[r.id]?' var':'')+'" title="'+r.ad+': '+r.ac+'">'+r.ik+'<small>'+r.ad+'</small></span>').join('')+'</div>'}
+function kutla(r){const d=document.createElement('div');d.className='kutlama';d.innerHTML='<div class="ik">'+r.ik+'</div><b>'+r.ad+'</b><p>'+r.ac+'</p><button>Harika!</button>';
+  document.body.appendChild(d);d.querySelector('button').onclick=()=>d.remove();setTimeout(()=>d.remove(),6000)}
+function cozulduKaydet(){const id=pid(pz);
+  if(!cozumBakti){IL.cozulen[id]=1;if(!hataYapti){IL.seri++;IL.enIyiSeri=Math.max(IL.enIyiSeri,IL.seri)}else IL.seri=0}
+  const yeni=ROZETLER.filter(r=>!IL.rozet[r.id]&&r.kos());yeni.forEach(r=>IL.rozet[r.id]=Date.now());kaydetIL();odulCiz();
+  yeni.forEach((r,i)=>setTimeout(()=>kutla(r),400+i*900))}
+function hataKaydet(){if(!hataYapti){hataYapti=true;IL.seri=0;kaydetIL();odulCiz()}}
+function kontrolPz(){cozulduKaydet()}
 /* ---- modlar ---- */
 function kur(m){mod=m;oyunNo++;if(istek&&motor){motor.postMessage('stop');istek=null}
   document.querySelectorAll('.sekme button').forEach(b=>b.classList.toggle('on',b.dataset.mod===m));
   sec=null;son=[];bakis=null;bitis=false;dusunuyor=false;terfiBekle=null;pesOnay=false;$('terfi').style.display='none';saatAcik=false;
   if(m==='bulmaca'){cevir=false;
     $('ayar').innerHTML='<div class="sev">'+Object.keys(AD).map(k=>'<button data-k="'+k+'" class="'+(k===pzSev?'on':'')+'">'+AD[k]+'</button>').join('')+'</div>';
-    $('ayar').querySelectorAll('button').forEach(b=>b.onclick=()=>{pzSev=b.dataset.k;pzNo=0;kur('bulmaca')});
+    $('ayar').insertAdjacentHTML('beforeend','<div id="odul"></div>');
+    $('ayar').querySelectorAll('.sev button').forEach(b=>b.onclick=()=>{pzSev=b.dataset.k;pzNo=0;kur('bulmaca')});
     $('ctl').innerHTML='<button id="onc">← Önceki</button><button id="sonr">Sonraki →</button><button id="tekrar">Baştan</button><button id="ipucu">💡 İpucu</button><button id="cozum">Çözümü göster</button><button id="cevir">Tahtayı çevir</button>';
     $('onc').onclick=()=>{pzNo--;pzYukle()};$('sonr').onclick=()=>{pzNo++;pzYukle()};$('tekrar').onclick=pzYukle;$('ipucu').onclick=ipucuVer;$('cozum').onclick=cozumGoster;$('cevir').onclick=()=>{cevir=!cevir;ciz()};
     $('bilgi').innerHTML='<b>Bulmacalar seviye seviye:</b> 4 seviye, her seviyede '+(PZ.filter(p=>p.k===pzSev).length)+' bulmaca. Bazılarında beyaz, bazılarında siyah oynar; tahta sırası gelen tarafa göre döner. Sarı kareler rakibin son hamlesini gösterir. Takılırsan önce İpucu düğmesine bas; ikinci basışta oynaman gereken taş sarı yanar. Bulmacalar Lichess\'in herkese açık bulmaca arşivinden seçildi ve her biri Stockfish satranç motoruyla ayrıca denetlendi.';
