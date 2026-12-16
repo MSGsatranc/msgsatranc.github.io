@@ -275,4 +275,4 @@ function kur(m){mod=m;oyunNo++;if(istek&&motor){motor.postMessage('stop');istek=
 document.querySelectorAll('.sekme button').forEach(b=>b.onclick=()=>kur(b.dataset.mod));
 const q=location.hash.slice(1);kur(['klasik','freestyle','bulmaca'].includes(q)?q:'klasik');
 window.__oyun={get ch(){return ch},get saat(){return saat},kalan,get tempo(){return tempo},get saatAcik(){return saatAcik},get bitis(){return bitis},get sonuc(){return sonuc}};
-</script></body></html>
+</script><script src="../konular/sozluk.js"></script></body></html>
