@@ -1,0 +1,28 @@
+name: Rakibime Hazırlan arşivi
+on:
+  schedule:
+    - cron: '17 2 * * 1'   # her pazartesi gece
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['araclar/rakip/olustur.py', '.github/workflows/rakip-arsivi.yml']
+permissions:
+  contents: write
+concurrency: rakip-arsivi
+jobs:
+  guncelle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install chess==1.11.1
+      - run: git clone -q --depth 1 https://github.com/lichess-org/chess-openings.git /tmp/acilislar
+      - run: python3 araclar/rakip/olustur.py --acilislar /tmp/acilislar
+      - name: Değişiklikleri kaydet
+        run: |
+          git config user.name "msgsatranc-arsiv"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add konular/rakibime-hazirlan/veri araclar/rakip/onbellek
+          git diff --cached --quiet || { git commit -qm "Rakibime Hazırlan arşivi güncellendi"; git pull -q --rebase; git push -q; }

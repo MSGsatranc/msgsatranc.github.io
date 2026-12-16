@@ -1,10 +1,268 @@
 <!doctype html>
 <html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rakibime Hazırlan · MSGsatranc.com</title><meta name="description" content="Turnuvada karşılaşacağınız rakibi önceden tanıyın.">
+<title>Rakibime Hazırlan · MSGsatranc.com</title><meta name="description" content="Turnuvada karşılaşacağınız rakibi önceden tanıyın: beyaz ve siyahla oynadığı açılışlar, kazanma, beraberlik ve kaybetme oranları.">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../konu.css"></head><body>
+<link rel="stylesheet" href="../konu.css">
+<style>
+.kart{display:block}
+.ara{position:relative}
+.ara label{display:block;font-weight:800;margin-bottom:6px}
+.ara input{width:100%;font:700 20px Nunito,sans-serif;padding:14px 18px;border:3px solid #f0e3c8;border-radius:16px;background:#fff8ec;color:#2b1d10}
+.ara input:focus{outline:none;border-color:#1f6b3a;background:#fff}
+.oneri{list-style:none;margin:6px 0 0;padding:0;border:2px solid #f0e3c8;border-radius:14px;overflow:hidden;background:#fff}
+.oneri li{padding:11px 16px;cursor:pointer;display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #f0e3c8}
+.oneri li:last-child{border-bottom:0}
+.oneri li[aria-selected=true],.oneri li:hover{background:#fff3d6}
+.oneri .say{color:#6b5a48;font-size:14px;white-space:nowrap}
+.bos{color:#6b5a48;margin:0}
+.ozet{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:6px}
+.renk{border:2px solid #f0e3c8;border-radius:16px;padding:14px 16px}
+.renk h3{margin:0 0 8px;font:800 22px 'Baloo 2',sans-serif;display:flex;align-items:center;gap:8px}
+.rozet{display:inline-block;width:22px;height:22px;border-radius:50%;border:2px solid #2b1d10}
+.rozet.b{background:#fff}.rozet.s{background:#2b1d10}
+.serit{display:flex;height:16px;border-radius:999px;overflow:hidden;background:#f0e3c8;margin:8px 0}
+.serit span{display:block;height:100%}
+.g{background:#1f6b3a}.d{background:#ffc83d}.m{background:#e4573d}
+.yuzde{display:flex;gap:14px;flex-wrap:wrap;font-weight:800}
+.yuzde i{font-style:normal;display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:16px}
+th,td{padding:9px 8px;border-bottom:1px solid #f0e3c8;text-align:left;vertical-align:top}
+th{font-size:14px;color:#6b5a48;white-space:nowrap}
+td.n{font-variant-numeric:tabular-nums;font-weight:800;white-space:nowrap}
+.alt{color:#6b5a48;font-size:14px}
+details summary{cursor:pointer;font-weight:800}
+.acilis .alt{text-align:left}
+details ul{margin:6px 0 0;padding-left:18px;font-size:14px;color:#6b5a48}
+.sonuc{font-weight:800;white-space:nowrap}
+.sonuc.g{color:#1f6b3a;background:none}.sonuc.m{color:#c0392b;background:none}.sonuc.d{color:#8a6a00;background:none}
+.dugme{display:inline-block;font-weight:800;text-decoration:none;background:#ffc83d;color:#2b1d10;border-radius:999px;padding:4px 12px;font-size:14px;white-space:nowrap}
+.kimlik{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline}
+.kimlik h2{margin:0}
+.notlar{background:#fff;border-radius:16px;padding:14px 18px;margin:18px 0;color:#6b5a48;font-size:15px}
+:focus-visible{outline:4px solid #e4573d;outline-offset:3px}
+@media (max-width:600px){
+  .kart{padding:16px 14px}
+  .acilis th,.acilis td{padding:8px 4px;font-size:14px}
+  .acilis td:first-child{width:46%}
+  .oyunTablo thead{display:none}
+  .oyunTablo tr{display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;padding:10px 0;border-bottom:1px solid #f0e3c8}
+  .oyunTablo td{border:0;padding:0}
+  .oyunTablo td:nth-child(1){grid-column:1/3;color:#6b5a48;font-weight:700}
+  .oyunTablo td:nth-child(2){grid-column:1/4;font-size:14px;color:#6b5a48;order:-1}
+  .oyunTablo td:nth-child(3){grid-row:3;grid-column:1}
+  .oyunTablo td:nth-child(4){grid-row:3;grid-column:2;font-weight:800}
+  .oyunTablo td:nth-child(5){grid-row:3;grid-column:3}
+  .oyunTablo td:nth-child(6){grid-row:4;grid-column:1/3;font-size:14px}
+  .oyunTablo td:nth-child(7){grid-row:4;grid-column:3}
+}
+</style></head><body>
 <header><div class="ic"><a class="logo" href="../../">MSGsatranc.com</a><a class="geri" href="../../#icerik">← Ansiklopedi konuları</a></div></header>
-<div class="bas"><div class="ic"><p class="ust">İnteraktif Satranç Ansiklopedisi</p><h1>Rakibime Hazırlan</h1><p style="margin:0">Turnuvada karşılaşacağınız rakibi önceden tanıyın.</p></div></div>
-<main class="ic"><section class="kart"><div class="yazi"><h2>Bu bölüm hazırlanıyor</h2><p>Bu bölümde Türkiye’de oynanan turnuvaların kayıtlarından rakibinizin oyunlarını inceleyebileceksiniz: hangi açılışları seçtiği, nerede zorlandığı ve ona karşı nasıl hazırlanabileceğiniz.</p><p>Bölüm hazır olunca bu sayfadan duyuracağız.</p></div></section></main>
-<footer><div class="ic">© 2026 MSG Satranç · <a href="../../">Ana sayfa</a></div></footer>
+<div class="bas"><div class="ic"><p class="ust">İnteraktif Satranç Ansiklopedisi</p><h1>Rakibime Hazırlan</h1><p style="margin:0">Rakibinin adını yaz: beyaz ve siyahla hangi açılışları oynadığını, ne kadar kazandığını gör.</p></div></div>
+<main class="ic">
+
+<section class="kart">
+<div class="ara">
+<label for="arama">Oyuncu ara</label>
+<input id="arama" type="search" autocomplete="off" placeholder="Ad ya da soyad yaz…" role="combobox" aria-expanded="false" aria-controls="oneriler" aria-autocomplete="list">
+<ul class="oneri" id="oneriler" role="listbox" hidden></ul>
+</div>
+<p class="bos" id="durum" style="margin-top:10px">Arşiv yükleniyor…</p>
+</section>
+
+<div id="sonucAlani" hidden>
+<section class="kart">
+<div class="kimlik"><h2 id="oAd"></h2><span class="alt" id="oBilgi"></span><a class="dugme" id="oFide" target="_blank" rel="noopener" hidden>FIDE profili</a></div>
+<div class="ozet" id="ozet"></div>
+</section>
+
+<section class="kart">
+<h2><span class="rozet b"></span> Beyazla oynadığı açılışlar</h2>
+<div class="scroll" id="acB"></div>
+</section>
+
+<section class="kart">
+<h2><span class="rozet s"></span> Siyahla oynadığı açılışlar</h2>
+<div class="scroll" id="acS"></div>
+</section>
+
+<section class="kart">
+<h2>Son oyunları</h2>
+<div class="scroll" id="oyunlar"></div>
+</section>
+</div>
+
+<div class="notlar">
+<p style="margin:0 0 6px"><strong>Oyunlar nereden geliyor?</strong> Lichess'te canlı yayınlanan Türkiye turnuvalarının kayıtlarından. Arşiv her hafta kendiliğinden güncellenir. Yayınlanmayan turnuvaların oyunları burada yer almaz.</p>
+<p style="margin:0">Arşivde yalnızca oyuncu adı ve oynanan oyunlar bulunur. Kaydının kaldırılmasını isteyen oyuncu ya da veli kulübe yazabilir; istek 30 gün içinde yerine getirilir.</p>
+</div>
+</main>
+<footer><div class="ic">© 2026 MSG Satranç · Oyun kayıtları: Lichess yayınları · <a href="../../">Ana sayfa</a></div></footer>
+<script>
+{
+const $ = id => document.getElementById(id);
+const el = (t, metin, sinif) => { const e = document.createElement(t); if (metin != null) e.textContent = metin; if (sinif) e.className = sinif; return e; };
+const sade = s => s.replace(/İ/g, 'i').replace(/I/g, 'ı').toLocaleLowerCase('tr').replace(/ı/g, 'i').normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+const yuzde = (a, n) => n ? Math.round(100 * a / n) : 0;
+
+const TR = {
+  "Sicilian Defense": "Sicilya Savunması", "Ruy Lopez": "İspanyol Açılışı", "French Defense": "Fransız Savunması",
+  "Queen's Gambit Declined": "Vezir Gambiti Kabul Edilmemiş", "Queen's Gambit Accepted": "Vezir Gambiti Kabul",
+  "Italian Game": "İtalyan Oyunu", "English Opening": "İngiliz Açılışı", "King's Gambit Accepted": "Şah Gambiti Kabul",
+  "King's Gambit Declined": "Şah Gambiti Kabul Edilmemiş", "King's Indian Defense": "Şah Hint Savunması",
+  "Caro-Kann Defense": "Caro-Kann Savunması", "Nimzo-Indian Defense": "Nimzo-Hint Savunması",
+  "Queen's Pawn Game": "Vezir Piyonu Oyunu", "Semi-Slav Defense": "Yarı Slav Savunması", "Dutch Defense": "Hollanda Savunması",
+  "Benoni Defense": "Benoni Savunması", "Grünfeld Defense": "Grünfeld Savunması", "Queen's Indian Defense": "Vezir Hint Savunması",
+  "Alekhine Defense": "Alekhine Savunması", "Scotch Game": "İskoç Oyunu", "Indian Defense": "Hint Savunması",
+  "Slav Defense": "Slav Savunması", "Petrov's Defense": "Petrov Savunması", "Four Knights Game": "Dört At Oyunu",
+  "Zukertort Opening": "Zukertort Açılışı", "Scandinavian Defense": "İskandinav Savunması", "Philidor Defense": "Philidor Savunması",
+  "Réti Opening": "Réti Açılışı", "Nimzowitsch Defense": "Nimzowitsch Savunması", "Vienna Game": "Viyana Oyunu",
+  "Bishop's Opening": "Fil Açılışı", "Modern Defense": "Modern Savunma", "King's Pawn Game": "Şah Piyonu Oyunu",
+  "Catalan Opening": "Katalan Açılışı", "Pirc Defense": "Pirc Savunması", "Bird Opening": "Bird Açılışı",
+  "Tarrasch Defense": "Tarrasch Savunması", "Polish Opening": "Polonya Açılışı", "Bogo-Indian Defense": "Bogo-Hint Savunması",
+  "King's Indian Attack": "Şah Hint Saldırısı", "Hungarian Opening": "Macar Açılışı", "Center Game": "Merkez Oyunu",
+  "Old Indian Defense": "Eski Hint Savunması", "Trompowsky Attack": "Trompowsky Saldırısı", "Benko Gambit": "Benko Gambiti",
+  "Benko Gambit Accepted": "Benko Gambiti Kabul", "London System": "Londra Sistemi", "Torre Attack": "Torre Saldırısı",
+  "Three Knights Opening": "Üç At Açılışı", "Two Knights Defense": "İki At Savunması", "Giuoco Piano": "Giuoco Piano",
+  "Owen Defense": "Owen Savunması", "Englund Gambit": "Englund Gambiti", "Latvian Gambit": "Letonya Gambiti",
+  "Ponziani Opening": "Ponziani Açılışı", "Elephant Gambit": "Fil Gambiti", "Budapest Defense": "Budapeşte Savunması",
+  "Czech Defense": "Çek Savunması", "Rat Defense": "Rat Savunması", "Van't Kruijs Opening": "Van't Kruijs Açılışı",
+  "Blackmar-Diemer Gambit": "Blackmar-Diemer Gambiti", "Richter-Veresov Attack": "Richter-Veresov Saldırısı",
+  "Horwitz Defense": "Horwitz Savunması", "Neo-Grünfeld Defense": "Yeni Grünfeld Savunması", "Rapport-Jobava System": "Jobava Londra Sistemi",
+  "Danish Gambit": "Danimarka Gambiti", "Evans Gambit": "Evans Gambiti", "Queen's Gambit Refused": "Vezir Gambiti Reddi"
+};
+const aile = ad => (ad || '').split(':')[0].split(',')[0].trim();
+const trAd = ad => TR[ad] || ad;
+
+let LISTE = [], secili = -1, onerilen = [];
+
+function oneriGoster(q) {
+  const ul = $('oneriler'); ul.replaceChildren(); secili = -1;
+  const p = sade(q).split(' ').filter(Boolean);
+  if (!p.length) { ul.hidden = true; $('arama').setAttribute('aria-expanded', 'false'); return; }
+  onerilen = [];
+  for (const o of LISTE) { if (p.every(x => o.s.some(w => w.startsWith(x)))) { onerilen.push(o); if (onerilen.length >= 10) break; } }
+  if (!onerilen.length) { const li = el('li', 'Bu isimde oyuncu bulunamadı'); li.setAttribute('aria-disabled', 'true'); ul.append(li); }
+  onerilen.forEach((o, i) => {
+    const li = el('li'); li.id = 'on' + i; li.setAttribute('role', 'option');
+    li.append(el('span', o.ad), el('span', o.n + ' oyun', 'say'));
+    li.addEventListener('mousedown', e => { e.preventDefault(); sec(o); });
+    ul.append(li);
+  });
+  ul.hidden = false; $('arama').setAttribute('aria-expanded', 'true');
+}
+function isaretle(i) {
+  [...$('oneriler').children].forEach((li, j) => li.setAttribute('aria-selected', j === i ? 'true' : 'false'));
+  secili = i; $('arama').setAttribute('aria-activedescendant', i >= 0 ? 'on' + i : '');
+}
+
+async function kovaHash(k) {
+  const b = await crypto.subtle.digest('SHA-1', new TextEncoder().encode(k));
+  return [...new Uint8Array(b)].slice(0, 1).map(x => x.toString(16).padStart(2, '0')).join('');
+}
+
+async function sec(o) {
+  $('arama').value = o.ad; $('oneriler').hidden = true; $('arama').setAttribute('aria-expanded', 'false');
+  history.replaceState(null, '', '#' + encodeURIComponent(o.k));
+  $('durum').textContent = 'Oyunlar yükleniyor…'; $('durum').hidden = false;
+  try {
+    const kv = await kovaHash(o.k);
+    const d = await fetch('veri/k/' + kv + '.json', { cache: 'no-cache' }).then(r => r.json());
+    const k = d[o.k]; if (!k) throw 0;
+    goster(k); $('durum').hidden = true;
+  } catch (e) { $('durum').textContent = 'Bu oyuncunun oyunları yüklenemedi. Biraz sonra yeniden deneyin.'; }
+}
+
+function istatistik(oy) {
+  const s = { n: 0, g: 0, d: 0, m: 0 };
+  for (const o of oy) { s.n++; if (o.p === 1) s.g++; else if (o.p === 0) s.m++; else s.d++; }
+  return s;
+}
+function serit(s) {
+  const d = el('div', null, 'serit'); d.setAttribute('aria-hidden', 'true');
+  for (const [c, v] of [['g', s.g], ['d', s.d], ['m', s.m]]) { const sp = el('span', null, c); sp.style.width = yuzde(v, s.n) + '%'; d.append(sp); }
+  return d;
+}
+function renkKutusu(baslik, sinif, s) {
+  const k = el('div', null, 'renk'), h = el('h3'); h.append(el('span', null, 'rozet ' + sinif), baslik); k.append(h);
+  if (!s.n) { k.append(el('p', 'Bu renkle oyun yok.', 'bos')); return k; }
+  k.append(el('div', s.n + ' oyun', 'alt'), serit(s));
+  const y = el('div', null, 'yuzde');
+  for (const [c, ad, v] of [['g', 'Kazandı', s.g], ['d', 'Berabere', s.d], ['m', 'Kaybetti', s.m]]) {
+    const sp = el('span'); sp.append(el('i', null, c), `${ad} %${yuzde(v, s.n)}`); y.append(sp);
+  }
+  k.append(y); return k;
+}
+function acilisTablosu(oy) {
+  if (!oy.length) return el('p', 'Bu renkle oyun yok.', 'bos');
+  const gr = new Map();
+  for (const o of oy) {
+    const a = aile(o.a) || (o.c ? 'ECO ' + o.c : 'Bilinmeyen açılış');
+    if (!gr.has(a)) gr.set(a, { oy: [], v: new Map() });
+    const g = gr.get(a); g.oy.push(o);
+    const v = o.a || ''; if (v) g.v.set(v, (g.v.get(v) || 0) + 1);
+  }
+  const t = el('table', null, 'acilis'), th = el('thead'), tr = el('tr');
+  const dar = matchMedia('(max-width:600px)').matches;
+  for (const b of dar ? ['Açılış', 'Oyun', 'Kaz.', 'Ber.', 'Kay.'] : ['Açılış', 'Oyun', 'Kazandı', 'Berabere', 'Kaybetti']) { const c = el('th', b); c.scope = 'col'; tr.append(c); }
+  th.append(tr); t.append(th);
+  const tb = el('tbody');
+  [...gr.entries()].sort((a, b) => b[1].oy.length - a[1].oy.length).forEach(([a, g]) => {
+    const s = istatistik(g.oy), r = el('tr'), c0 = el('td');
+    const varyant = [...g.v.entries()].filter(([v]) => v !== a).sort((x, y) => y[1] - x[1]);
+    if (varyant.length) {
+      const det = el('details'); det.append(el('summary', trAd(a)));
+      const ul = el('ul'); varyant.slice(0, 8).forEach(([v, n]) => ul.append(el('li', `${v} (${n})`))); det.append(ul); c0.append(det);
+    } else c0.append(el('strong', trAd(a)));
+    if (TR[a]) c0.append(el('div', a, 'alt'));
+    r.append(c0, el('td', String(s.n), 'n'), el('td', '%' + yuzde(s.g, s.n), 'n'), el('td', '%' + yuzde(s.d, s.n), 'n'), el('td', '%' + yuzde(s.m, s.n), 'n'));
+    tb.append(r);
+  });
+  t.append(tb); return t;
+}
+const tarih = s => { const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(s || ''); return m ? `${m[3]}.${m[2]}.${m[1]}` : ''; };
+
+function goster(k) {
+  $('sonucAlani').hidden = false;
+  $('oAd').textContent = k.ad;
+  const oy = k.oyunlar, tarihler = oy.map(o => o.t).filter(Boolean).sort();
+  $('oBilgi').textContent = `${oy.length} oyun` + (tarihler.length ? ` · ${tarih(tarihler[0])} – ${tarih(tarihler.at(-1))}` : '');
+  const f = $('oFide'); if (k.fide) { f.href = 'https://ratings.fide.com/profile/' + k.fide; f.hidden = false; } else f.hidden = true;
+  const B = oy.filter(o => o.r === 'b'), S = oy.filter(o => o.r === 's');
+  $('ozet').replaceChildren(renkKutusu('Beyazla', 'b', istatistik(B)), renkKutusu('Siyahla', 's', istatistik(S)));
+  $('acB').replaceChildren(acilisTablosu(B)); $('acS').replaceChildren(acilisTablosu(S));
+  const t = el('table', null, 'oyunTablo'), h = el('tr');
+  for (const b of ['Tarih', 'Turnuva', 'Renk', 'Rakip', 'Sonuç', 'Açılış', '']) { const c = el('th', b); c.scope = 'col'; h.append(c); }
+  const th = el('thead'); th.append(h); t.append(th);
+  const tb = el('tbody');
+  oy.slice(0, 50).forEach(o => {
+    const r = el('tr'), rn = el('td'); rn.append(el('span', null, 'rozet ' + o.r)); rn.title = o.r === 'b' ? 'Beyaz' : 'Siyah';
+    const sn = o.p === 1 ? ['Kazandı', 'g'] : o.p === 0 ? ['Kaybetti', 'm'] : ['Berabere', 'd'];
+    const lk = el('td'); if (/^https:\/\/lichess\.org\//.test(o.u || '')) { const a = el('a', 'İzle', 'dugme'); a.href = o.u; a.target = '_blank'; a.rel = 'noopener'; a.setAttribute('aria-label', 'Oyunu Lichess’te izle'); lk.append(a); }
+    r.append(el('td', tarih(o.t), 'n'), el('td', o.e), rn, el('td', o.k), el('td', sn[0], 'sonuc ' + sn[1]), el('td', trAd(aile(o.a)) || o.c || ''), lk);
+    tb.append(r);
+  });
+  t.append(tb); $('oyunlar').replaceChildren(t);
+  if (oy.length > 50) $('oyunlar').append(el('p', `Son 50 oyun gösteriliyor (toplam ${oy.length}).`, 'bos'));
+}
+
+const giris = $('arama');
+giris.addEventListener('input', () => oneriGoster(giris.value));
+giris.addEventListener('keydown', e => {
+  const n = onerilen.length; if ($('oneriler').hidden || !n) return;
+  if (e.key === 'ArrowDown') { e.preventDefault(); isaretle((secili + 1) % n); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); isaretle((secili - 1 + n) % n); }
+  else if (e.key === 'Enter') { e.preventDefault(); sec(onerilen[Math.max(secili, 0)]); }
+  else if (e.key === 'Escape') { $('oneriler').hidden = true; }
+});
+giris.addEventListener('blur', () => setTimeout(() => { $('oneriler').hidden = true; giris.setAttribute('aria-expanded', 'false'); }, 150));
+
+fetch('veri/oyuncular.json', { cache: 'no-cache' }).then(r => r.json()).then(d => {
+  LISTE = (d.oyuncular || []).map(([ad, k, n, fide]) => ({ ad, k, n, fide, s: sade(ad).split(' ') }));
+  if (!LISTE.length) { $('durum').textContent = 'Arşiv hazırlanıyor. Turnuva kayıtları toplanınca arama burada çalışacak.'; giris.disabled = true; return; }
+  $('durum').textContent = `Arşivde ${LISTE.length.toLocaleString('tr-TR')} oyuncu ve ${(d.oyunSayisi || 0).toLocaleString('tr-TR')} oyun var. Son güncelleme: ${tarih(d.guncelleme)}.`;
+  const h = decodeURIComponent(location.hash.slice(1)); const o = h && LISTE.find(x => x.k === h); if (o) sec(o);
+}).catch(() => { $('durum').textContent = 'Arşiv hazırlanıyor. Turnuva kayıtları toplanınca arama burada çalışacak.'; giris.disabled = true; });
+}
+</script>
 <script src="../tahta.js"></script></body></html>

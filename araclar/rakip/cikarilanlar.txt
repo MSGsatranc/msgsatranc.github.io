@@ -1,0 +1,2 @@
+# Arşivden çıkarılacak oyuncular: her satıra FIDE numarası ya da ad soyad.
+# Veli ya da oyuncu kaldırma isteği gelince buraya eklenir.
