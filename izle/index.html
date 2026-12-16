@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Video · MSGsatranc.com</title>
+<style>
+html,body{margin:0;height:100%;background:#000;color:#fff;font:16px/1.4 system-ui,sans-serif}
+#kutu{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#kutu video,#kutu iframe{width:100vw;height:100vh;height:100dvh;border:0;background:#000;object-fit:contain}
+#ust{position:fixed;top:0;left:0;right:0;display:flex;gap:8px;justify-content:space-between;padding:10px;z-index:2;
+ background:linear-gradient(#000a,#0000);transition:opacity .4s}
+#ust a,#ust button{background:#ffc83d;color:#2b1d10;border:0;border-radius:999px;padding:10px 16px;font-weight:800;font-size:16px;text-decoration:none}
+#ipucu{position:fixed;bottom:12px;left:0;right:0;text-align:center;font-size:14px;opacity:.8;z-index:2}
+@media (orientation:landscape){#ipucu{display:none}}
+.gizli{opacity:0;pointer-events:none}
+#hata{padding:30px;text-align:center}
+</style></head><body>
+<div id="ust"><a href="../">← MSGsatranc.com</a><button id="tam">⛶ Tam ekran</button></div>
+<div id="kutu"></div>
+<div id="ipucu">📱 Daha büyük görmek için telefonu yan çevirin</div>
+<script>
+(function(){
+var q=new URLSearchParams(location.search), v=q.get('v')||'', k=document.getElementById('kutu'), el;
+var yt=v.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/)||(/^[\w-]{11}$/.test(v)?[0,v]:null);
+if(yt){el=document.createElement('iframe');el.src='https://www.youtube-nocookie.com/embed/'+yt[1]+'?autoplay=1&playsinline=0&rel=0&modestbranding=1';
+ el.allow='autoplay; fullscreen; picture-in-picture';el.allowFullscreen=true;}
+else if(/^https:\/\//.test(v)||/^[\w\/.-]+\.(mp4|webm)$/.test(v)){el=document.createElement('video');el.src=v;el.controls=true;el.autoplay=true;el.playsInline=false;}
+else{k.innerHTML='<p id="hata">Video bulunamadı.</p>';return}
+k.appendChild(el);
+function tam(){var t=el.requestFullscreen?el:document.documentElement;
+ (t.requestFullscreen||t.webkitRequestFullscreen||function(){}).call(t);
+ if(el.webkitEnterFullscreen)try{el.webkitEnterFullscreen()}catch(e){}
+ try{screen.orientation.lock('landscape').catch(function(){})}catch(e){}}
+document.getElementById('tam').onclick=tam;
+var u=document.getElementById('ust'),z;function goster(){u.classList.remove('gizli');clearTimeout(z);z=setTimeout(function(){u.classList.add('gizli')},3000)}
+addEventListener('pointermove',goster);addEventListener('touchstart',goster);goster();
+})();
+</script></body></html>
