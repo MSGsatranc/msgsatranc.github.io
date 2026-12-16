@@ -107,7 +107,7 @@ function bicim(ms){if(ms===Infinity)return '–';ms=Math.max(0,ms);
   if(ms<10000)return (ms/1000).toFixed(1).replace('.',',');const s=Math.ceil(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
 function saatCiz(){const alt=cevir?(insan==='w'?'b':'w'):insan,ust=alt==='w'?'b':'w';
   for(const [k,c] of [['Ust',ust],['Alt',alt]]){const el=$('saat'+k),t=kalan(c);
-    $('z'+k).textContent=bicim(t);el.classList.toggle('gizli',!tempo||mod==='bulmaca');
+    $('z'+k).textContent=bicim(t);el.classList.toggle('gizli',!tempo||mod==='bulmaca');el.style.display=mod==='bulmaca'?'none':'';
     el.classList.toggle('aktif',!!tempo&&saatAcik&&!bitis&&ch.turn()===c);el.classList.toggle('az',!!tempo&&t<20000&&t!==Infinity);
     $('ad'+k).textContent=mod==='bulmaca'?'':(c===insan?'Sen':'Bilgisayar · '+(seviye+1)+'. seviye')+(c==='w'?' (Beyaz)':' (Siyah)')}
   if(tempo&&saatAcik&&!bitis&&kalan(ch.turn())<=0)sureBitti(ch.turn())}
@@ -142,7 +142,7 @@ function sp(i,m){const on=bakis===null?i===ch.history().length-1:i===bakis;retur
 /* ---- fareyle sürükleme ve tıklama ---- */
 let surukle=null;const hay=$('hayalet');
 const kareAl=(x,y)=>{const e=document.elementFromPoint(x,y);const k=e&&e.closest?e.closest('#tahta .kare'):null;return k?k.dataset.s:null};
-function oynayabilir(){if(bitis||dusunuyor||bakis!==null||terfiBekle)return false;return mod==='bulmaca'?true:ch.turn()===insan}
+function oynayabilir(){if(bitis||dusunuyor||bakis!==null||terfiBekle)return false;return ch.turn()===insan}
 $('tahta').addEventListener('pointerdown',e=>{if(e.button!==0&&e.pointerType==='mouse')return;const s=kareAl(e.clientX,e.clientY);if(!s)return;
   if(bakis!==null){bakis=null;sec=null;ciz();durumYaz();return}
   if(!oynayabilir())return;const p=ch.get(s);
@@ -217,31 +217,46 @@ function fr960(){const a=Array(8).fill(null),bos=()=>a.map((x,i)=>x?null:i).filt
   const s=a.join('');return s+'/pppppppp/8/8/8/8/PPPPPPPP/'+s.toUpperCase()+' w - - 0 1'}
 
 /* ---- bulmacalar ---- */
-const LIST=()=>PUZ.filter(p=>p.k===pzSev);
-function pzYukle(){const l=LIST();pzNo=(pzNo+l.length)%l.length;pz=l[pzNo];ch=new Chess(pz.fen);baslangicFen=pz.fen;pzAsama=0;sec=null;son=[];bitis=false;
-  $('durum').textContent='Bulmaca '+(pzNo+1)+'/'+l.length+': '+IP[pzSev];ciz()}
-function pzKontrol(r){const u=r.from+r.to;
-  if(pzSev==='mat'){if(pz.sol.includes(u))$('durum').textContent='Çok güzel! Taş kazandın. ✔';else pzGeri('Bu hamleyle taş kazanamazsın. Bir daha düşün.');return}
-  const n=+pzSev[1];pzAsama++;
-  if(ch.isCheckmate()){$('durum').textContent='Aferin! '+(n===1?'Mat ettin':pzAsama+' hamlede mat ettin')+'. ✔';return}
-  if(pzAsama>=n){pzGeri(n===1?'Bu hamle mat etmiyor. Bir daha düşün.':'Bu hamle mat etmiyor. Bir daha dene.',true);return}
-  if(pzAsama===1&&!pz.sol.includes(u)){pzGeri('Bu hamleden sonra '+n+' hamlede mat yok. Bir daha düşün.',true);return}
-  $('durum').textContent='Siyah düşünüyor…';dusunuyor=true;
-  motorSor(ch.fen(),'go depth 14',20,(b,res)=>{dusunuyor=false;const m=res.mate,kal=n-pzAsama;
-    if(m==null||m>=0||-m>kal){pzGeri('Siyah bu hamleden kurtuluyor. Bir daha düşün.',true);return}
-    const r2=ch.move({from:b.slice(0,2),to:b.slice(2,4),promotion:b[4]||'q'});son=[r2.from,r2.to];ciz();$('durum').textContent=kal===1?'Şimdi mat et!':'Güzel! Devam et, '+kal+' hamlede mat.'})}
-function pzGeri(t,hepsi){setTimeout(()=>{if(hepsi){ch=new Chess(pz.fen);pzAsama=0}else ch.undo();son=[];ciz();$('durum').textContent=t},500)}
-
+const TASAD={k:'Şah',q:'Vezir',r:'Kale',b:'Fil',n:'At',p:'Piyon'};
+let PZ=PUZ.map(p=>({...p,eski:true})),ipucu=0,cozuluyor=false;
+fetch('bulmacalar.json').then(r=>r.ok?r.json():null).then(j=>{if(j&&j.bulmacalar&&j.bulmacalar.length){PZ=j.bulmacalar;if(mod==='bulmaca'){pzNo=0;kur('bulmaca')}}}).catch(()=>{});
+const LIST=()=>PZ.filter(p=>p.k===pzSev);
+const IP2={m1:'1 hamlede mat et.',mat:'taş kazan.',m2:'2 hamlede mat et.',m3:'3 hamlede mat et.'};
+function pzYukle(){const l=LIST();if(!l.length)return;pzNo=(pzNo+l.length)%l.length;pz=l[pzNo];ch=new Chess(pz.fen);baslangicFen=pz.fen;
+  insan=ch.turn();cevir=false;pzAsama=0;ipucu=0;cozuluyor=false;sec=null;bitis=false;dusunuyor=false;
+  son=pz.son?[pz.son.slice(0,2),pz.son.slice(2,4)]:[];
+  $('durum').textContent='Bulmaca '+(pzNo+1)+'/'+l.length+': '+(insan==='w'?'Beyaz':'Siyah')+' oynar ve '+IP2[pzSev];ciz()}
+function uci(r){return r.from+r.to+(r.promotion&&r.promotion!=='q'?r.promotion:'')}
+function sanTR(fen,u){const c=new Chess(fen);const r=c.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]||'q'});return trSAN(r.san)}
+function pzKontrol(r){const i=2*pzAsama,dogru=pz.sol[i],u=uci(r);
+  const ok=u===dogru||u===dogru.slice(0,4)||(pzSev!=='mat'&&i===pz.sol.length-1&&ch.isCheckmate());
+  if(!ok){setTimeout(()=>{ch.undo();son=[];ciz();$('durum').textContent='Bu hamle değil. Bir daha düşün'+(ipucu?'.':' ya da İpucu düğmesine bas.')},450);return}
+  pzAsama++;ipucu=0;
+  if(i+1>=pz.sol.length||ch.isCheckmate()){bitis=true;$('durum').textContent=(pzSev==='mat'?'Çok güzel! Taşı kazandın.':'Aferin! Mat ettin.')+' ✔ Sonraki bulmacaya geçebilirsin.';kontrolPz();return}
+  dusunuyor=true;$('durum').textContent='Doğru! Rakip cevap veriyor…';
+  setTimeout(()=>{const v=pz.sol[i+1];const r2=ch.move({from:v.slice(0,2),to:v.slice(2,4),promotion:v[4]||'q'});dusunuyor=false;son=[r2.from,r2.to];ciz();
+    $('durum').textContent='Doğru! Rakip '+trSAN(r2.san)+' oynadı. Devam et.'},600)}
+function ipucuVer(){if(bitis||!pz)return;const m=pz.sol[2*pzAsama],p=ch.get(m.slice(0,2));ipucu++;
+  if(ipucu===1){const t=new Chess(ch.fen()),r=t.move({from:m.slice(0,2),to:m.slice(2,4),promotion:m[4]||'q'});
+    $('durum').textContent='İpucu: '+TASAD[p.type]+' ile oyna'+(r.san.includes('+')||r.san.includes('#')?', şah çekerek.':r.captured?', bir taş alarak.':'.')}
+  else{sec=m.slice(0,2);ciz();$('durum').textContent='İpucu: Sarı karedeki '+TASAD[p.type].toLowerCase()+' ile oyna.'}}
+function cozumGoster(){if(!pz||cozuluyor)return;cozuluyor=true;bitis=true;ch=new Chess(pz.fen);son=[];sec=null;ciz();
+  const yaz=[];let f=pz.fen;const no0=+pz.fen.split(' ')[5],ilk=pz.fen.split(' ')[1];
+  pz.sol.forEach((u,j)=>{const c=new Chess(f);const r=c.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]||'q'});
+    const n=no0+Math.floor((j+(ilk==='b'?1:0))/2);yaz.push((j===0&&ilk==='b'?n+'... ':(c.turn()==='b'?n+'. ':''))+trSAN(r.san));f=c.fen()});
+  $('durum').textContent='Çözüm: '+yaz.join(' ');
+  pz.sol.forEach((u,j)=>setTimeout(()=>{if(mod!=='bulmaca')return;const r=ch.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]||'q'});son=[r.from,r.to];ciz()},700*(j+1)))}
+function kontrolPz(){}
 /* ---- modlar ---- */
 function kur(m){mod=m;oyunNo++;if(istek&&motor){motor.postMessage('stop');istek=null}
   document.querySelectorAll('.sekme button').forEach(b=>b.classList.toggle('on',b.dataset.mod===m));
   sec=null;son=[];bakis=null;bitis=false;dusunuyor=false;terfiBekle=null;pesOnay=false;$('terfi').style.display='none';saatAcik=false;
-  if(m==='bulmaca'){insan='w';cevir=false;
+  if(m==='bulmaca'){cevir=false;
     $('ayar').innerHTML='<div class="sev">'+Object.keys(AD).map(k=>'<button data-k="'+k+'" class="'+(k===pzSev?'on':'')+'">'+AD[k]+'</button>').join('')+'</div>';
     $('ayar').querySelectorAll('button').forEach(b=>b.onclick=()=>{pzSev=b.dataset.k;pzNo=0;kur('bulmaca')});
-    $('ctl').innerHTML='<button id="onc">← Önceki</button><button id="sonr">Sonraki →</button><button id="tekrar">Baştan</button>';
-    $('onc').onclick=()=>{pzNo--;pzYukle()};$('sonr').onclick=()=>{pzNo++;pzYukle()};$('tekrar').onclick=pzYukle;
-    $('bilgi').innerHTML='<b>Bulmacalar seviye seviye:</b> 4 seviye, her seviyede 20 bulmaca. Bütün bulmacalar Stockfish satranç motoruyla denetlendi; çok hamleli bulmacalarda siyahın cevabını da motor veriyor. Taşı fareyle sürükleyebilir ya da önce taşa, sonra gideceği kareye dokunabilirsin.';
+    $('ctl').innerHTML='<button id="onc">← Önceki</button><button id="sonr">Sonraki →</button><button id="tekrar">Baştan</button><button id="ipucu">💡 İpucu</button><button id="cozum">Çözümü göster</button><button id="cevir">Tahtayı çevir</button>';
+    $('onc').onclick=()=>{pzNo--;pzYukle()};$('sonr').onclick=()=>{pzNo++;pzYukle()};$('tekrar').onclick=pzYukle;$('ipucu').onclick=ipucuVer;$('cozum').onclick=cozumGoster;$('cevir').onclick=()=>{cevir=!cevir;ciz()};
+    $('bilgi').innerHTML='<b>Bulmacalar seviye seviye:</b> 4 seviye, her seviyede '+(PZ.filter(p=>p.k===pzSev).length)+' bulmaca. Bazılarında beyaz, bazılarında siyah oynar; tahta sırası gelen tarafa göre döner. Sarı kareler rakibin son hamlesini gösterir. Takılırsan önce İpucu düğmesine bas; ikinci basışta oynaman gereken taş sarı yanar. Bulmacalar Lichess\'in herkese açık bulmaca arşivinden seçildi ve her biri Stockfish satranç motoruyla ayrıca denetlendi.';
     pzYukle();return}
   $('ayar').innerHTML='<p class="etk">Tempo (dakika + hamle başına saniye):</p><div class="tempo">'+
     TEMPOLAR.map(t=>'<button data-t="'+t+'" class="'+(tempo&&tempo+''===t+''?'on':'')+'">'+t[0]+'+'+t[1]+'</button>').join('')+'<button data-t="" class="'+(!tempo?'on':'')+'">Süresiz</button></div>'+
