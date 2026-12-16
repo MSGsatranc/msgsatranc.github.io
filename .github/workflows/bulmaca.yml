@@ -1,0 +1,27 @@
+name: Bulmaca seti
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['araclar/bulmaca/olustur.py', '.github/workflows/bulmaca.yml']
+permissions:
+  contents: write
+concurrency: bulmaca
+jobs:
+  olustur:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: sudo apt-get update -q && sudo apt-get install -y -q zstd stockfish
+      - run: pip install chess==1.11.1
+      - run: curl -sSL -o /tmp/p.csv.zst https://database.lichess.org/lichess_db_puzzle.csv.zst
+      - run: zstd -dc /tmp/p.csv.zst | python3 araclar/bulmaca/olustur.py --stockfish /usr/games/stockfish --cikti oyna/bulmacalar.json
+      - name: Kaydet
+        run: |
+          git config user.name "msgsatranc-bulmaca"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add oyna/bulmacalar.json
+          git diff --cached --quiet || { git commit -qm "Bulmaca seti: 4 seviye x 200, Stockfish ile denetlendi"; git pull -q --rebase; git push -q; }
