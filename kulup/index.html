@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Turnuvalar ve sıralama · MSGsatranc.com</title>
+<meta name="description" content="MSG Satranç ve Spor Kulübü: yaklaşan turnuvalar, sonuçlar ve kulüp oyuncularının ELO ve UKD sıralaması.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../konular/konu.css">
+<style>
+.kart{display:block}
+.liste{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.liste li{background:#fff8ec;border:2px solid #f0e3c8;border-radius:16px;padding:14px 16px;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;justify-content:space-between}
+.liste .ad{font:800 20px/1.2 'Baloo 2',sans-serif;color:#2b1d10}
+.liste .bilgi{color:#6b5a48;font-size:15px}
+.bos{color:#6b5a48;margin:0}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:16px}
+th,td{padding:10px 8px;border-bottom:1px solid #f0e3c8;text-align:left;white-space:nowrap}
+th{font-size:14px;color:#6b5a48}
+td.sayi{font-variant-numeric:tabular-nums;font-weight:800}
+.etiket{display:inline-block;font-size:13px;font-weight:800;background:#ffc83d;border-radius:999px;padding:2px 10px}
+:focus-visible{outline:4px solid #e4573d;outline-offset:3px}
+</style></head><body>
+<header><div class="ic"><a class="logo" href="../">MSGsatranc.com</a><a class="geri" href="../#kulup">← Kulüp</a></div></header>
+<div class="bas"><div class="ic"><p class="ust">MSG Satranç ve Spor Kulübü</p><h1>Turnuvalar ve sıralama</h1><p style="margin:0">Yaklaşan turnuvalar, sonuçlar ve kulüp oyuncularımızın puanları.</p></div></div>
+<main class="ic">
+
+<section class="kart" aria-labelledby="yaklasanB">
+<h2 id="yaklasanB">Yaklaşan turnuvalar</h2>
+<ul class="liste" id="yaklasan"></ul>
+<p class="bos" id="yaklasanBos" hidden>Şu an duyurulmuş bir turnuva yok. Yeni turnuvalar burada duyurulur.</p>
+</section>
+
+<section class="kart" aria-labelledby="bitenB">
+<h2 id="bitenB">Sonuçlar</h2>
+<ul class="liste" id="biten"></ul>
+<p class="bos" id="bitenBos" hidden>Henüz sonuç eklenmedi. Kulübümüzün katıldığı turnuvaların sıralamaları burada Chess-Results bağlantısıyla yer alacak.</p>
+</section>
+
+<section class="kart" aria-labelledby="siraB">
+<h2 id="siraB">Kulüp sıralaması</h2>
+<p class="bos" style="margin-bottom:12px">FIDE ELO puanları her ay FIDE listesinden, UKD puanları Türkiye Satranç Federasyonu'ndan alınır.</p>
+<div class="scroll"><table id="tablo" hidden>
+<caption class="bos" style="text-align:left;margin-bottom:8px" id="tabloNot"></caption>
+<thead><tr><th scope="col">Sıra</th><th scope="col">Oyuncu</th><th scope="col">ELO klasik</th><th scope="col">ELO hızlı</th><th scope="col">ELO yıldırım</th><th scope="col">UKD</th><th scope="col">FIDE profili</th></tr></thead>
+<tbody id="oyuncular"></tbody>
+</table></div>
+<p class="bos" id="siraBos" hidden>Oyuncu listesi hazırlanıyor. Kulübümüzün lisanslı oyuncuları puanlarıyla birlikte burada yer alacak.</p>
+</section>
+
+<div class="notlar"><strong>Turnuvanı ya da puanını göremiyor musun?</strong> Kulübe yaz, FIDE kimlik numaranı ve turnuvanın Chess-Results bağlantısını gönder, ekleyelim.</div>
+</main>
+<footer><div class="ic">© 2026 MSG Satranç. Tüm hakları saklıdır. · <a href="../">Ana sayfa</a></div></footer>
+<script>
+{
+const $ = id => document.getElementById(id);
+const el = (tag, metin, sinif) => { const e = document.createElement(tag); if (metin != null) e.textContent = metin; if (sinif) e.className = sinif; return e; };
+const bugun = (() => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); })();
+const tarih = s => { if (!s) return ''; const [y, a, g] = s.split('-').map(Number); return new Date(y, a - 1, g).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' }); };
+const sayi = v => (v == null || v === '' ? '—' : String(v));
+
+function turnuvaSatiri(t) {
+  const li = el('li'), sol = el('div');
+  sol.append(el('div', t.ad || 'Turnuva', 'ad'));
+  const b = [t.yer, t.baslangic && (tarih(t.baslangic) + (t.bitis && t.bitis !== t.baslangic ? ' – ' + tarih(t.bitis) : '')), t.tempo].filter(Boolean).join(' · ');
+  sol.append(el('div', b, 'bilgi')); li.append(sol);
+  if (/^\d+$/.test(String(t.chessResults || ''))) {
+    const a = el('a', 'Chess-Results', 'dugme sari');
+    a.href = 'https://chess-results.com/tnr' + t.chessResults + '.aspx?lan=1&art=1';
+    a.setAttribute('aria-label', (t.ad || 'Turnuva') + ', Chess-Results sayfası');
+    li.append(a);
+  }
+  return li;
+}
+
+fetch('veri/turnuvalar.json', { cache: 'no-cache' }).then(r => r.json()).catch(() => []).then(L => {
+  L = Array.isArray(L) ? L : [];
+  const gelen = L.filter(t => (t.bitis || t.baslangic || '') >= bugun).sort((a, b) => (a.baslangic || '').localeCompare(b.baslangic || ''));
+  const biten = L.filter(t => (t.bitis || t.baslangic || '') < bugun).sort((a, b) => (b.baslangic || '').localeCompare(a.baslangic || ''));
+  gelen.forEach(t => $('yaklasan').append(turnuvaSatiri(t))); $('yaklasanBos').hidden = gelen.length > 0;
+  biten.forEach(t => $('biten').append(turnuvaSatiri(t))); $('bitenBos').hidden = biten.length > 0;
+});
+
+fetch('veri/oyuncular.json', { cache: 'no-cache' }).then(r => r.json()).catch(() => []).then(L => {
+  L = Array.isArray(L) ? L : [];
+  if (!L.length) { $('siraBos').hidden = false; return; }
+  const p = o => (o.elo && o.elo.klasik) || o.ukd || 0;
+  L.sort((a, b) => p(b) - p(a));
+  L.forEach((o, i) => {
+    const tr = el('tr');
+    tr.append(el('td', String(i + 1), 'sayi'), el('td', o.ad || ''), el('td', sayi(o.elo && o.elo.klasik), 'sayi'), el('td', sayi(o.elo && o.elo.hizli), 'sayi'), el('td', sayi(o.elo && o.elo.yildirim), 'sayi'), el('td', sayi(o.ukd), 'sayi'));
+    const td = el('td');
+    if (/^\d+$/.test(String(o.fide || ''))) { const a = el('a', 'FIDE'); a.href = 'https://ratings.fide.com/profile/' + o.fide; a.setAttribute('aria-label', (o.ad || '') + ' FIDE profili'); td.append(a); } else td.textContent = '—';
+    tr.append(td); $('oyuncular').append(tr);
+  });
+  const son = L.map(o => o.guncelleme).filter(Boolean).sort().pop();
+  $('tabloNot').textContent = son ? 'Son güncelleme: ' + son : '';
+  $('tablo').hidden = false;
+});
+}
+</script>
+</body></html>
