@@ -15,3 +15,6 @@ Yukarıdaki "tüm hakları saklıdır" notu bu dosyaları kapsamaz.
   kaynak kodu: https://github.com/nmrugg/stockfish.js — lisans: uc-nokta/lisanslar/stockfish-GPL-3.0.txt
 - uc-nokta/chess.js: chess.js, Jeff Hlywa (BSD 2 maddeli lisans) — uc-nokta/lisanslar/chess.js-BSD-2.txt
 - uc-nokta/elevenlabs-client.js: ElevenLabs istemci kütüphanesi (MIT) — uc-nokta/lisanslar/elevenlabs-client-MIT.txt
+- gorseller/taslar/*.svg: Merida taş takımı, Armando Hernandez Marroquin (GNU GPL 2.0 veya sonrası),
+  kaynak: https://github.com/lichess-org/lila/tree/master/public/piece/merida — şah ve fildeki haç
+  işaretleri kaldırıldı (şahın tepesine top, file çizgi kondu). Lisans: https://www.gnu.org/licenses/gpl-2.0.txt
