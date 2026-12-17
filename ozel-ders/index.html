@@ -67,6 +67,36 @@ body.buyuk #altyazi{font-size:30px}
 .cozum{margin-top:8px;font-weight:800;color:#1f6b3a}
 .ecan img{width:100%;border-radius:14px;display:block}
 .ecan a{color:#1f6b3a;font-weight:800}
+.eg-panel[hidden],.eg-karakter[hidden],.eg-balon[hidden]{display:none!important}
+.eg-tuval{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:20}
+.eg-yildiz{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(18px,5vw,40px);z-index:3;pointer-events:none;animation:egPar 1.4s ease-in-out infinite alternate}
+@keyframes egPar{from{transform:scale(.85)}to{transform:scale(1.08)}}
+.eg-iz{position:absolute;width:30%;height:30%;border-radius:50%;background:rgba(255,200,61,.9);z-index:3;pointer-events:none;animation:egIz 1.2s ease-out forwards}
+@keyframes egIz{0%{opacity:0;transform:scale(.2)}30%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.6)}}
+.eg-panel{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;justify-content:center;background:#fff3d1;border:3px solid #ffc83d;border-radius:16px;padding:10px 14px;margin:12px auto 0;max-width:560px;font:800 20px Nunito,sans-serif;color:#2b1d10}
+.eg-panel .eg-hedef{font-size:24px;color:#1f6b3a}.eg-panel .eg-sure{background:#1f6b3a;color:#fff;border-radius:999px;padding:4px 12px}
+.eg-panel button{font:800 15px Nunito,sans-serif;border:2px solid #1f6b3a;background:#fff;color:#1f6b3a;border-radius:999px;padding:8px 14px;cursor:pointer;min-height:44px}
+.eg-karakter{position:relative;display:flex;align-items:center;gap:12px;margin:0 0 14px}
+.eg-karakter img{width:96px;height:96px;border-radius:50%;object-fit:cover;border:4px solid #ffc83d;background:#fff;transition:transform .3s}
+.eg-karakter[data-durum=konusuyor] img{animation:egKonus .5s ease-in-out infinite alternate}
+.eg-karakter[data-durum=sevinc] img{animation:egZipla .45s ease-in-out 3}
+.eg-karakter[data-durum=dusunuyor] img{transform:rotate(-12deg)}
+@keyframes egKonus{from{transform:translateY(0)}to{transform:translateY(-5px) rotate(2deg)}}
+@keyframes egZipla{0%,100%{transform:translateY(0)}50%{transform:translateY(-22px) scale(1.08)}}
+.eg-balon{background:#fff;border:3px solid #ffc83d;border-radius:18px;padding:8px 14px;font:800 18px Nunito,sans-serif;color:#2b1d10}
+.eg-kaplama{position:fixed;inset:0;background:rgba(43,29,16,.6);display:grid;place-items:center;z-index:1000;padding:16px}
+.eg-kaplama[hidden]{display:none}
+.eg-sertifika{background:#fffdf5;border:10px double #1f6b3a;border-radius:18px;padding:28px 36px;max-width:640px;width:100%;text-align:center;font-family:Nunito,sans-serif;color:#2b1d10}
+.eg-sertifika .ust{margin:6px 0 0;font-weight:800;color:#e4573d;letter-spacing:.05em}
+.eg-sertifika h2{font:800 40px 'Baloo 2',sans-serif;color:#1f6b3a;margin:4px 0 10px}
+.eg-sertifika .ad{font:800 34px 'Baloo 2',sans-serif;margin:6px 0;border-bottom:2px dashed #ffc83d;display:inline-block;padding:0 16px}
+.eg-sertifika .bas{font:800 26px 'Baloo 2',sans-serif;color:#e4573d;margin:8px 0}
+.eg-sertifika .alt{color:#6b5a48;font-size:14px}
+.eg-sertifika .dug{display:flex;gap:10px;justify-content:center;margin-top:14px}
+.eg-sertifika button{font:800 16px Nunito,sans-serif;border:0;border-radius:999px;padding:12px 20px;cursor:pointer;background:#1f6b3a;color:#fff;min-height:44px}
+.eg-sertifika button.kap{background:#fff;color:#1f6b3a;border:2px solid #1f6b3a}
+@media print{body.eg-yaz>*:not(#egSertifika){display:none!important}body.eg-yaz #egSertifika{position:static;background:none}body.eg-yaz .eg-sertifika .dug{display:none}}
+@media (prefers-reduced-motion: reduce){.eg-yildiz,.eg-iz,.eg-karakter img{animation:none!important}}
 </style></head><body>
 <header><div class="ic"><a class="logo" href="../"><img src="../gorseller/logo/kalpli-at.svg" alt="" width="36" height="36">MSGsatranc.com</a><a class="geri" href="../#ozelders">← Ana sayfa</a></div></header>
 <div class="bas"><div class="ic"><p class="ust">Özel ders · deneme</p><h1 style="margin-bottom:0">Elif ile Can'ın Satranç Okulu</h1><p class="ai">yapay zekâ destekli</p><p style="margin:0">Sesli, birebir, yaklaşık 20 dakikalık ders. Öğretmen seninle konuşur, seviyeni ölçer ve sana göre bir konu anlatır.</p></div></div>
@@ -99,9 +129,11 @@ body.buyuk #altyazi{font-size:30px}
 <div class="ders">
 <div>
 <div class="dt" id="tahta"></div>
+<div class="eg-panel" id="egPanel" hidden aria-live="polite"></div>
 <div id="altyazi" aria-live="polite" aria-label="Altyazı">Altyazı burada görünecek.</div>
 </div>
 <div>
+<div class="eg-karakter" id="egKarakter" hidden aria-live="polite"><img src="" alt="" width="96" height="96"><span class="eg-balon" hidden></span></div>
 <button id="bas" aria-pressed="false">🎙️ Derse başla</button>
 <p id="sayac" class="sayac" hidden></p>
 <p id="durum" role="status" aria-live="polite">Hazır. Düğmeye basınca mikrofon izni istenir.</p>
@@ -120,6 +152,7 @@ body.buyuk #altyazi{font-size:30px}
 <script src="../ortak/sayac.js"></script>
 <script type="module">
 import { DersTahtasi } from './ders-tahtasi.js';
+import { Ses, Karakter, kutla, yurut, MiniOyun, bulmacaVer, sertifika, parcaOynat } from './eglence.js';
 const OGR = [{"v": "qe9pmliafciAKKZKKhNq", "h": 1.0, "n": "Elif", "f": "Merhaba! Ben Elif. Bugün seninle satranç çalışacağız. Önce tanışalım: adın ne ve kaç yaşındasın?"}, {"v": "wRfRD9nLN4QfAuuFAyqY", "h": 1.0, "n": "Can", "f": "Selam! Ben Can. Elif'le birlikte satranç öğreniyorum, şimdi de seninle çalışacağız. Adın ne, kaç yaşındasın?"}, {"v": "pDx8Z50wrzWlatwIixrm", "h": 1.05, "n": "Zıpzıp Tavşan", "f": "Zıp zıp! Merhaba, ben Zıpzıp Tavşan! Hadi hemen tanışalım: adın ne, kaç yaşındasın?"}, {"v": "sJ0xHHPzz1LOio4QNlB0", "h": 1.0, "n": "Satranç Perisi", "f": "Tiling tiling! Merhaba, ben Satranç Perisi! Sihirli değneğimle seni satranç dünyasına götüreceğim. Adın ne, kaç yaşındasın?"}, {"v": "DiI1HGz0OtLfDH3aM4tZ", "h": 0.95, "n": "Bilge Baykuş", "f": "Hu huuu! Merhaba, ben Bilge Baykuş. Satrancın sırlarını birlikte keşfedeceğiz. Adın ne, kaç yaşındasın?"}, {"v": "SzZQNegufmCDR5ddzTaO", "h": 0.8, "n": "Kaplumbağa Dede", "f": "Merhaba evladım, ben Kaplumbağa Dede. Acele etmeyiz, her şeyi yavaş yavaş öğreniriz. Adın ne, kaç yaşındasın?"}, {"v": "xtPlXcRNvdlUVw2QsITM", "h": 1.0, "n": "Kaptan Kale", "f": "Merhaba! Ben Kaptan Kale. Tahtada dümdüz giderim, sen de benimle dosdoğru öğreneceksin! Adın ne, kaç yaşındasın?"}];
 const AJAN = 'agent_7201ma1g1ytyfds842a82s1qeg7d';
 const $ = i => document.getElementById(i);
@@ -159,9 +192,18 @@ const BULMACALAR=[
   el.dataset.poz=b.poz; el.dataset.aciklama='Günün bulmacası'; if(window.ciz) window.ciz(el);
   document.getElementById('bulmacaSoru').textContent=b.soru; const c=document.getElementById('cozum'); c.textContent=b.cozum;
   document.getElementById('cozBtn').onclick=()=>{c.hidden=!c.hidden;}; })();
+const karakter = new Karakter($('egKarakter'));
+tahta.sonrasi = (a, b) => yurut(tahta, a, b);
+const gonder = m => { try { if (sohbet) sohbet.sendUserMessage(m); } catch (e) {} };
+const mini = new MiniOyun({ tahta, kok: $('tahta'), panel: $('egPanel'), bildir: gonder, karakter });
+const resim = () => { const l = document.querySelector('input[name=ogr]:checked'); const i = l && l.parentElement.querySelector('img'); return i ? i.src : ''; };
+karakter.ayarla(ogr().n, resim());
+document.querySelectorAll('input[name=ogr]').forEach(r => r.addEventListener('change', () => karakter.ayarla(ogr().n, resim())));
+window.addEventListener('beforeprint', () => { const k = $('egSertifika'); document.body.classList.toggle('eg-yaz', !!(k && !k.hidden)); });
+window.addEventListener('afterprint', () => document.body.classList.remove('eg-yaz'));
 window.bolumAc=(n)=>bolumAc(n);
 const HAZIR_BOLUMLER = [1];
-function bolumAc(n){
+function bolumAc(n, bas, bit){
   if(!HAZIR_BOLUMLER.includes(n)) return 'Bölüm '+n+' henüz hazır değil. Tahtayla devam et.';
   let k=document.getElementById('bolumKutu');
   if(!k){k=document.createElement('div');k.id='bolumKutu';
@@ -171,8 +213,10 @@ function bolumAc(n){
   k.style.display='flex';
   const kapat=()=>{const v=document.getElementById('bolumVideo'); if(v) v.pause(); k.style.display='none';};
   k.querySelector('button').onclick=kapat;
-  k.querySelector('video').onended=()=>{kapat(); try{ if(sohbet) sohbet.sendUserMessage('[Tahta] Öğrenci çizgi film bölümünü izledi. Bölümle ilgili bir soru sor.'); }catch(e){} };
-  return 'Bölüm '+n+' ekranda açıldı ve oynuyor. Öğrenci izlerken konuşma; bitince öğrenci sana yazacak ya da konuşacak.';
+  const bitti=()=>{kapat(); gonder('[Tahta] Öğrenci çizgi film '+(bas||bit?'parçasını':'bölümünü')+' izledi. İzlediğiyle ilgili bir soru sor.');};
+  k.querySelector('video').onended=bitti;
+  if(bas||bit) parcaOynat(k.querySelector('video'), bas, bit, bitti);
+  return 'Bölüm '+n+(bas||bit?' ('+(bas||0)+'. saniyeden '+(bit||'sona')+'. saniyeye kadar)':'')+' ekranda açıldı ve oynuyor. Öğrenci izlerken konuşma; bitince sana haber gelecek.';
 }
 const araclar = {
   tahta_kur: ({ fen, sira, ogrenci_oynayabilir }) => { try { return tahta.kur(fen, sira === 'siyah' ? 'b' : 'w', !!ogrenci_oynayabilir) + (ogrenci_oynayabilir ? ' Öğrenci şimdi taş oynatabilir.' : ''); } catch (e) { return 'Konum kurulamadı: ' + e.message; } },
@@ -180,8 +224,12 @@ const araclar = {
   ok_ciz: ({ oklar, renk }) => { tahta.okCiz(oklar, renk); return 'Çizildi.'; },
   tas_oynat: ({ nereden, nereye }) => tahta.ogretmenOynat(nereden, nereye),
   tahtayi_oku: () => tahta.ozet(),
-  bolum_izlet: ({ bolum }) => bolumAc(Number(bolum)),
-  yildiz_yak: ({ basamak }) => basamakTamam(basamak)
+  bolum_izlet: ({ bolum, baslangic_saniye, bitis_saniye }) => bolumAc(Number(bolum), baslangic_saniye, bitis_saniye),
+  kutla: ({ tur }) => kutla(tur || 'dogru', { kok: $('tahta'), karakter }),
+  mini_oyun: ({ oyun, sure, tas, baslangic, yildiz_sayisi }) => oyun === 'yildiz_topla' ? mini.yildizTopla(tas, baslangic, yildiz_sayisi) : mini.kareBul(sure),
+  bulmaca_ver: async ({ tur, en_fazla_puan }) => { try { return await bulmacaVer(tahta, tur, en_fazla_puan); } catch (e) { return 'Bulmaca yüklenemedi: ' + e.message; } },
+  sertifika_ver: ({ ad, basamak }) => sertifika(ad, basamak, ogr().n),
+  yildiz_yak: ({ basamak }) => { const r = basamakTamam(basamak); kutla('yildiz', { kok: $('tahta'), karakter }); return r + ' Ekranda yıldız kutlaması yapıldı.'; }
 };
 async function baslat() {
   durum('Bağlanıyor…');
@@ -203,7 +251,7 @@ async function baslat() {
         if (isitme) try { sohbet.setMicMuted(true); } catch (e) {}
       },
       onDisconnect: () => { sohbet = null; $('bas').setAttribute('aria-pressed', 'false'); $('bas').textContent = '🎙️ Derse başla'; durum('Ders bitti. Teşekkürler!'); $('yazi').disabled = true; $('yaz').querySelector('button').disabled = true; },
-      onModeChange: ({ mode }) => durum(mode === 'speaking' ? o.n + ' konuşuyor…' : ($('isitme').checked ? 'Cevabını yaz ya da tahtada oynat.' : 'Dinliyorum, konuşabilirsin.')),
+      onModeChange: ({ mode }) => (karakter.durum(mode === 'speaking' ? 'konusuyor' : ''), durum(mode === 'speaking' ? o.n + ' konuşuyor…' : ($('isitme').checked ? 'Cevabını yaz ya da tahtada oynat.' : 'Dinliyorum, konuşabilirsin.'))),
       onMessage: ({ source, message }) => {
         if (/^\[Tahta\]/.test(message)) return;
         ekle(source === 'user' ? 'sen' : 'ogretmen', message);
@@ -220,7 +268,7 @@ $('yaz').onsubmit = e => {
 };
 $('isitme').onchange = () => { document.body.classList.toggle('buyuk', $('isitme').checked); if (sohbet) try { sohbet.setMicMuted($('isitme').checked); } catch (e) {} };
 $('sessiz').onchange = () => { if (sohbet) try { sohbet.setVolume({ volume: $('sessiz').checked ? 0 : 1 }); } catch (e) {} };
-window.dersTahtasi = tahta;
+window.dersTahtasi = tahta; window.dersAraclari = araclar;
 MSGSayac.goster('ozel-ders', $('sayac'), '📚 Bugüne kadar {n} ders yapıldı');
 </script>
 <script src="../konular/tahta.js"></script>

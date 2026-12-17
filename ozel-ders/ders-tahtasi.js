@@ -14,7 +14,7 @@ export class DersTahtasi {
   constructor(kok, { hamleBildir } = {}) {
     this.kok = kok; this.hamleBildir = hamleBildir || (() => {});
     this.tas = {}; this.sira = 'w'; this.oynanir = false; this.sec = null;
-    this.vurgu = {}; this.oklar = [];
+    this.vurgu = {}; this.oklar = []; this.yildizlar = new Set(); this.oyunTik = null; this.yildizHamle = null; this.sonrasi = null;
     kok.innerHTML = '<div class="dt-tahta" role="grid" aria-label="Ders tahtası"></div><svg class="dt-ok" viewBox="0 0 800 800" aria-hidden="true"><defs>' +
       Object.entries(OK).map(([k, c]) => `<marker id="uc-${k}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${c}"/></marker>`).join('') +
       '</defs></svg><img class="dt-hayalet" alt="" hidden>';
@@ -105,7 +105,7 @@ export class DersTahtasi {
     if (t.t === 'p' && (b[1] === '8' || b[1] === '1')) { t.t = 'q'; ek = ' Piyon son sıraya ulaştı ve vezir oldu.'; }
     this.sira = t.c === 'w' ? 'b' : 'w'; this.sec = null; this.oklar = [];
     this.vurgu = { [a]: VURGU.sari, [b]: VURGU.sari };
-    this.ciz();
+    this.ciz(); if (this.sonrasi) try { this.sonrasi(a, b); } catch (e) {}
     const soz = RENK_AD[t.c] + ' ' + AD[t.t === 'q' && ek ? 'p' : t.t] + ' ' + a + ' karesinden ' + b + ' karesine gitti' + (alinan ? ' ve ' + RENK_AD[alinan.c] + ' ' + AD[alinan.t] + ' taşını aldı' : '') + '.' + ek;
     return { ok: true, soz };
   }
@@ -118,7 +118,7 @@ export class DersTahtasi {
       const hedef = this.sec && this.gidisler(this.sec).includes(k);
       h += `<div class="dt-kare ${koyu ? 'koyu' : 'acik'}${this.sec === k ? ' secili' : ''}" data-k="${k}" role="gridcell" aria-label="${k}${t ? ' ' + RENK_AD[t.c] + ' ' + AD[t.t] : ''}"${this.vurgu[k] ? ` style="box-shadow:inset 0 0 0 999px ${this.vurgu[k]}"` : ''}>` +
         (f === 0 ? `<span class="dt-y">${y}</span>` : '') + (y === 1 ? `<span class="dt-f">${F[f]}</span>` : '') +
-        (t ? `<img src="${IMG(t.c, t.t)}" alt="" draggable="false">` : '') + (hedef ? `<i class="${t ? 'dt-al' : 'dt-nokta'}"></i>` : '') + '</div>';
+        (this.yildizlar.has(k) ? '<span class="eg-yildiz" aria-label="yıldız">⭐</span>' : '') + (t ? `<img src="${IMG(t.c, t.t)}" alt="" draggable="false">` : '') + (hedef ? `<i class="${t ? 'dt-al' : 'dt-nokta'}"></i>` : '') + '</div>';
     }
     this.izgara.innerHTML = h; this.okCizim();
     this.kok.classList.toggle('oynanir', this.oynanir);
@@ -140,6 +140,7 @@ export class DersTahtasi {
     if (!this.oynanir) { this.hamleBildir(null, 'Öğretmen şimdi anlatıyor; taşlar oynanamaz.'); return; }
     const t = this.tas[a];
     const s = this._hamle(a, b, false);
+    if (s.ok && this.yildizHamle && this.yildizHamle(b)) return;
     if (s.ok) this.hamleBildir('[Tahta] Öğrenci hamle yaptı: ' + s.soz + ' ' + this.ozet(), null);
     else this.hamleBildir('[Tahta] Öğrenci kurala aykırı bir hamle denedi: ' + (t ? RENK_AD[t.c] + ' ' + AD[t.t] + ' ' + a + ' → ' + b : a + ' → ' + b) + '. Tahta buna izin vermedi.', s.neden);
   }
@@ -147,7 +148,9 @@ export class DersTahtasi {
   _olaylar() {
     let sur = null;
     this.izgara.addEventListener('pointerdown', e => {
-      const k = this._kare(e.clientX, e.clientY); if (!k || !this.oynanir) return;
+      const k = this._kare(e.clientX, e.clientY);
+      if (k && this.oyunTik) { this.oyunTik(k); return; }
+      if (!k || !this.oynanir) return;
       if (this.sec && this.sec !== k && (!this.tas[k] || this.tas[k].c !== this.tas[this.sec].c)) { const a = this.sec; this.sec = null; this._ogrenci(a, k); return; }
       if (!this.tas[k]) { this.sec = null; this.ciz(); return; }
       this.sec = k; this.ciz(); sur = { a: k, x: e.clientX, y: e.clientY, tasidi: false };
