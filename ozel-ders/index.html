@@ -25,6 +25,29 @@
 .ogr input{position:absolute;opacity:0}
 .ogr label:has(input:checked){border-color:#e4573d;background:#ffe9e3}
 .ogr label:has(input:focus-visible){outline:4px solid #e4573d;outline-offset:3px}
+.ders{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,340px);gap:20px;align-items:start}
+@media(max-width:760px){.ders{grid-template-columns:1fr}}
+.dt{position:relative;width:100%;max-width:560px;aspect-ratio:1;margin:0 auto;touch-action:none;user-select:none}
+.dt-tahta{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);width:100%;height:100%;border:6px solid #5a3a22;border-radius:8px;overflow:hidden}
+.dt-kare{position:relative;display:grid;place-items:center}
+.dt-kare.acik{background:#efd9b0}.dt-kare.koyu{background:#8b5a3c}
+.dt-kare img{width:88%;height:88%;pointer-events:none}
+.dt-kare.secili{outline:4px solid #ffc83d;outline-offset:-4px}
+.dt-y,.dt-f{position:absolute;font:800 12px Nunito,sans-serif;opacity:.8}
+.dt-y{left:3px;top:2px}.dt-f{right:4px;bottom:1px}
+.dt-kare.acik .dt-y,.dt-kare.acik .dt-f{color:#8b5a3c}.dt-kare.koyu .dt-y,.dt-kare.koyu .dt-f{color:#efd9b0}
+.dt-nokta{position:absolute;width:26%;height:26%;border-radius:50%;background:rgba(31,107,58,.55)}
+.dt-al{position:absolute;inset:4%;border-radius:50%;border:5px solid rgba(31,107,58,.6)}
+.dt-ok{position:absolute;inset:6px;width:calc(100% - 12px);height:calc(100% - 12px);pointer-events:none}
+.dt-hayalet{position:absolute;pointer-events:none;z-index:5}
+.dt.oynanir .dt-kare{cursor:pointer}
+#altyazi{min-height:3.2em;background:#1f2a24;color:#fff;border-radius:16px;padding:14px 18px;font:700 22px/1.4 Nunito,sans-serif;margin:14px auto 0;max-width:560px}
+#altyazi b{color:#ffc83d}
+body.buyuk #altyazi{font-size:30px}
+#yaz{display:flex;gap:8px;margin-top:12px}
+#yaz input{flex:1;font:600 18px Nunito,sans-serif;padding:12px 14px;border:2px solid #cfe3d4;border-radius:12px;min-width:0}
+#yaz button{font:800 16px Nunito,sans-serif;border:0;border-radius:12px;background:#1f6b3a;color:#fff;padding:0 16px;cursor:pointer}
+.secenek{display:flex;gap:8px;align-items:center;font-weight:700;margin-top:10px}
 :focus-visible{outline:4px solid #e4573d;outline-offset:3px}
 </style></head><body>
 <header><div class="ic"><a class="logo" href="../">MSGsatranc.com</a><a class="geri" href="../#ozelders">← Ana sayfa</a></div></header>
@@ -52,11 +75,22 @@
 </div>
 </fieldset>
 </section>
-<section class="kart" style="text-align:center">
+<section class="kart">
+<div class="ders">
+<div>
+<div class="dt" id="tahta"></div>
+<div id="altyazi" aria-live="polite" aria-label="Altyazı">Altyazı burada görünecek.</div>
+</div>
+<div>
 <button id="bas" aria-pressed="false">🎙️ Derse başla</button>
 <p id="durum" role="status" aria-live="polite">Hazır. Düğmeye basınca mikrofon izni istenir.</p>
-<p class="not">Chrome, Edge ya da Safari'de çalışır. Sessiz bir ortamda, mikrofona yakın konuşun. Bitirmek için düğmeye yeniden basın.</p>
+<form id="yaz" autocomplete="off"><input id="yazi" placeholder="Konuşmak yerine buraya yaz" aria-label="Öğretmene yazarak cevap ver" disabled><button disabled>Gönder</button></form>
+<label class="secenek"><input type="checkbox" id="isitme"> İşitme engelliyim: büyük altyazı, yazarak cevap</label>
+<label class="secenek"><input type="checkbox" id="sessiz"> Öğretmenin sesini kapat</label>
+<p class="not">Chrome, Edge ya da Safari'de çalışır. Taşları fareyle ya da parmağınla sürükleyebilir veya önce taşa, sonra gideceği kareye dokunabilirsin.</p>
 <div id="sohbet" aria-live="polite"></div>
+</div>
+</div>
 </section>
 <section class="kart">
 <p style="margin:0">Bu bir <b>tanıtım dersidir</b>. Üyelik, ders saatleri ve ücretler için: WhatsApp <a href="https://wa.me/905055813587">0505 581 35 87</a> · <a href="mailto:mehmetselahaddin@gmail.com">mehmetselahaddin@gmail.com</a></p>
@@ -65,35 +99,70 @@
 </main>
 <footer><div class="ic">© 2026 MSG Satranç · <a href="../">Ana sayfa</a></div></footer>
 <script src="../uc-nokta/elevenlabs-client.js"></script>
-<script>
-(function(){
-  var OGR = [{"v": "qe9pmliafciAKKZKKhNq", "h": 1.0, "n": "Elif", "f": "Merhaba! Ben Elif. Bugün seninle satranç çalışacağız. Önce tanışalım: adın ne ve kaç yaşındasın?"}, {"v": "wRfRD9nLN4QfAuuFAyqY", "h": 1.0, "n": "Can", "f": "Selam! Ben Can. Elif'le birlikte satranç öğreniyorum, şimdi de seninle çalışacağız. Adın ne, kaç yaşındasın?"}, {"v": "pDx8Z50wrzWlatwIixrm", "h": 1.05, "n": "Zıpzıp Tavşan", "f": "Zıp zıp! Merhaba, ben Zıpzıp Tavşan! Hadi hemen tanışalım: adın ne, kaç yaşındasın?"}, {"v": "sJ0xHHPzz1LOio4QNlB0", "h": 1.0, "n": "Satranç Perisi", "f": "Tiling tiling! Merhaba, ben Satranç Perisi! Sihirli değneğimle seni satranç dünyasına götüreceğim. Adın ne, kaç yaşındasın?"}, {"v": "DiI1HGz0OtLfDH3aM4tZ", "h": 0.95, "n": "Bilge Baykuş", "f": "Hu huuu! Merhaba, ben Bilge Baykuş. Satrancın sırlarını birlikte keşfedeceğiz. Adın ne, kaç yaşındasın?"}, {"v": "SzZQNegufmCDR5ddzTaO", "h": 0.8, "n": "Kaplumbağa Dede", "f": "Merhaba evladım, ben Kaplumbağa Dede. Acele etmeyiz, her şeyi yavaş yavaş öğreniriz. Adın ne, kaç yaşındasın?"}, {"v": "xtPlXcRNvdlUVw2QsITM", "h": 1.0, "n": "Kaptan Kale", "f": "Merhaba! Ben Kaptan Kale. Tahtada dümdüz giderim, sen de benimle dosdoğru öğreneceksin! Adın ne, kaç yaşındasın?"}];
-  var AJAN = 'agent_7201ma1g1ytyfds842a82s1qeg7d';
-  var sohbet = null, $ = function(i){return document.getElementById(i);};
-  function durum(t){ $('durum').textContent = t; }
-  function ekle(kim, metin){
-    var d = document.createElement('div'); d.className = 'm ' + (kim === 'sen' ? 's' : 'o');
-    var k = document.createElement('small'); k.textContent = kim === 'sen' ? 'Sen' : (OGR[+(document.querySelector('input[name=ogr]:checked')||{value:0}).value].n);
-    d.appendChild(k); d.appendChild(document.createTextNode(metin));
-    $('sohbet').appendChild(d); $('sohbet').scrollTop = 1e6;
+<script type="module">
+import { DersTahtasi } from './ders-tahtasi.js';
+const OGR = [{"v": "qe9pmliafciAKKZKKhNq", "h": 1.0, "n": "Elif", "f": "Merhaba! Ben Elif. Bugün seninle satranç çalışacağız. Önce tanışalım: adın ne ve kaç yaşındasın?"}, {"v": "wRfRD9nLN4QfAuuFAyqY", "h": 1.0, "n": "Can", "f": "Selam! Ben Can. Elif'le birlikte satranç öğreniyorum, şimdi de seninle çalışacağız. Adın ne, kaç yaşındasın?"}, {"v": "pDx8Z50wrzWlatwIixrm", "h": 1.05, "n": "Zıpzıp Tavşan", "f": "Zıp zıp! Merhaba, ben Zıpzıp Tavşan! Hadi hemen tanışalım: adın ne, kaç yaşındasın?"}, {"v": "sJ0xHHPzz1LOio4QNlB0", "h": 1.0, "n": "Satranç Perisi", "f": "Tiling tiling! Merhaba, ben Satranç Perisi! Sihirli değneğimle seni satranç dünyasına götüreceğim. Adın ne, kaç yaşındasın?"}, {"v": "DiI1HGz0OtLfDH3aM4tZ", "h": 0.95, "n": "Bilge Baykuş", "f": "Hu huuu! Merhaba, ben Bilge Baykuş. Satrancın sırlarını birlikte keşfedeceğiz. Adın ne, kaç yaşındasın?"}, {"v": "SzZQNegufmCDR5ddzTaO", "h": 0.8, "n": "Kaplumbağa Dede", "f": "Merhaba evladım, ben Kaplumbağa Dede. Acele etmeyiz, her şeyi yavaş yavaş öğreniriz. Adın ne, kaç yaşındasın?"}, {"v": "xtPlXcRNvdlUVw2QsITM", "h": 1.0, "n": "Kaptan Kale", "f": "Merhaba! Ben Kaptan Kale. Tahtada dümdüz giderim, sen de benimle dosdoğru öğreneceksin! Adın ne, kaç yaşındasın?"}];
+const AJAN = 'agent_7201ma1g1ytyfds842a82s1qeg7d';
+const $ = i => document.getElementById(i);
+let sohbet = null;
+const ogr = () => OGR[+(document.querySelector('input[name=ogr]:checked') || { value: 0 }).value];
+const durum = t => { $('durum').textContent = t; };
+function ekle(kim, metin) {
+  const d = document.createElement('div'); d.className = 'm ' + (kim === 'sen' ? 's' : 'o');
+  const k = document.createElement('small'); k.textContent = kim === 'sen' ? 'Sen' : ogr().n;
+  d.appendChild(k); d.appendChild(document.createTextNode(metin));
+  $('sohbet').appendChild(d); $('sohbet').scrollTop = 1e6;
+}
+function altyazi(kim, metin) { $('altyazi').innerHTML = ''; const b = document.createElement('b'); b.textContent = kim + ': '; $('altyazi').append(b, document.createTextNode(metin)); }
+const tahta = new DersTahtasi($('tahta'), {
+  hamleBildir: (mesaj, uyari) => {
+    if (uyari) altyazi('Tahta', uyari);
+    if (mesaj && sohbet) sohbet.sendUserMessage(mesaj);
   }
-  async function baslat(){
-    durum('Bağlanıyor…');
+});
+const araclar = {
+  tahta_kur: ({ fen, sira, ogrenci_oynayabilir }) => { try { return tahta.kur(fen, sira === 'siyah' ? 'b' : 'w', !!ogrenci_oynayabilir) + (ogrenci_oynayabilir ? ' Öğrenci şimdi taş oynatabilir.' : ''); } catch (e) { return 'Konum kurulamadı: ' + e.message; } },
+  kareleri_goster: ({ kareler, renk }) => { tahta.kareler(kareler, renk); return 'Gösterildi.'; },
+  ok_ciz: ({ oklar, renk }) => { tahta.okCiz(oklar, renk); return 'Çizildi.'; },
+  tas_oynat: ({ nereden, nereye }) => tahta.ogretmenOynat(nereden, nereye),
+  tahtayi_oku: () => tahta.ozet()
+};
+async function baslat() {
+  durum('Bağlanıyor…');
+  const isitme = $('isitme').checked;
+  if (!isitme) {
     try { await navigator.mediaDevices.getUserMedia({ audio: true }); }
-    catch(e){ durum('Mikrofon izni verilmedi. Tarayıcının adres çubuğundan mikrofona izin verip yeniden deneyin.'); return; }
-    try {
-      sohbet = await ElevenLabsClient.Conversation.startSession({
-        agentId: AJAN, connectionType: 'webrtc',
-        overrides: (function(){ var r = document.querySelector('input[name=ogr]:checked'); var o = OGR[r ? +r.value : 0]; return { agent: { firstMessage: o.f }, tts: { voiceId: o.v, speed: o.h } }; })(),
-        onConnect: function(){ $('bas').setAttribute('aria-pressed','true'); $('bas').textContent = '⏹ Dersi bitir'; durum('Ders başladı. Öğretmeni dinle, sonra konuş.'); },
-        onDisconnect: function(){ sohbet = null; $('bas').setAttribute('aria-pressed','false'); $('bas').textContent = '🎙️ Derse başla'; durum('Ders bitti. Teşekkürler!'); },
-        onModeChange: function(o){ durum(o.mode === 'speaking' ? 'Öğretmen konuşuyor…' : 'Dinliyorum, konuşabilirsin.'); },
-        onMessage: function(o){ ekle(o.source === 'user' ? 'sen' : 'ogretmen', o.message); },
-        onError: function(m){ durum('Bir sorun oldu, düğmeye yeniden basın.'); console.error(m); }
-      });
-    } catch(e){ durum('Bağlanılamadı. İnternet bağlantısını kontrol edip yeniden deneyin.'); console.error(e); }
+    catch (e) { durum('Mikrofon izni verilmedi. İstersen "İşitme engelliyim" seçeneğiyle yazarak ders yapabilirsin.'); return; }
   }
-  $('bas').onclick = function(){ sohbet ? sohbet.endSession() : baslat(); };
-})();
+  const o = ogr();
+  try {
+    sohbet = await ElevenLabsClient.Conversation.startSession({
+      agentId: AJAN, connectionType: 'webrtc', clientTools: araclar,
+      overrides: { agent: { firstMessage: o.f }, tts: { voiceId: o.v, speed: o.h } },
+      onConnect: () => {
+        $('bas').setAttribute('aria-pressed', 'true'); $('bas').textContent = '⏹ Dersi bitir'; durum('Ders başladı.');
+        $('yazi').disabled = false; $('yaz').querySelector('button').disabled = false;
+        if ($('sessiz').checked) try { sohbet.setVolume({ volume: 0 }); } catch (e) {}
+        if (isitme) try { sohbet.setMicMuted(true); } catch (e) {}
+      },
+      onDisconnect: () => { sohbet = null; $('bas').setAttribute('aria-pressed', 'false'); $('bas').textContent = '🎙️ Derse başla'; durum('Ders bitti. Teşekkürler!'); $('yazi').disabled = true; $('yaz').querySelector('button').disabled = true; },
+      onModeChange: ({ mode }) => durum(mode === 'speaking' ? o.n + ' konuşuyor…' : ($('isitme').checked ? 'Cevabını yaz ya da tahtada oynat.' : 'Dinliyorum, konuşabilirsin.')),
+      onMessage: ({ source, message }) => {
+        if (/^\[Tahta\]/.test(message)) return;
+        ekle(source === 'user' ? 'sen' : 'ogretmen', message);
+        altyazi(source === 'user' ? 'Sen' : o.n, message);
+      },
+      onError: m => { durum('Bir sorun oldu, düğmeye yeniden basın.'); console.error(m); }
+    });
+  } catch (e) { durum('Bağlanılamadı. İnternet bağlantısını kontrol edip yeniden deneyin.'); console.error(e); }
+}
+$('bas').onclick = () => sohbet ? sohbet.endSession() : baslat();
+$('yaz').onsubmit = e => {
+  e.preventDefault(); const t = $('yazi').value.trim(); if (!t || !sohbet) return;
+  sohbet.sendUserMessage(t); ekle('sen', t); altyazi('Sen', t); $('yazi').value = '';
+};
+$('isitme').onchange = () => { document.body.classList.toggle('buyuk', $('isitme').checked); if (sohbet) try { sohbet.setMicMuted($('isitme').checked); } catch (e) {} };
+$('sessiz').onchange = () => { if (sohbet) try { sohbet.setVolume({ volume: $('sessiz').checked ? 0 : 1 }); } catch (e) {} };
+window.dersTahtasi = tahta;
 </script>
 </body></html>
