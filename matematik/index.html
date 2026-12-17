@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><link rel="icon" type="image/svg+xml" href="../gorseller/logo/kalpli-at.svg"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elif ile Can'ın Matematik Okulu · MSGsatranc.com</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="katex/katex.min.css">
+<link rel="stylesheet" href="../konular/konu.css">
+<style>
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.ust{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
+.ust h1{margin:0}.ai{margin:0;font-weight:800;color:#6b5a48;font-size:15px}
+.secim{display:grid;gap:18px;margin:18px 0}
+fieldset{border:0;padding:0;margin:0;min-width:0}
+legend{font:800 22px 'Baloo 2',sans-serif;color:#1f6b3a;margin-bottom:8px}
+.sinif{display:flex;flex-wrap:wrap;gap:10px}
+.sinif label,.ogr label{cursor:pointer;background:#fff8ec;border:3px solid #f0e3c8;border-radius:18px;font-weight:800;text-align:center}
+.sinif label{padding:14px 20px;font-size:18px;min-height:44px}
+.sinif small{display:block;font-weight:700;color:#6b5a48;font-size:13px}
+.sinif input,.ogr input{position:absolute;opacity:0}
+.sinif label:has(input:checked),.ogr label:has(input:checked){border-color:#e4573d;background:#fff3d1}
+.sinif label:has(input:focus-visible),.ogr label:has(input:focus-visible){outline:3px solid #2f7de1}
+.ogr .liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+.ogr label{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;font-size:15px}
+.ogr img{width:64px;height:64px;border-radius:50%;object-fit:cover}
+#bas{font:800 22px/1 'Nunito',sans-serif;border:0;border-radius:999px;padding:20px 34px;cursor:pointer;background:#1f6b3a;color:#fff;box-shadow:0 6px 16px rgba(31,107,58,.3)}
+#bas[aria-pressed=true]{background:#b3261e}
+#durum{font-weight:800;color:#1f6b3a;min-height:1.4em;margin:14px 0 0}
+.secenek{display:flex;flex-wrap:wrap;gap:16px;margin-top:12px;font-weight:700}
+.secenek label{display:flex;gap:6px;align-items:center;min-height:44px}
+#altyazi{background:#2b1d10;color:#fff;border-radius:14px;padding:12px 16px;font-size:20px;line-height:1.45;min-height:2.6em;margin:16px 0 0}
+body.buyuk #altyazi{font-size:28px}
+</style></head><body>
+<header><div class="ic"><a class="logo" href="../"><img src="../gorseller/logo/kalpli-at.svg" alt="" width="36" height="36">MSGsatranc.com</a><a class="geri" href="../">← Ana sayfa</a></div></header>
+<main class="ic">
+<div class="ust"><h1>Elif ile Can'ın Matematik Okulu</h1><p class="ai">yapay zekâ destekli</p></div>
+<p>Sesli konuşarak matematik çalış: öğretmenin soruyu tahtada adım adım çözer, hatanı gösterir, görsellerle anlatır. İlkokul 2. ve 3. sınıflar ile üniversiteye hazırlanan 12. sınıflar için.</p>
+
+<div class="secim">
+<fieldset><legend>Sınıfın</legend><div class="sinif">
+<label><input type="radio" name="sinif" value="2" checked>2. sınıf<small>ilkokul</small></label>
+<label><input type="radio" name="sinif" value="3">3. sınıf<small>ilkokul</small></label>
+<label><input type="radio" name="sinif" value="12">12. sınıf<small>YKS hazırlık</small></label>
+</div></fieldset>
+<fieldset class="ogr"><legend>Öğretmenini seç</legend><div class="liste" id="ogrListe"></div></fieldset>
+</div>
+
+<button id="bas" aria-pressed="false">🎙️ Derse başla</button>
+<div class="secenek">
+<label><input type="checkbox" id="isitme"> İşitme engelliyim (yazarak çalışırım, yazılar büyük)</label>
+<label><input type="checkbox" id="sessiz"> Sesi kapat</label>
+</div>
+<p id="durum" role="status"></p>
+<div id="altyazi" aria-live="polite"></div>
+</main>
+
+<style>
+.ders{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;margin-top:18px;position:relative}
+@media(max-width:860px){.ders{grid-template-columns:minmax(0,1fr)}}
+.ders .kart{display:block}
+#yaz input{min-width:0}
+.kart{background:#fff;border:3px solid #f0e3c8;border-radius:20px;padding:16px}
+.kart h2{font:800 22px 'Baloo 2',sans-serif;color:#1f6b3a;margin:0 0 10px}
+.karakter{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.karakter img{width:80px;height:80px;border-radius:50%;object-fit:cover;border:4px solid #ffc83d}
+.karakter[data-durum=konusuyor] img{animation:konus .5s ease-in-out infinite alternate}
+.karakter[data-durum=sevinc] img{animation:zipla .45s ease-in-out 3}
+@keyframes konus{to{transform:translateY(-5px) rotate(2deg)}}
+@keyframes zipla{50%{transform:translateY(-20px) scale(1.08)}}
+.balon{background:#fff3d1;border:3px solid #ffc83d;border-radius:16px;padding:6px 12px;font-weight:800}
+#tahta{background:#21452f;color:#f4f1e6;border:8px solid #8a5a2b;border-radius:14px;min-height:240px;padding:16px 18px;font-size:20px;line-height:1.6;position:relative;overflow:hidden}
+#tahta h3{font:800 22px 'Baloo 2',sans-serif;margin:0 0 6px;color:#ffc83d}
+#tahta ol{margin:0;padding-left:1.4em}
+#tahta li{opacity:0;animation:belir .5s ease-out forwards}
+#tahta li.hata{color:#ff9b8a;text-decoration:underline wavy #ff6b57 2px;text-underline-offset:6px}
+#tahta li.hata::after{content:" ✗";font-weight:800}
+#tahta .bos{color:#b9c9bd;font-style:italic}
+#tahta .katex{font-size:1.1em}
+@keyframes belir{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
+#soru .metin{font-size:21px;font-weight:700;line-height:1.5}
+#soru .siklar{display:grid;gap:8px;margin-top:12px}
+#soru .siklar button{font:700 18px Nunito,sans-serif;text-align:left;border:3px solid #f0e3c8;background:#fff8ec;border-radius:14px;padding:10px 14px;cursor:pointer;min-height:48px}
+#soru .siklar button.dogru{border-color:#1f6b3a;background:#e7f3ea}
+#soru .siklar button.yanlis{border-color:#e4573d;background:#fde8e4}
+#cevapForm{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+#cevapForm input{flex:1 1 160px;font:700 20px Nunito,sans-serif;border:3px solid #f0e3c8;border-radius:12px;padding:10px}
+#cevapForm button,.dug{font:800 16px Nunito,sans-serif;border:0;border-radius:999px;padding:12px 20px;background:#1f6b3a;color:#fff;cursor:pointer;min-height:44px}
+.dug.ikinci{background:#fff;color:#1f6b3a;border:2px solid #1f6b3a}
+#sonuc{font-weight:800;margin:10px 0 0;min-height:1.4em}
+#gorsel{margin-top:14px}
+.gorsel{background:#fffdf5;border:3px dashed #ffc83d;border-radius:16px;padding:12px;text-align:center}
+.gorsel svg{width:100%;max-width:560px;height:auto}
+.denk{font:800 26px 'Baloo 2',sans-serif;margin:8px 0 0}.kucuk{font-size:15px;font-weight:700;color:#6b5a48}
+.acik{font-weight:700;margin:6px 0 0}
+.gec{opacity:0;animation:belir .5s ease-out forwards;color:#e4573d}
+.nes{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;font-size:38px}
+.nes .grup{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;max-width:260px}
+.nes .arti{font:800 40px 'Baloo 2',sans-serif;color:#1f6b3a}
+.nes .o{position:relative;display:inline-block;opacity:0;animation:dus .5s cubic-bezier(.3,1.4,.5,1) forwards}
+.nes .cik{position:absolute;inset:0;opacity:0;animation:cik .5s forwards}
+.nes .cik::before{content:"";position:absolute;left:-4px;right:-4px;top:50%;height:5px;background:#e4573d;transform:rotate(-30deg);border-radius:3px}
+@keyframes dus{from{opacity:0;transform:translateY(-40px) scale(.5)}to{opacity:1;transform:none}}
+@keyframes cik{to{opacity:1}}
+.eks{stroke:#2b1d10;stroke-width:2.5}.et{font:700 15px Nunito,sans-serif;text-anchor:middle;fill:#2b1d10}.et.vurgu{fill:#e4573d;font-weight:800;font-size:18px}
+.sek{fill:none;stroke:#e4573d;stroke-width:3.5;stroke-dasharray:400;stroke-dashoffset:400;animation:ciz .45s ease-out forwards}
+.sekyaz{font:800 15px Nunito,sans-serif;text-anchor:middle;fill:#1f6b3a;opacity:0;animation:belir .3s forwards}
+@keyframes ciz{to{stroke-dashoffset:0}}
+.nokta{fill:#1f6b3a}.nokta.son{fill:#e4573d;opacity:0;animation:belir .4s forwards}
+.blok{display:flex;flex-wrap:wrap;gap:22px;justify-content:center;align-items:flex-end}
+.bg{display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:800}
+.sira{display:flex;gap:4px;align-items:flex-end;flex-wrap:wrap;max-width:300px;justify-content:center}
+.sira i{display:block;opacity:0;animation:dus .45s forwards;border-radius:3px}
+.sira i.yuz{width:60px;height:60px;background:repeating-linear-gradient(90deg,#2f7de1 0 5px,#1f5fb3 5px 6px),#2f7de1;background-blend-mode:multiply}
+.sira i.on{width:9px;height:60px;background:#ffc83d;border:1px solid #c79300}
+.sira i.bir{width:12px;height:12px;background:#e4573d}
+.dilim{fill:#fff8ec;stroke:#8a5a2b;stroke-width:3}.dilim.dolu{animation:boya .4s forwards}
+@keyframes boya{to{fill:#ffc83d}}
+.kadran{fill:#fff;stroke:#1f6b3a;stroke-width:6}.sa{font:800 20px 'Baloo 2',sans-serif;text-anchor:middle;fill:#2b1d10}.cizgi{stroke:#6b5a48;stroke-width:1.5}
+.akol,.ukol{stroke-linecap:round;transform-origin:110px 110px;animation:don 1.8s cubic-bezier(.3,.8,.3,1) forwards}
+.akol{stroke:#2b1d10;stroke-width:8}.ukol{stroke:#e4573d;stroke-width:5}.merkez{fill:#2b1d10}
+@keyframes don{from{transform:rotate(0)}to{transform:rotate(var(--a))}}
+.carp{display:grid;gap:6px;justify-content:center}
+.cs{display:flex;gap:6px;align-items:center;font-size:30px;opacity:0;animation:belir .4s forwards}
+.cs em{font:800 18px Nunito,sans-serif;color:#1f6b3a;font-style:normal;margin-left:8px}
+.egri{fill:none;stroke:#e4573d;stroke-width:3.5;stroke-dasharray:1;stroke-dashoffset:1;animation:ciz 2s ease-in-out forwards}
+#sohbet{max-height:280px;overflow:auto;display:grid;gap:8px;margin-top:12px}
+.m{padding:10px 14px;border-radius:14px;line-height:1.45;max-width:85%}.m.o{background:#fff3d1;justify-self:start}.m.s{background:#e7f3ea;justify-self:end}
+.m small{display:block;font-weight:800;color:#6b5a48;margin-bottom:2px}
+#yaz{display:flex;gap:8px;margin-top:10px}#yaz input{flex:1;font:16px Nunito,sans-serif;border:2px solid #f0e3c8;border-radius:12px;padding:10px}
+.kendi{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.kendi select{font:700 16px Nunito,sans-serif;border:2px solid #f0e3c8;border-radius:12px;padding:10px;min-height:44px}
+.eg-tuval{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:20}
+.not{font-size:14px;color:#6b5a48}
+</style>
+<section class="ic ders" id="ders">
+<div>
+<div class="karakter" id="karakter"><img src="../gorseller/ogretmenler/elif.webp" alt=""><span class="balon" id="balon">Hadi başlayalım!</span></div>
+<div id="tahta" aria-live="polite"><h3>Matematik tahtası</h3><p class="bos">Öğretmenin çözümü burada adım adım yazacak.</p></div>
+<div id="gorsel" hidden></div>
+</div>
+<div>
+<section class="kart" id="soru" aria-live="polite"><h2>Soru</h2><div class="metin"><p class="not">Öğretmenin bir soru verdiğinde burada görünecek. İstersen aşağıdan kendin de soru getirebilirsin.</p></div><div class="siklar"></div>
+<form id="cevapForm" hidden><input id="cevap" autocomplete="off" aria-label="Cevabın" placeholder="Cevabını yaz"><button>Cevabı gönder</button></form>
+<p id="sonuc"></p></section>
+<section class="kart" style="margin-top:14px"><h2>Kendi kendine çalış</h2>
+<div class="kendi"><select id="konuSec" aria-label="Konu"></select><button class="dug" id="soruGetir">Soru getir</button><button class="dug ikinci" id="cozumGoster" disabled>Çözümü göster</button></div>
+<p class="not">Ses olmadan da çalışabilirsin. Ders sırasında öğretmenin de bu sorulardan seçer.</p></section>
+<section class="kart" style="margin-top:14px"><h2>Konuşma</h2><div id="sohbet"></div>
+<form id="yaz"><input id="yazi" placeholder="Öğretmenine yaz…" disabled aria-label="Öğretmenine yaz"><button class="dug" disabled>Gönder</button></form></section>
+</div>
+</section>
+<footer><div class="ic">© 2026 MSG Satranç · <a href="../">Ana sayfa</a> · <a href="../yasal/kvkk/">KVKK</a> · <a href="../yasal/gizlilik/">Gizlilik</a> · <a href="../yasal/kosullar/">Koşullar</a> · <a href="../yasal/iletisim/">İletişim</a></div></footer>
+
+<script src="katex/katex.min.js"></script>
+<script src="katex/auto-render.min.js"></script>
+<script src="../uc-nokta/elevenlabs-client.js"></script>
+<script type="module">
+import { sekilGoster } from './gorsel.js';
+import { kutla } from '../ozel-ders/eglence.js';
+const AJAN = 'agent_4201ma33bsa3eew9yc68zvm3qh5k';
+const $ = i => document.getElementById(i);
+const OGR = [
+ { v: 'qe9pmliafciAKKZKKhNq', h: 1.0, n: 'Elif', r: 'elif', f: 'Merhaba! Ben Elif. Bugün seninle matematik çalışacağız. Adın ne, kaçıncı sınıftasın?' },
+ { v: 'wRfRD9nLN4QfAuuFAyqY', h: 1.0, n: 'Can', r: 'can', f: 'Selam! Ben Can. Matematik benim en sevdiğim oyun! Adın ne, kaçıncı sınıftasın?' },
+ { v: 'pDx8Z50wrzWlatwIixrm', h: 1.05, n: 'Zıpzıp Tavşan', r: 'zipzip-tavsan', f: 'Zıp zıp! Ben Zıpzıp Tavşan. Havuçlarımı sayarak matematik öğreneceğiz! Adın ne, kaçıncı sınıftasın?' },
+ { v: 'sJ0xHHPzz1LOio4QNlB0', h: 1.0, n: 'Satranç Perisi', r: 'peri', f: 'Tiling tiling! Ben Peri. Sayıların sihirli dünyasına hoş geldin! Adın ne, kaçıncı sınıftasın?' },
+ { v: 'DiI1HGz0OtLfDH3aM4tZ', h: 0.95, n: 'Bilge Baykuş', r: 'bilge-baykus', f: 'Hu huuu! Ben Bilge Baykuş. Matematiğin sırlarını birlikte çözeceğiz. Adın ne, kaçıncı sınıftasın?' },
+ { v: 'SzZQNegufmCDR5ddzTaO', h: 0.85, n: 'Kaplumbağa Dede', r: 'kaplumbaga-dede', f: 'Merhaba evladım, ben Kaplumbağa Dede. Yavaş ama emin adımlarla çözeceğiz. Adın ne, kaçıncı sınıftasın?' },
+ { v: 'xtPlXcRNvdlUVw2QsITM', h: 1.0, n: 'Kaptan Kale', r: 'kaptan-kale', f: 'Merhaba! Ben Kaptan Kale. Sayılar denizinde dümdüz ilerleyeceğiz! Adın ne, kaçıncı sınıftasın?' }];
+$('ogrListe').innerHTML = OGR.map((o, i) => `<label><input type="radio" name="ogr" value="${i}"${i ? '' : ' checked'}><img src="../gorseller/ogretmenler/${o.r}.webp" alt="" width="64" height="64">${o.n}</label>`).join('');
+const ogr = () => OGR[+document.querySelector('input[name=ogr]:checked').value];
+const sinif = () => document.querySelector('input[name=sinif]:checked').value;
+const kat = el => { try { renderMathInElement(el, { delimiters: [{ left: '$', right: '$', display: false }], throwOnError: false }); } catch (e) {} };
+const KONU_AD = { toplama: 'Toplama', cikarma: 'Çıkarma', carpma: 'Çarpma', bolme: 'Bölme', kesir: 'Kesirler', saat: 'Saat', problem: 'Problemler', sayilar: 'Sayılar ve basamak', oruntu: 'Örüntüler', limit: 'Limit', turev: 'Türev', integral: 'İntegral', logaritma: 'Logaritma', olasilik: 'Olasılık', permutasyon: 'Permütasyon ve kombinasyon', dizi: 'Diziler', ikinci_derece: 'İkinci dereceden denklemler', trigonometri: 'Trigonometri' };
+
+/* karakter */
+const karakterKutu = $('karakter'), balon = $('balon');
+const karakter = { get ad() { return ogr().n; }, durum: d => karakterKutu.dataset.durum = d, soyle: t => balon.textContent = t };
+function karakterAyarla() { const o = ogr(); karakterKutu.querySelector('img').src = `../gorseller/ogretmenler/${o.r}.webp`; balon.textContent = o.n + ' hazır!'; }
+document.querySelectorAll('input[name=ogr]').forEach(r => r.onchange = karakterAyarla);
+
+/* tahta */
+function tahtayaYaz({ baslik, adimlar = [], ekle }) {
+  const t = $('tahta');
+  if (!ekle || !t.querySelector('ol')) { t.innerHTML = ''; const h = document.createElement('h3'); h.textContent = baslik || 'Çözüm'; t.append(h, document.createElement('ol')); }
+  else if (baslik) t.querySelector('h3').textContent = baslik;
+  const ol = t.querySelector('ol'), ilk = ol.children.length;
+  adimlar.forEach((a, i) => { const li = document.createElement('li'); li.textContent = typeof a === 'string' ? a : a.metin; if (a.hata) li.className = 'hata'; li.style.animationDelay = (i * 600) + 'ms'; ol.append(li); });
+  kat(t);
+  const hatali = adimlar.filter(a => a.hata).length;
+  return `Tahtaya ${adimlar.length} adım yazıldı${hatali ? ', ' + hatali + ' tanesi hatalı adım olarak kırmızı işaretlendi' : ''}.`;
+}
+function temizle() { $('tahta').innerHTML = '<h3>Matematik tahtası</h3><p class="bos">Öğretmenin çözümü burada adım adım yazacak.</p>'; $('gorsel').hidden = true; $('gorsel').innerHTML = ''; soruTemizle(); return 'Tahta temizlendi.'; }
+
+/* soru bankası */
+let BANKA = null, aktif = null;
+async function banka() { if (!BANKA) BANKA = (await (await fetch('./sorular.json')).json()).sorular; return BANKA; }
+function konulariDoldur() { banka().then(b => { const s = +sinif(); const k = [...new Set(b.filter(q => q.s === s).map(q => q.k))]; $('konuSec').innerHTML = '<option value="">Karışık</option>' + k.map(x => `<option value="${x}">${KONU_AD[x] || x}</option>`).join(''); }); }
+document.querySelectorAll('input[name=sinif]').forEach(r => r.onchange = konulariDoldur);
+function soruTemizle() { aktif = null; $('soru').querySelector('.metin').innerHTML = '<p class="not">Öğretmenin bir soru verdiğinde burada görünecek.</p>'; $('soru').querySelector('.siklar').innerHTML = ''; $('cevapForm').hidden = true; $('sonuc').textContent = ''; $('cozumGoster').disabled = true; }
+async function soruSec(s, konu) {
+  const b = await banka(); s = +s; let aday = b.filter(q => q.s === s && (!konu || q.k === konu));
+  if (!aday.length) aday = b.filter(q => q.s === s);
+  const q = aday[Math.floor(Math.random() * aday.length)]; aktif = q;
+  const m = $('soru').querySelector('.metin'); m.textContent = q.m;
+  const sk = $('soru').querySelector('.siklar'); sk.innerHTML = '';
+  if (q.o) q.o.forEach((o, i) => { const bt = document.createElement('button'); bt.type = 'button'; bt.dataset.h = 'ABCDE'[i]; bt.textContent = 'ABCDE'[i] + ') ' + o; bt.onclick = () => cevapla('ABCDE'[i] + ') ' + o, bt); sk.append(bt); });
+  $('cevapForm').hidden = !!q.o; $('cevap').value = ''; $('sonuc').textContent = ''; $('cozumGoster').disabled = false;
+  if (q.saat) sekilGoster($('gorsel'), { tur: 'saat', a: q.saat[0], b: q.saat[1] });
+  kat($('soru'));
+  return q;
+}
+const norm = t => String(t).toLocaleLowerCase('tr').replace(/\s+/g, ' ').replace(/[.]$/, '').trim();
+function dogruMu(q, c) {
+  if (q.o) return c.charAt(0) === q.c.charAt(0);
+  if (q.saat) { const [h, m] = c.split(/[:.\s]/).map(Number); return h % 12 === q.saat[0] % 12 && (m || 0) === q.saat[1]; }
+  if (/^\d+$/.test(q.c)) return parseInt(c.replace(/\D/g, ''), 10) === +q.c;
+  const sayi = t => (t.match(/\d+/g) || []).join(',');
+  return sayi(norm(c)) === sayi(norm(q.c));
+}
+function cevapla(c, buton) {
+  if (!aktif) return; const q = aktif, ok = dogruMu(q, c);
+  if (sohbet) { gonder(`[Ekran] Öğrenci ekrandaki soruya şu cevabı verdi: ${c}`); $('sonuc').textContent = 'Cevabın öğretmenine gitti.'; if (buton) buton.classList.add('secili'); return; }
+  if (buton) buton.classList.add(ok ? 'dogru' : 'yanlis');
+  $('sonuc').textContent = ok ? '✅ Doğru! Aferin!' : '❌ Olmadı, bir daha dene ya da çözüme bak.';
+  $('sonuc').style.color = ok ? '#1f6b3a' : '#b3261e';
+  kutla(ok ? 'dogru' : 'az_kaldi', { kok: $('ders'), karakter });
+}
+$('cevapForm').onsubmit = e => { e.preventDefault(); const c = $('cevap').value.trim(); if (c) cevapla(c); };
+$('soruGetir').onclick = () => { temizle(); soruSec(sinif(), $('konuSec').value); };
+$('cozumGoster').onclick = () => { if (!aktif) return; tahtayaYaz({ baslik: 'Çözüm', adimlar: [aktif.z, 'Cevap: ' + aktif.c] }); };
+konulariDoldur();
+
+/* sesli ders */
+let sohbet = null;
+const gonder = m => { try { if (sohbet) sohbet.sendUserMessage(m); } catch (e) {} };
+const durum = t => $('durum').textContent = t;
+function ekle(kim, metin) { const d = document.createElement('div'); d.className = 'm ' + (kim === 'sen' ? 's' : 'o'); const k = document.createElement('small'); k.textContent = kim === 'sen' ? 'Sen' : ogr().n; d.append(k, document.createTextNode(metin)); $('sohbet').append(d); $('sohbet').scrollTop = 1e6; }
+function altyazi(kim, metin) { $('altyazi').innerHTML = ''; const b = document.createElement('b'); b.textContent = kim + ': '; $('altyazi').append(b, document.createTextNode(metin)); }
+const araclar = {
+  tahtaya_yaz: p => tahtayaYaz(p),
+  soru_ver: async ({ sinif: s, konu }) => {
+    try { const q = await soruSec(s || sinif(), konu); const konular = [...new Set((await banka()).filter(x => x.s === +(s || sinif())).map(x => x.k))].join(', ');
+      return `Ekranda soru gösterildi (${KONU_AD[q.k] || q.k}): ${q.m}${q.o ? ' Şıklar: ' + q.o.map((o, i) => 'ABCDE'[i] + ') ' + o).join('  ') : ''}. DOĞRU CEVAP (öğrenciye söyleme): ${q.c}. Çözüm: ${q.z} Bu sınıfın konuları: ${konular}.`; }
+    catch (e) { return 'Soru yüklenemedi: ' + e.message; } },
+  sekil_goster: p => { const r = sekilGoster($('gorsel'), p); kat($('gorsel')); return r; },
+  tahtayi_temizle: () => temizle(),
+  kutla: ({ tur }) => kutla(tur || 'dogru', { kok: $('ders'), karakter })
+};
+async function baslat() {
+  durum('Bağlanıyor…'); const isitme = $('isitme').checked;
+  if (!isitme) { try { await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { durum('Mikrofon izni verilmedi. "İşitme engelliyim" seçeneğiyle yazarak çalışabilirsin.'); return; } }
+  const o = ogr(), s = sinif();
+  try {
+    sohbet = await ElevenLabsClient.Conversation.startSession({
+      agentId: AJAN, connectionType: 'webrtc', clientTools: araclar,
+      overrides: { agent: { firstMessage: o.f.replace('kaçıncı sınıftasın?', s + '. sınıfta olduğunu gördüm. Hazır mısın?') }, tts: { voiceId: o.v, speed: o.h } },
+      onConnect: () => { $('bas').setAttribute('aria-pressed', 'true'); $('bas').textContent = '⏹ Dersi bitir'; durum('Ders başladı.'); $('yazi').disabled = false; $('yaz').querySelector('button').disabled = false;
+        if ($('sessiz').checked) try { sohbet.setVolume({ volume: 0 }); } catch (e) {}
+        if (isitme) try { sohbet.setMicMuted(true); } catch (e) {}
+        setTimeout(() => gonder(`[Ekran] Öğrenci sayfada ${s}. sınıfı seçti.`), 1500); },
+      onDisconnect: () => { sohbet = null; $('bas').setAttribute('aria-pressed', 'false'); $('bas').textContent = '🎙️ Derse başla'; durum('Ders bitti. Teşekkürler!'); $('yazi').disabled = true; $('yaz').querySelector('button').disabled = true; karakter.durum(''); },
+      onModeChange: ({ mode }) => { karakter.durum(mode === 'speaking' ? 'konusuyor' : ''); durum(mode === 'speaking' ? o.n + ' konuşuyor…' : (isitme ? 'Cevabını yaz.' : 'Dinliyorum, konuşabilirsin.')); },
+      onMessage: ({ source, message }) => { if (/^\[Ekran\]/.test(message)) return; ekle(source === 'user' ? 'sen' : 'o', message); altyazi(source === 'user' ? 'Sen' : o.n, message); if (source !== 'user') balon.textContent = message.length > 60 ? message.slice(0, 57) + '…' : message; },
+      onError: m => { durum('Bir sorun oldu, düğmeye yeniden basın.'); console.error(m); }
+    });
+  } catch (e) { durum('Bağlanılamadı. İnternet bağlantısını kontrol edip yeniden deneyin.'); console.error(e); }
+}
+$('bas').onclick = () => sohbet ? sohbet.endSession() : baslat();
+$('yaz').onsubmit = e => { e.preventDefault(); const t = $('yazi').value.trim(); if (!t || !sohbet) return; sohbet.sendUserMessage(t); ekle('sen', t); altyazi('Sen', t); $('yazi').value = ''; };
+$('isitme').onchange = () => { document.body.classList.toggle('buyuk', $('isitme').checked); if (sohbet) try { sohbet.setMicMuted($('isitme').checked); } catch (e) {} };
+$('sessiz').onchange = () => { if (sohbet) try { sohbet.setVolume({ volume: $('sessiz').checked ? 0 : 1 }); } catch (e) {} };
+window.matAraclari = araclar;
+</script>
+</body></html>
