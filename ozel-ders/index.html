@@ -119,12 +119,29 @@ const tahta = new DersTahtasi($('tahta'), {
     if (mesaj && sohbet) sohbet.sendUserMessage(mesaj);
   }
 });
+
+window.bolumAc=(n)=>bolumAc(n);
+const HAZIR_BOLUMLER = [1];
+function bolumAc(n){
+  if(!HAZIR_BOLUMLER.includes(n)) return 'Bölüm '+n+' henüz hazır değil. Tahtayla devam et.';
+  let k=document.getElementById('bolumKutu');
+  if(!k){k=document.createElement('div');k.id='bolumKutu';
+    k.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;z-index:999;flex-direction:column;gap:10px;padding:12px';
+    document.body.appendChild(k);}
+  k.innerHTML='<video id="bolumVideo" controls autoplay playsinline style="max-width:100%;max-height:80vh;border-radius:12px" poster="../cizgi-film/bolum-'+n+'.jpg" src="../cizgi-film/bolum-'+n+'.mp4"></video><button type="button" style="font-size:1.1rem;padding:8px 18px;border-radius:10px;border:0;cursor:pointer">Kapat ve derse dön</button>';
+  k.style.display='flex';
+  const kapat=()=>{const v=document.getElementById('bolumVideo'); if(v) v.pause(); k.style.display='none';};
+  k.querySelector('button').onclick=kapat;
+  k.querySelector('video').onended=()=>{kapat(); try{ if(sohbet) sohbet.sendUserMessage('[Tahta] Öğrenci çizgi film bölümünü izledi. Bölümle ilgili bir soru sor.'); }catch(e){} };
+  return 'Bölüm '+n+' ekranda açıldı ve oynuyor. Öğrenci izlerken konuşma; bitince öğrenci sana yazacak ya da konuşacak.';
+}
 const araclar = {
   tahta_kur: ({ fen, sira, ogrenci_oynayabilir }) => { try { return tahta.kur(fen, sira === 'siyah' ? 'b' : 'w', !!ogrenci_oynayabilir) + (ogrenci_oynayabilir ? ' Öğrenci şimdi taş oynatabilir.' : ''); } catch (e) { return 'Konum kurulamadı: ' + e.message; } },
   kareleri_goster: ({ kareler, renk }) => { tahta.kareler(kareler, renk); return 'Gösterildi.'; },
   ok_ciz: ({ oklar, renk }) => { tahta.okCiz(oklar, renk); return 'Çizildi.'; },
   tas_oynat: ({ nereden, nereye }) => tahta.ogretmenOynat(nereden, nereye),
-  tahtayi_oku: () => tahta.ozet()
+  tahtayi_oku: () => tahta.ozet(),
+  bolum_izlet: ({ bolum }) => bolumAc(Number(bolum))
 };
 async function baslat() {
   durum('Bağlanıyor…');
