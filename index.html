@@ -255,7 +255,7 @@ class Component {
           st: 'display:block;text-decoration:none;background:#ffffff;border-radius:16px;padding:14px;box-shadow:0 6px 20px rgba(43,29,16,.08);' + (u ? 'cursor:pointer' : 'cursor:default') };
       }),
       steps: t.steps.map((x, i) => ({ n: String(i + 1), t: x })),
-      legal: t.legal.map((n, i) => ({ n: n, h: ['#kosullar', '#gizlilik', '#kvkk', '#cerez', '#iletisim'][i] })),
+      legal: t.legal.map((n, i) => ({ n: n, h: ['yasal/kosullar/', 'yasal/gizlilik/', 'yasal/kvkk/', 'yasal/gizlilik/#cerez', 'yasal/iletisim/'][i] })),
       branches: t.branches.map((n, i) => {
         const c = [['#1f6b3a', '#ffc83d'], ['#ff8a1f', '#fff1dc'], ['#2e9d4a', '#e3f7e7'], ['#2f7de1', '#e2eeff'], ['#c9d21f', '#fbfde0']][i];
         return { n: n, i: ['♞', '🏀', '⚽', '🏐', '🎾'][i],
