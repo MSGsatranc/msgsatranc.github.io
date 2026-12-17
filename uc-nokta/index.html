@@ -50,7 +50,13 @@ fieldset input{width:26px;height:26px;accent-color:#FFD43B}
 <label><input type="radio" name="ses" value="3TVN4XRI2DCgooGeRXCC"> Ayşe: kadın, açık ve yardımsever</label>
 <label><input type="radio" name="ses" value="LqfPcVyzHjabG8gyw09v"> Elara: kadın, öğretmen gibi tane tane</label>
 <label><input type="radio" name="ses" value="yLicw52DLpAN2Snhr13z"> Bade: genç kadın, arkadaş gibi</label>
-<p class="not">Çocuk anlatıcı yakında eklenecek.</p>
+<label><input type="radio" name="ses" value="qe9pmliafciAKKZKKhNq"> Elif: çizgi filmimizin neşeli kızı</label>
+<label><input type="radio" name="ses" value="wRfRD9nLN4QfAuuFAyqY"> Can: Elif'in meraklı arkadaşı</label>
+<label><input type="radio" name="ses" value="DiI1HGz0OtLfDH3aM4tZ"> Bilge Baykuş: sakin ve bilge</label>
+<label><input type="radio" name="ses" value="SzZQNegufmCDR5ddzTaO"> Kaplumbağa Dede: yavaş ve sabırlı</label>
+<label><input type="radio" name="ses" value="pDx8Z50wrzWlatwIixrm"> Zıpzıp Tavşan: hızlı ve şakacı</label>
+<label><input type="radio" name="ses" value="sJ0xHHPzz1LOio4QNlB0"> Satranç Perisi: şakacı ve sihirli</label>
+<label><input type="radio" name="ses" value="xtPlXcRNvdlUVw2QsITM"> Kaptan Kale: taşların ustası</label>
 </fieldset>
 <p id="sesDiger" class="not" hidden></p>
 
@@ -521,7 +527,7 @@ async function baslat() {
     const secili = document.querySelector('input[name=ses]:checked');
     sohbet = await ElevenLabsClient.Conversation.startSession({
       ...baglanti,
-      overrides: dil === 'tr' ? { tts: { voiceId: secili ? secili.value : 'exRx32NL158PW5v9XGp1' } } : { agent: { language: dil } },
+      overrides: dil === 'tr' ? { tts: { voiceId: secili ? secili.value : 'exRx32NL158PW5v9XGp1', speed: (secili && secili.value === 'SzZQNegufmCDR5ddzTaO') ? 0.85 : 1.0 } } : { agent: { language: dil } },
       clientTools: araclar,
       onConnect: () => { $('bas').setAttribute('aria-pressed', 'true'); $('bas').textContent = t('bitir'); durum(t('dinliyorum')); },
       onDisconnect: () => { sohbet = null; $('bas').setAttribute('aria-pressed', 'false'); $('bas').textContent = t('basla'); durum(t('bitti')); },

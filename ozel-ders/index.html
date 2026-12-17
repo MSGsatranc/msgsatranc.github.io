@@ -16,6 +16,15 @@
 .m.s{background:#e7f3ea;justify-self:end}
 .m small{display:block;font-weight:800;color:#6b5a48;margin-bottom:2px}
 .not{font-size:14px;color:#6b5a48}
+.ogr{border:0;padding:0;margin:0;min-width:0;width:100%;grid-column:1/-1}
+.ogr .liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.ogr legend{font:800 22px 'Baloo 2',sans-serif;color:#1f6b3a;margin-bottom:8px}
+.ogr label{display:flex;flex-direction:column;align-items:center;gap:4px;background:#fff8ec;border:3px solid #f0e3c8;border-radius:18px;padding:12px 8px;cursor:pointer;text-align:center;font-weight:800}
+.ogr label span.e{font-size:40px;line-height:1}
+.ogr label small{font-weight:600;color:#6b5a48;font-size:13px}
+.ogr input{position:absolute;opacity:0}
+.ogr label:has(input:checked){border-color:#e4573d;background:#ffe9e3}
+.ogr label:has(input:focus-visible){outline:4px solid #e4573d;outline-offset:3px}
 :focus-visible{outline:4px solid #e4573d;outline-offset:3px}
 </style></head><body>
 <header><div class="ic"><a class="logo" href="../">MSGsatranc.com</a><a class="geri" href="../#ozelders">← Ana sayfa</a></div></header>
@@ -29,6 +38,19 @@
 <li><b>3</b>Ders: seviyene uygun bir konu, adım adım, sorularla.</li>
 <li><b>4</b>Kapanış: özet, ertesi güne ödev ve veliye kısa rapor.</li>
 </ul>
+</section>
+<section class="kart">
+<fieldset class="ogr"><legend>Öğretmenini seç</legend>
+<div class="liste">
+<label><input type="radio" name="ogr" value="0" checked><span class="e" aria-hidden="true">👧</span>Elif<small>Neşeli ve sıcak</small></label>
+<label><input type="radio" name="ogr" value="1"><span class="e" aria-hidden="true">👦</span>Can<small>Meraklı arkadaş</small></label>
+<label><input type="radio" name="ogr" value="2"><span class="e" aria-hidden="true">🐰</span>Zıpzıp Tavşan<small>Hızlı ve şakacı</small></label>
+<label><input type="radio" name="ogr" value="3"><span class="e" aria-hidden="true">🧚</span>Satranç Perisi<small>Şakacı ve sihirli</small></label>
+<label><input type="radio" name="ogr" value="4"><span class="e" aria-hidden="true">🦉</span>Bilge Baykuş<small>Sakin ve bilge</small></label>
+<label><input type="radio" name="ogr" value="5"><span class="e" aria-hidden="true">🐢</span>Kaplumbağa Dede<small>Yavaş ve sabırlı</small></label>
+<label><input type="radio" name="ogr" value="6"><span class="e" aria-hidden="true">🏰</span>Kaptan Kale<small>Taşların ustası</small></label>
+</div>
+</fieldset>
 </section>
 <section class="kart" style="text-align:center">
 <button id="bas" aria-pressed="false">🎙️ Derse başla</button>
@@ -45,12 +67,13 @@
 <script src="../uc-nokta/elevenlabs-client.js"></script>
 <script>
 (function(){
+  var OGR = [{"v": "qe9pmliafciAKKZKKhNq", "h": 1.0, "n": "Elif", "f": "Merhaba! Ben Elif. Bugün seninle satranç çalışacağız. Önce tanışalım: adın ne ve kaç yaşındasın?"}, {"v": "wRfRD9nLN4QfAuuFAyqY", "h": 1.0, "n": "Can", "f": "Selam! Ben Can. Elif'le birlikte satranç öğreniyorum, şimdi de seninle çalışacağız. Adın ne, kaç yaşındasın?"}, {"v": "pDx8Z50wrzWlatwIixrm", "h": 1.05, "n": "Zıpzıp Tavşan", "f": "Zıp zıp! Merhaba, ben Zıpzıp Tavşan! Hadi hemen tanışalım: adın ne, kaç yaşındasın?"}, {"v": "sJ0xHHPzz1LOio4QNlB0", "h": 1.0, "n": "Satranç Perisi", "f": "Tiling tiling! Merhaba, ben Satranç Perisi! Sihirli değneğimle seni satranç dünyasına götüreceğim. Adın ne, kaç yaşındasın?"}, {"v": "DiI1HGz0OtLfDH3aM4tZ", "h": 0.95, "n": "Bilge Baykuş", "f": "Hu huuu! Merhaba, ben Bilge Baykuş. Satrancın sırlarını birlikte keşfedeceğiz. Adın ne, kaç yaşındasın?"}, {"v": "SzZQNegufmCDR5ddzTaO", "h": 0.8, "n": "Kaplumbağa Dede", "f": "Merhaba evladım, ben Kaplumbağa Dede. Acele etmeyiz, her şeyi yavaş yavaş öğreniriz. Adın ne, kaç yaşındasın?"}, {"v": "xtPlXcRNvdlUVw2QsITM", "h": 1.0, "n": "Kaptan Kale", "f": "Merhaba! Ben Kaptan Kale. Tahtada dümdüz giderim, sen de benimle dosdoğru öğreneceksin! Adın ne, kaç yaşındasın?"}];
   var AJAN = 'agent_7201ma1g1ytyfds842a82s1qeg7d';
   var sohbet = null, $ = function(i){return document.getElementById(i);};
   function durum(t){ $('durum').textContent = t; }
   function ekle(kim, metin){
     var d = document.createElement('div'); d.className = 'm ' + (kim === 'sen' ? 's' : 'o');
-    var k = document.createElement('small'); k.textContent = kim === 'sen' ? 'Sen' : 'Öğretmen';
+    var k = document.createElement('small'); k.textContent = kim === 'sen' ? 'Sen' : (OGR[+(document.querySelector('input[name=ogr]:checked')||{value:0}).value].n);
     d.appendChild(k); d.appendChild(document.createTextNode(metin));
     $('sohbet').appendChild(d); $('sohbet').scrollTop = 1e6;
   }
@@ -61,6 +84,7 @@
     try {
       sohbet = await ElevenLabsClient.Conversation.startSession({
         agentId: AJAN, connectionType: 'webrtc',
+        overrides: (function(){ var r = document.querySelector('input[name=ogr]:checked'); var o = OGR[r ? +r.value : 0]; return { agent: { firstMessage: o.f }, tts: { voiceId: o.v, speed: o.h } }; })(),
         onConnect: function(){ $('bas').setAttribute('aria-pressed','true'); $('bas').textContent = '⏹ Dersi bitir'; durum('Ders başladı. Öğretmeni dinle, sonra konuş.'); },
         onDisconnect: function(){ sohbet = null; $('bas').setAttribute('aria-pressed','false'); $('bas').textContent = '🎙️ Derse başla'; durum('Ders bitti. Teşekkürler!'); },
         onModeChange: function(o){ durum(o.mode === 'speaking' ? 'Öğretmen konuşuyor…' : 'Dinliyorum, konuşabilirsin.'); },
