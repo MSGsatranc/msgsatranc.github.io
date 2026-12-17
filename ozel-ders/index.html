@@ -47,6 +47,7 @@ body.buyuk #altyazi{font-size:30px}
 #yaz{display:flex;gap:8px;margin-top:12px}
 #yaz input{flex:1;font:600 18px Nunito,sans-serif;padding:12px 14px;border:2px solid #cfe3d4;border-radius:12px;min-width:0}
 #yaz button{font:800 16px Nunito,sans-serif;border:0;border-radius:12px;background:#1f6b3a;color:#fff;padding:0 16px;cursor:pointer}
+.sayac{font-weight:800;color:#e4573d;margin:12px 0 0;font-size:17px}
 .secenek{display:flex;gap:8px;align-items:center;font-weight:700;margin-top:10px}
 :focus-visible{outline:4px solid #e4573d;outline-offset:3px}
 </style></head><body>
@@ -83,6 +84,7 @@ body.buyuk #altyazi{font-size:30px}
 </div>
 <div>
 <button id="bas" aria-pressed="false">🎙️ Derse başla</button>
+<p id="sayac" class="sayac" hidden></p>
 <p id="durum" role="status" aria-live="polite">Hazır. Düğmeye basınca mikrofon izni istenir.</p>
 <form id="yaz" autocomplete="off"><input id="yazi" placeholder="Konuşmak yerine buraya yaz" aria-label="Öğretmene yazarak cevap ver" disabled><button disabled>Gönder</button></form>
 <label class="secenek"><input type="checkbox" id="isitme"> İşitme engelliyim: büyük altyazı, yazarak cevap</label>
@@ -99,6 +101,7 @@ body.buyuk #altyazi{font-size:30px}
 </main>
 <footer><div class="ic">© 2026 MSG Satranç · <a href="../">Ana sayfa</a></div></footer>
 <script src="../uc-nokta/elevenlabs-client.js"></script>
+<script src="../ortak/sayac.js"></script>
 <script type="module">
 import { DersTahtasi } from './ders-tahtasi.js';
 const OGR = [{"v": "qe9pmliafciAKKZKKhNq", "h": 1.0, "n": "Elif", "f": "Merhaba! Ben Elif. Bugün seninle satranç çalışacağız. Önce tanışalım: adın ne ve kaç yaşındasın?"}, {"v": "wRfRD9nLN4QfAuuFAyqY", "h": 1.0, "n": "Can", "f": "Selam! Ben Can. Elif'le birlikte satranç öğreniyorum, şimdi de seninle çalışacağız. Adın ne, kaç yaşındasın?"}, {"v": "pDx8Z50wrzWlatwIixrm", "h": 1.05, "n": "Zıpzıp Tavşan", "f": "Zıp zıp! Merhaba, ben Zıpzıp Tavşan! Hadi hemen tanışalım: adın ne, kaç yaşındasın?"}, {"v": "sJ0xHHPzz1LOio4QNlB0", "h": 1.0, "n": "Satranç Perisi", "f": "Tiling tiling! Merhaba, ben Satranç Perisi! Sihirli değneğimle seni satranç dünyasına götüreceğim. Adın ne, kaç yaşındasın?"}, {"v": "DiI1HGz0OtLfDH3aM4tZ", "h": 0.95, "n": "Bilge Baykuş", "f": "Hu huuu! Merhaba, ben Bilge Baykuş. Satrancın sırlarını birlikte keşfedeceğiz. Adın ne, kaç yaşındasın?"}, {"v": "SzZQNegufmCDR5ddzTaO", "h": 0.8, "n": "Kaplumbağa Dede", "f": "Merhaba evladım, ben Kaplumbağa Dede. Acele etmeyiz, her şeyi yavaş yavaş öğreniriz. Adın ne, kaç yaşındasın?"}, {"v": "xtPlXcRNvdlUVw2QsITM", "h": 1.0, "n": "Kaptan Kale", "f": "Merhaba! Ben Kaptan Kale. Tahtada dümdüz giderim, sen de benimle dosdoğru öğreneceksin! Adın ne, kaç yaşındasın?"}];
@@ -140,6 +143,7 @@ async function baslat() {
       agentId: AJAN, connectionType: 'webrtc', clientTools: araclar,
       overrides: { agent: { firstMessage: o.f }, tts: { voiceId: o.v, speed: o.h } },
       onConnect: () => {
+        MSGSayac.artir('ozel-ders', $('sayac'), '📚 Bugüne kadar {n} ders yapıldı');
         $('bas').setAttribute('aria-pressed', 'true'); $('bas').textContent = '⏹ Dersi bitir'; durum('Ders başladı.');
         $('yazi').disabled = false; $('yaz').querySelector('button').disabled = false;
         if ($('sessiz').checked) try { sohbet.setVolume({ volume: 0 }); } catch (e) {}
@@ -164,5 +168,6 @@ $('yaz').onsubmit = e => {
 $('isitme').onchange = () => { document.body.classList.toggle('buyuk', $('isitme').checked); if (sohbet) try { sohbet.setMicMuted($('isitme').checked); } catch (e) {} };
 $('sessiz').onchange = () => { if (sohbet) try { sohbet.setVolume({ volume: $('sessiz').checked ? 0 : 1 }); } catch (e) {} };
 window.dersTahtasi = tahta;
+MSGSayac.goster('ozel-ders', $('sayac'), '📚 Bugüne kadar {n} ders yapıldı');
 </script>
 </body></html>

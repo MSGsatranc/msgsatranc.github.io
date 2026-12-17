@@ -70,6 +70,7 @@ fieldset input{width:26px;height:26px;accent-color:#FFD43B}
 </section>
 
 <button id="bas" type="button" aria-pressed="false" data-m="basla">Başla</button>
+<p id="sayac" class="not" hidden></p>
 <p id="durum" role="status" data-m="hazir">Hazır.</p>
 
 <h2 data-m="konusma">Konuşma</h2>
@@ -82,6 +83,7 @@ fieldset input{width:26px;height:26px;accent-color:#FFD43B}
 <script src="konum-ses.js"></script>
 <script src="motor.js"></script>
 <script src="elevenlabs-client.js"></script>
+<script src="../ortak/sayac.js"></script>
 <script type="module">
 import { Chess } from './chess.js';
 
@@ -529,7 +531,7 @@ async function baslat() {
       ...baglanti,
       overrides: dil === 'tr' ? { tts: { voiceId: secili ? secili.value : 'exRx32NL158PW5v9XGp1', speed: (secili && secili.value === 'SzZQNegufmCDR5ddzTaO') ? 0.85 : 1.0 } } : { agent: { language: dil } },
       clientTools: araclar,
-      onConnect: () => { $('bas').setAttribute('aria-pressed', 'true'); $('bas').textContent = t('bitir'); durum(t('dinliyorum')); },
+      onConnect: () => { MSGSayac.artir('uc-nokta', $('sayac'), 'Bugüne kadar {n} sohbet yapıldı.'); $('bas').setAttribute('aria-pressed', 'true'); $('bas').textContent = t('bitir'); durum(t('dinliyorum')); },
       onDisconnect: () => { sohbet = null; $('bas').setAttribute('aria-pressed', 'false'); $('bas').textContent = t('basla'); durum(t('bitti')); },
       onModeChange: ({ mode }) => durum(mode === 'speaking' ? t('konusuyor') : t('dinliyorumKisa')),
       onMessage: ({ source, message }) => ekle(source === 'user' ? t('sen') : t('asistan'), message),
@@ -546,6 +548,7 @@ function bas() { sohbet ? bitir() : baslat(); }
 try { const k = localStorage.getItem('ucnokta.ses'); const r = k && document.querySelector('input[name=ses][value="' + k + '"]'); if (r) r.checked = true; } catch (e) {}
 document.querySelectorAll('input[name=ses]').forEach(r => r.onchange = () => { try { localStorage.setItem('ucnokta.ses', r.value); } catch (e) {} });
 dilUygula();
+MSGSayac.goster('uc-nokta', $('sayac'), 'Bugüne kadar {n} sohbet yapıldı.');
 $('bas').onclick = bas;
 // Boşluk tuşu: yazı alanında ya da bir düğmedeyken çalışmaz (ekran okuyucu kısayolları bozulmasın)
 document.addEventListener('keydown', e => {
