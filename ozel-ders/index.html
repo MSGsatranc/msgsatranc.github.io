@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Özel ders · Yapay zekâ satranç öğretmeni · MSGsatranc.com</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../konular/konu.css">
+<style>
+.adim{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.adim li{display:flex;gap:12px;align-items:center;font-weight:700}
+.adim b{width:34px;height:34px;border-radius:50%;background:#e4573d;color:#fff;display:grid;place-items:center;flex:none}
+#bas{font:800 22px/1 'Nunito',sans-serif;border:0;border-radius:999px;padding:20px 34px;cursor:pointer;background:#1f6b3a;color:#fff;box-shadow:0 6px 16px rgba(31,107,58,.3)}
+#bas[aria-pressed=true]{background:#b3261e}
+#durum{font-weight:800;color:#1f6b3a;min-height:1.4em;margin:14px 0 0}
+#sohbet{max-height:340px;overflow:auto;display:grid;gap:8px;margin-top:14px}
+.m{padding:10px 14px;border-radius:14px;line-height:1.45;max-width:85%}
+.m.o{background:#fff3d1;justify-self:start}
+.m.s{background:#e7f3ea;justify-self:end}
+.m small{display:block;font-weight:800;color:#6b5a48;margin-bottom:2px}
+.not{font-size:14px;color:#6b5a48}
+:focus-visible{outline:4px solid #e4573d;outline-offset:3px}
+</style></head><body>
+<header><div class="ic"><a class="logo" href="../">MSGsatranc.com</a><a class="geri" href="../#ozelders">← Ana sayfa</a></div></header>
+<div class="bas"><div class="ic"><p class="ust">Özel ders · deneme</p><h1>Yapay zekâ satranç öğretmeni</h1><p style="margin:0">Sesli, birebir, yaklaşık 20 dakikalık ders. Öğretmen seninle konuşur, seviyeni ölçer ve sana göre bir konu anlatır.</p></div></div>
+<main class="ic">
+<section class="kart">
+<h2>Ders nasıl ilerler?</h2>
+<ul class="adim">
+<li><b>1</b>Tanışma: adını ve satrancı ne kadar bildiğini sorar.</li>
+<li><b>2</b>Seviye testi: kolaydan zora birkaç kısa soru.</li>
+<li><b>3</b>Ders: seviyene uygun bir konu, adım adım, sorularla.</li>
+<li><b>4</b>Kapanış: özet, ertesi güne ödev ve veliye kısa rapor.</li>
+</ul>
+</section>
+<section class="kart" style="text-align:center">
+<button id="bas" aria-pressed="false">🎙️ Derse başla</button>
+<p id="durum" role="status" aria-live="polite">Hazır. Düğmeye basınca mikrofon izni istenir.</p>
+<p class="not">Chrome, Edge ya da Safari'de çalışır. Sessiz bir ortamda, mikrofona yakın konuşun. Bitirmek için düğmeye yeniden basın.</p>
+<div id="sohbet" aria-live="polite"></div>
+</section>
+<section class="kart">
+<p style="margin:0">Bu bir <b>tanıtım dersidir</b>. Üyelik, ders saatleri ve ücretler için: WhatsApp <a href="https://wa.me/905055813587">0505 581 35 87</a> · <a href="mailto:mehmetselahaddin@gmail.com">mehmetselahaddin@gmail.com</a></p>
+<p class="not" style="margin:8px 0 0">Ders sırasında ses, öğretmenin cevap verebilmesi için ElevenLabs hizmetine iletilir. Çocuklar dersi bir büyüğünün yanında yapmalı; adres, okul, telefon gibi kişisel bilgiler söylenmemelidir.</p>
+</section>
+</main>
+<footer><div class="ic">© 2026 MSG Satranç · <a href="../">Ana sayfa</a></div></footer>
+<script src="../uc-nokta/elevenlabs-client.js"></script>
+<script>
+(function(){
+  var AJAN = 'agent_7201ma1g1ytyfds842a82s1qeg7d';
+  var sohbet = null, $ = function(i){return document.getElementById(i);};
+  function durum(t){ $('durum').textContent = t; }
+  function ekle(kim, metin){
+    var d = document.createElement('div'); d.className = 'm ' + (kim === 'sen' ? 's' : 'o');
+    var k = document.createElement('small'); k.textContent = kim === 'sen' ? 'Sen' : 'Öğretmen';
+    d.appendChild(k); d.appendChild(document.createTextNode(metin));
+    $('sohbet').appendChild(d); $('sohbet').scrollTop = 1e6;
+  }
+  async function baslat(){
+    durum('Bağlanıyor…');
+    try { await navigator.mediaDevices.getUserMedia({ audio: true }); }
+    catch(e){ durum('Mikrofon izni verilmedi. Tarayıcının adres çubuğundan mikrofona izin verip yeniden deneyin.'); return; }
+    try {
+      sohbet = await ElevenLabsClient.Conversation.startSession({
+        agentId: AJAN, connectionType: 'webrtc',
+        onConnect: function(){ $('bas').setAttribute('aria-pressed','true'); $('bas').textContent = '⏹ Dersi bitir'; durum('Ders başladı. Öğretmeni dinle, sonra konuş.'); },
+        onDisconnect: function(){ sohbet = null; $('bas').setAttribute('aria-pressed','false'); $('bas').textContent = '🎙️ Derse başla'; durum('Ders bitti. Teşekkürler!'); },
+        onModeChange: function(o){ durum(o.mode === 'speaking' ? 'Öğretmen konuşuyor…' : 'Dinliyorum, konuşabilirsin.'); },
+        onMessage: function(o){ ekle(o.source === 'user' ? 'sen' : 'ogretmen', o.message); },
+        onError: function(m){ durum('Bir sorun oldu, düğmeye yeniden basın.'); console.error(m); }
+      });
+    } catch(e){ durum('Bağlanılamadı. İnternet bağlantısını kontrol edip yeniden deneyin.'); console.error(e); }
+  }
+  $('bas').onclick = function(){ sohbet ? sohbet.endSession() : baslat(); };
+})();
+</script>
+</body></html>
