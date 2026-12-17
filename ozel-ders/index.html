@@ -28,15 +28,15 @@
 .ders{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,340px);gap:20px;align-items:start}
 @media(max-width:760px){.ders{grid-template-columns:1fr}}
 .dt{position:relative;width:100%;max-width:560px;aspect-ratio:1;margin:0 auto;touch-action:none;user-select:none}
-.dt-tahta{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);width:100%;height:100%;border:6px solid #5a3a22;border-radius:8px;overflow:hidden}
+.dt-tahta{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);width:100%;height:100%;border:6px solid #3b2414;border-radius:6px;overflow:hidden;box-shadow:0 8px 24px rgba(43,29,16,.25);box-sizing:border-box}
 .dt-kare{position:relative;display:grid;place-items:center}
-.dt-kare.acik{background:#efd9b0}.dt-kare.koyu{background:#8b5a3c}
-.dt-kare img{width:88%;height:88%;pointer-events:none}
+.dt-kare.acik{background:#e8c99a linear-gradient(100deg,rgba(255,255,255,.10) 0 18%,rgba(160,110,50,.07) 18% 21%,rgba(255,255,255,.06) 21% 55%,rgba(160,110,50,.06) 55% 58%,rgba(255,255,255,.08) 58%)}.dt-kare.koyu{background:#6e4326 linear-gradient(97deg,rgba(255,255,255,.05) 0 22%,rgba(0,0,0,.10) 22% 26%,rgba(255,255,255,.03) 26% 61%,rgba(0,0,0,.08) 61% 64%,rgba(255,255,255,.04) 64%)}
+.dt-kare img{width:92%;height:92%;pointer-events:none;z-index:2}
 .dt-kare.secili{outline:4px solid #ffc83d;outline-offset:-4px}
-.dt-y,.dt-f{position:absolute;font:800 12px Nunito,sans-serif;opacity:.8}
+.dt-y,.dt-f{position:absolute;font:800 11px Nunito,sans-serif;z-index:1;pointer-events:none}
 .dt-y{left:3px;top:2px}.dt-f{right:4px;bottom:1px}
-.dt-kare.acik .dt-y,.dt-kare.acik .dt-f{color:#8b5a3c}.dt-kare.koyu .dt-y,.dt-kare.koyu .dt-f{color:#efd9b0}
-.dt-nokta{position:absolute;width:26%;height:26%;border-radius:50%;background:rgba(31,107,58,.55)}
+.dt-kare.acik .dt-y,.dt-kare.acik .dt-f{color:#6e4326}.dt-kare.koyu .dt-y,.dt-kare.koyu .dt-f{color:#e8c99a}
+.dt-nokta{position:absolute;width:28%;height:28%;border-radius:50%;background:rgba(20,85,40,.55);z-index:3}
 .dt-al{position:absolute;inset:4%;border-radius:50%;border:5px solid rgba(31,107,58,.6)}
 .dt-ok{position:absolute;inset:6px;width:calc(100% - 12px);height:calc(100% - 12px);pointer-events:none}
 .dt-hayalet{position:absolute;pointer-events:none;z-index:5}
