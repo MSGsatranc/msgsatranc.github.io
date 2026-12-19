@@ -4,7 +4,7 @@
 <meta charset="utf-8"><link rel="icon" type="image/svg+xml" href="../gorseller/logo/kalpli-at.svg">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Üç Nokta · Davet kodları</title>
+<title>Altı Nokta · Davet kodları</title>
 <style>
 body{font-family:system-ui,sans-serif;background:#0b0b0b;color:#fff;margin:0;padding:24px;font-size:18px;line-height:1.5}
 main{max-width:900px;margin:0 auto}
@@ -26,7 +26,7 @@ textarea{width:100%;min-height:120px;font-size:18px;background:#161616;color:#ff
 </head>
 <body>
 <main>
-<h1>Üç Nokta · Davet kodları</h1>
+<h1>Altı Nokta · Davet kodları</h1>
 <p>Kurumlara verilecek davet kodlarını buradan üretir, kullanımını izler, gerektiğinde kapatırsın.</p>
 <p id="mesaj" role="status"></p>
 
@@ -115,7 +115,7 @@ $('sifre').onkeydown = e => { if (e.key === 'Enter') { sifre = $('sifre').value;
 $('uretBtn').onclick = async () => {
   try {
     const v = await istek('/yonetici/kod-uret', { kurum: $('kurum').value, adet: +$('adet').value, gunluk: +$('gunluk').value });
-    $('yeniKodlar').value = 'Üç Nokta davet kodları · ' + (v.kurum || '') + '\nAdres: https://msgsatranc.github.io/uc-nokta/\nHer kod bir kişi içindir. Günlük ders hakkı: ' + v.gunluk + '\n\n' + v.kodlar.join('\n');
+    $('yeniKodlar').value = 'Altı Nokta davet kodları · ' + (v.kurum || '') + '\nAdres: https://msgsatranc.github.io/alti-nokta/\nHer kod bir kişi içindir. Günlük ders hakkı: ' + v.gunluk + '\n\n' + v.kodlar.join('\n');
     $('yeniAlani').hidden = false; mesaj(v.kodlar.length + ' yeni kod üretildi.'); listele();
   } catch (e) { mesaj(e.mesaj || 'Kod üretilemedi.'); }
 };

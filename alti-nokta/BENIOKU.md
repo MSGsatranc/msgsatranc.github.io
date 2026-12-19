@@ -1,4 +1,4 @@
-# Üç Nokta sesli asistan · tarayıcı ve ekran okuyucu uyumluluğu
+# Altı Nokta sesli asistan · tarayıcı ve ekran okuyucu uyumluluğu
 
 ## Ne yapıldı
 `ses-asistani.js` tek dosyalık bir modüldür; `ornek.html` çalışan bir örnektir.
@@ -84,7 +84,7 @@ Asistanın altın kuralı: **hamle ve pozisyon konusunda son söz motorundur.** 
 
 ## Sesli asistan (`uc-nokta.html`) · 15 Aralık 2026
 Ana sayfa artık `uc-nokta.html`. Bir kez düğmeye (ya da Boşluk tuşuna) basılır, sonra tamamen konuşarak kullanılır.
-- **Beyin ve ses:** ElevenLabs'teki "Üç Nokta - Türkçe satranç hocası" asistanı (kimlik: `agent_9301m9x4tbryeks8af8nfy9b9aa1`). Serbest soruları anlar, konu anlatır, sohbet eder.
+- **Beyin ve ses:** ElevenLabs'teki "Altı Nokta - Türkçe satranç hocası" asistanı (kimlik: `agent_9301m9x4tbryeks8af8nfy9b9aa1`). Serbest soruları anlar, konu anlatır, sohbet eder.
 - **Ses:** şimdilik ElevenLabs'in "Murat - Friendly and Patient" Türkçe sesi. Mehmet Hoca'nın sesi kaydedilince değiştirilecek.
 - **Motor:** asistanın 8 aracı var: hamle_yap, ipucu, durum, tehditler, tahtayi_oku, konum_kur, yeni_oyun, geri_al. Hepsi tarayıcıdaki Stockfish'i çalıştırır. Asistan hamle uydurmaz; açılış anlatırken bile hamleleri `konum_kur` ile motora denetletir.
 - **Görme engelliye göre ayar:** asistan sabırlı bekler (20 saniye sessizlikte araya girmez), 5 dakika sessizlikte görüşmeyi kapatır.

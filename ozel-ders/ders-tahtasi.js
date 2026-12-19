@@ -1,7 +1,7 @@
 // MSG Satranç · ders tahtası (özel ders öğretmeni için)
 // Öğretmen konum kurar, kare yakar, ok çizer, taş oynatır; öğrenci fareyle/parmakla oynatır.
 // Şahlar tahtadaysa tam satranç kuralı (chess.js), değilse taşların gidiş kuralları uygulanır.
-import { Chess } from '../uc-nokta/chess.js';
+import { Chess } from '../alti-nokta/chess.js';
 
 const F = 'abcdefgh';
 const AD = { k: 'şah', q: 'vezir', r: 'kale', b: 'fil', n: 'at', p: 'piyon' };

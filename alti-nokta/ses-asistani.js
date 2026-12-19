@@ -1,5 +1,5 @@
 /*
- * Üç Nokta / Hevpeyvîna bi deng · sesli asistan modülü
+ * Altı Nokta / Hevpeyvîna bi deng · sesli asistan modülü
  * - Web Speech API varsa onu kullanır; yoksa sunucuya ses kaydı gönderir (yedek yol).
  * - Ekran okuyucu (NVDA, JAWS, VoiceOver, TalkBack) ile çakışmaz:
  *     · Sesli yanıt (TTS) varsayılan olarak kullanıcının seçimine bağlıdır.

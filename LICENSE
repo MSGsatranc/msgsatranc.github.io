@@ -1,6 +1,6 @@
 Telif Hakkı © 2026 Mehmet Selahaddin Güleş / MSG Satranç. Tüm hakları saklıdır.
 
-Bu depodaki MSG Satranç ve Üç Nokta'ya ait içerik, metinler, tasarımlar ve kod
+Bu depodaki MSG Satranç ve Altı Nokta'ya ait içerik, metinler, tasarımlar ve kod
 (ses-asistani.js, konum-ses.js, motor.js, uc-nokta.html, ornek.html, index.html ve
 diğer özgün dosyalar) yazılı izin olmadan kopyalanamaz, çoğaltılamaz, değiştirilemez,
 dağıtılamaz ve ticari ya da ticari olmayan başka bir amaçla kullanılamaz.
@@ -11,10 +11,10 @@ Dosyaların bu depoda herkese açık görünmesi, kullanım izni verildiği anla
 ÜÇÜNCÜ TARAF PARÇALAR
 Aşağıdaki dosyalar başka geliştiricilere aittir ve kendi lisanslarıyla dağıtılır.
 Yukarıdaki "tüm hakları saklıdır" notu bu dosyaları kapsamaz.
-- uc-nokta/stockfish-19-lite-single.js ve .wasm: Stockfish (GNU GPL 3.0),
-  kaynak kodu: https://github.com/nmrugg/stockfish.js — lisans: uc-nokta/lisanslar/stockfish-GPL-3.0.txt
-- uc-nokta/chess.js: chess.js, Jeff Hlywa (BSD 2 maddeli lisans) — uc-nokta/lisanslar/chess.js-BSD-2.txt
-- uc-nokta/elevenlabs-client.js: ElevenLabs istemci kütüphanesi (MIT) — uc-nokta/lisanslar/elevenlabs-client-MIT.txt
+- alti-nokta/stockfish-19-lite-single.js ve .wasm: Stockfish (GNU GPL 3.0),
+  kaynak kodu: https://github.com/nmrugg/stockfish.js — lisans: alti-nokta/lisanslar/stockfish-GPL-3.0.txt
+- alti-nokta/chess.js: chess.js, Jeff Hlywa (BSD 2 maddeli lisans) — alti-nokta/lisanslar/chess.js-BSD-2.txt
+- alti-nokta/elevenlabs-client.js: ElevenLabs istemci kütüphanesi (MIT) — alti-nokta/lisanslar/elevenlabs-client-MIT.txt
 - gorseller/taslar/*.svg: Merida taş takımı, Armando Hernandez Marroquin (GNU GPL 2.0 veya sonrası),
   kaynak: https://github.com/lichess-org/lila/tree/master/public/piece/merida — şah ve fildeki haç
   işaretleri kaldırıldı (şahın tepesine top, file çizgi kondu). Lisans: https://www.gnu.org/licenses/gpl-2.0.txt

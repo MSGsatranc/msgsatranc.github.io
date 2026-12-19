@@ -1,5 +1,5 @@
 /*
- * Üç Nokta · satranç motoru bağlantısı (Stockfish 19 lite + chess.js)
+ * Altı Nokta · satranç motoru bağlantısı (Stockfish 19 lite + chess.js)
  *
  * Asistanın altın kuralı: hamle ve pozisyon konusunda son söz motorundur.
  * Bu dosya motoru konuşur hale getirir:

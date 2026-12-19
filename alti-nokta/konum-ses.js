@@ -1,5 +1,5 @@
 /*
- * Üç Nokta · konum ve hamle seslendirme (Türkçe + Kurmancî)
+ * Altı Nokta · konum ve hamle seslendirme (Türkçe + Kurmancî)
  *  - FEN → sesli özet (Şah → Vezir → Kale → Fil → At → Piyon; önce Beyaz, sonra Siyah)
  *  - SAN/PGN hamlesi → konuşma dili ("Vezir h7'deki piyonu alır, şah!")
  *  - Sesli komutları anlar ("fil be beş", "d4 karesinde ne var", "siyah vezir nerede")
