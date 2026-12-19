@@ -49,7 +49,8 @@
 <body>
 <header>
   <h1>MSG Benim Öğretmenim</h1>
-  <p>Matematik · TYT Problemler · Deneme dersi (yalnızca davetliler için)</p>
+  <p id="altBaslik">Matematik · TYT Problemler · Deneme dersi (yalnızca davetliler için)</p>
+  <nav id="dersSec" aria-label="Dersler" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px"></nav>
 </header>
 <main>
   <section class="kart" id="kodKart">
@@ -93,7 +94,15 @@
   <p class="not">Bu sayfa deneme amaçlıdır ve yalnızca davet kodu verilen öğretmenler içindir. Hesaplamalarda hata görürseniz lütfen Mehmet Selahaddin Güleş'e bildirin.</p>
 </main>
 <script>
-const AJAN = 'agent_5101ma7nt92dfkxs831prf189bm6';
+const DERSLER = {
+  matematik: { ajan: 'agent_5101ma7nt92dfkxs831prf189bm6', ad: 'Matematik', konu: 'TYT Problemler' },
+  fizik:     { ajan: 'agent_0101ma826envf1zb6fyaxpcn6vmv', ad: 'Fizik', konu: 'Hareket: hız, ivme, kuvvet' },
+  kimya:     { ajan: 'agent_5501ma826h4pedpbtxth1bq8rs45', ad: 'Kimya', konu: 'Mol kavramı' },
+  biyoloji:  { ajan: 'agent_1901ma826ksrep89w7s4km11h30c', ad: 'Biyoloji', konu: 'Kalıtım: Mendel genetiği' }
+};
+const SECILI = (new URLSearchParams(location.search).get('ders') || 'matematik').toLocaleLowerCase('tr');
+const DERS_BILGI = DERSLER[SECILI] || DERSLER.matematik;
+const AJAN = DERS_BILGI.ajan;
 const TUZ = 'ogretmenim-2026:';
 // Değer = [bir dersin en uzun süresi, bu cihazdaki toplam süre] dakika; 0 = sınırsız
 const DAVET = {
@@ -123,13 +132,21 @@ function ekle(kim, metin) {
   $('yazi').append(p); $('yazi').scrollTop = $('yazi').scrollHeight;
 }
 
+$('altBaslik').textContent = DERS_BILGI.ad + ' · ' + DERS_BILGI.konu + ' · Deneme dersi (yalnızca davetliler için)';
+document.title = 'MSG Benim Öğretmenim · ' + DERS_BILGI.ad + ' deneme dersi';
+Object.entries(DERSLER).forEach(([k, d]) => {
+  const a = document.createElement('a'); a.href = '?ders=' + k; a.textContent = d.ad;
+  a.style.cssText = 'color:#fff;text-decoration:none;font-weight:600;padding:8px 14px;border-radius:999px;border:2px solid ' + (d === DERS_BILGI ? '#F2B35B;background:#F2B35B;color:#1B1F1D' : 'rgba(255,255,255,.4)');
+  if (d === DERS_BILGI) a.setAttribute('aria-current', 'page');
+  $('dersSec').append(a);
+});
 $('kodForm').onsubmit = async e => {
   e.preventDefault();
   const kod = $('kod').value.replace(/\D/g, '');
   const oz = await ozet(kod);
   const d = DAVET[oz];
   if (!d) { $('kodHata').textContent = 'Bu kod geçerli değil. Lütfen size verilen kodu kontrol edin.'; return; }
-  [oturumDk, toplamDk] = d; anahtar = oz.slice(0, 16);
+  [oturumDk, toplamDk] = d; anahtar = oz.slice(0, 16) + '.' + SECILI;
   if (toplamDk && kalanDk() <= 0.5) { $('kodHata').textContent = 'Bu kodun deneme süresi doldu. Teşekkür ederiz.'; return; }
   try { sessionStorage.setItem('ogretmenim.kod', kod); } catch (e) {}
   $('kodKart').hidden = true; $('dersKart').hidden = false; $('tahtaKart').hidden = false;
