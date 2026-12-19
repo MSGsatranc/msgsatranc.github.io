@@ -26,7 +26,21 @@
   #yazi p { margin:0 0 10px; }
   #yazi b { color:var(--yesil); }
   .not { font-size:14px; color:#4A524E; line-height:1.5; }
+  #tahtaKart { padding:0; overflow:hidden; background:transparent; }
+  #tahta { position:relative; background:#1F3D33; border:12px solid #7A5534; border-radius:14px; min-height:300px; padding:18px 22px 26px; font-family:"Caveat","Comic Sans MS","Segoe Print",cursive; color:#F4F1E8; box-shadow:0 10px 30px rgba(0,0,0,.15); }
+  #tahta .baslik { font-family:system-ui,sans-serif; font-size:12px; letter-spacing:.08em; color:#9FB8AD; margin-bottom:8px; }
+  #satirlar div { font-size:30px; line-height:1.35; min-height:40px; white-space:pre-wrap; word-break:break-word; }
+  #satirlar .sari { color:#F2C46B; } #satirlar .kirmizi { color:#FF9A84; } #satirlar .yesil { color:#9BE3B0; }
+  #satirlar .ogrenci { color:#9CC9FF; } #satirlar .ogrenci::before { content:"✎ "; font-size:22px; }
+  #el { position:absolute; width:46px; height:46px; pointer-events:none; transition:left .25s, top .25s, opacity .3s; opacity:0; }
+  #tahta.siliniyor #satirlar { transition:opacity .6s; opacity:0; }
+  .yazAlani { background:#fff; border-radius:0 0 14px 14px; padding:14px; }
+  .yazAlani input { font-size:22px; letter-spacing:0; max-width:none; width:100%; font-family:"Caveat",cursive; }
+  .klavye { display:grid; grid-template-columns:repeat(auto-fill,minmax(52px,1fr)); gap:6px; margin:10px 0; }
+  .klavye button { font-size:20px; padding:8px 0; min-height:46px; background:#EEF5F1; color:#1B1F1D; border:1px solid #C9D7CF; font-weight:600; }
+  .klavye button:active { background:#D3E6DA; }
 </style>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&display=swap" rel="stylesheet">
 <script src="../alti-nokta/elevenlabs-client.js"></script>
 </head>
 <body>
@@ -51,6 +65,20 @@
     <button class="ana" id="bas" aria-pressed="false">Dersi başlat</button>
     <p id="durum" aria-live="polite"></p>
     <p id="sure" aria-live="off"></p>
+  </section>
+
+  <section class="kart" id="tahtaKart" hidden>
+    <div id="tahta" aria-label="Kara tahta">
+      <div class="baslik">TAHTA</div>
+      <div id="satirlar" aria-live="polite"></div>
+      <svg id="el" viewBox="0 0 64 64" aria-hidden="true"><rect x="38" y="4" width="8" height="26" rx="2" transform="rotate(35 42 17)" fill="#F4F1E8"/><path d="M14 54c-4-6-2-14 4-18l10-7c3-2 7-1 8 2l2 4 6-4c3-2 6 2 4 5l-8 9c2 1 3 4 1 6l-9 9c-5 5-14 4-18-6z" fill="#E9C9A3" stroke="#7A5534" stroke-width="1.5"/></svg>
+    </div>
+    <form class="yazAlani" id="yazForm">
+      <label for="ogrSatir">Tahtaya siz de yazın (çözümünüzü öğretmen kontrol eder)</label>
+      <input id="ogrSatir" autocomplete="off" placeholder="örnek: x + x + 6 = 40">
+      <div class="klavye" id="klavye" aria-label="Matematik klavyesi"></div>
+      <div class="satir"><button class="ana" type="submit">Tahtaya yaz</button><button type="button" id="ogrSil" style="background:#F1ECE1">Son satırımı sil</button></div>
+    </form>
   </section>
 
   <section class="kart" id="yaziKart" hidden>
@@ -100,10 +128,61 @@ $('kodForm').onsubmit = async e => {
   [oturumDk, toplamDk] = d; anahtar = oz.slice(0, 16);
   if (toplamDk && kalanDk() <= 0.5) { $('kodHata').textContent = 'Bu kodun deneme süresi doldu. Teşekkür ederiz.'; return; }
   try { sessionStorage.setItem('ogretmenim.kod', kod); } catch (e) {}
-  $('kodKart').hidden = true; $('dersKart').hidden = false;
+  $('kodKart').hidden = true; $('dersKart').hidden = false; $('tahtaKart').hidden = false;
   $('sinir').textContent = Math.floor(Math.min(oturumDk, kalanDk()));
   $('bas').focus();
 };
+
+
+// ---- Tahta ----
+const RENKLER = ['beyaz','sari','kirmizi','yesil'];
+let yazmaKuyrugu = Promise.resolve();
+function elGoster(div) {
+  const el = $('el'), t = $('tahta').getBoundingClientRect(), r = div.getBoundingClientRect();
+  el.style.opacity = 1; el.style.left = Math.min(r.right - t.left, t.width - 50) + 'px'; el.style.top = (r.top - t.top + 4) + 'px';
+}
+function satirYaz(metin, renk, ogrenci) {
+  yazmaKuyrugu = yazmaKuyrugu.then(() => new Promise(bitti => {
+    $('tahtaKart').hidden = false;
+    const d = document.createElement('div');
+    d.className = ogrenci ? 'ogrenci' : (RENKLER.includes(renk) ? renk : 'beyaz');
+    $('satirlar').append(d);
+    const harfler = Array.from(String(metin)); let i = 0;
+    const adim = () => {
+      d.textContent = harfler.slice(0, ++i).join(''); elGoster(d);
+      if (i < harfler.length) setTimeout(adim, ogrenci ? 0 : 45); else { setTimeout(() => $('el').style.opacity = 0, 400); bitti(); }
+    };
+    adim();
+  }));
+  return yazmaKuyrugu;
+}
+function tahtaSil() {
+  yazmaKuyrugu = yazmaKuyrugu.then(() => new Promise(bitti => {
+    $('tahta').classList.add('siliniyor');
+    setTimeout(() => { $('satirlar').innerHTML = ''; $('tahta').classList.remove('siliniyor'); bitti(); }, 650);
+  }));
+  return yazmaKuyrugu;
+}
+const araclar = {
+  tahtaya_yaz: ({ metin, renk }) => { satirYaz(metin, renk); return 'yazıldı'; },
+  tahtayi_sil: () => { tahtaSil(); return 'silindi'; }
+};
+const TUSLAR = ['x','y','a','b','n','+','−','×','÷','=','≠','≈','/','(',')','|','²','³','ⁿ','√','∛','π','%','°','<','>','≤','≥','·','½','∠','△','∥','⊥','∈','∉','∪','∩','∅','∞','→','f(x)','log','sin','cos','tan'];
+TUSLAR.forEach(k => {
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = k;
+  b.setAttribute('aria-label', { '−':'eksi','×':'çarpı','÷':'bölü','/':'kesir çizgisi','²':'kare','³':'küp','√':'karekök','π':'pi','°':'derece','≤':'küçük eşit','≥':'büyük eşit','·':'çarpı nokta','½':'yarım','≠':'eşit değil','≈':'yaklaşık','|':'mutlak değer çizgisi','ⁿ':'üssü n','∛':'küpkök','∠':'açı','△':'üçgen','∥':'paralel','⊥':'dik','∈':'elemanıdır','∉':'elemanı değildir','∪':'birleşim','∩':'kesişim','∅':'boş küme','∞':'sonsuz','→':'ok' }[k] || k);
+  b.onclick = () => { const i = $('ogrSatir'); const s = i.selectionStart ?? i.value.length; i.value = i.value.slice(0, s) + k + i.value.slice(i.selectionEnd ?? s); i.focus(); i.selectionStart = i.selectionEnd = s + k.length; };
+  $('klavye').append(b);
+});
+$('yazForm').onsubmit = e => {
+  e.preventDefault();
+  const m = $('ogrSatir').value.trim(); if (!m) return;
+  satirYaz(m, '', true); $('ogrSatir').value = '';
+  ekle('Siz (tahtaya)', m);
+  if (sohbet) { try { sohbet.sendUserMessage('[Öğrenci tahtaya yazdı] ' + m); } catch (err) { console.error(err); } }
+  else durum('Tahtaya yazdınız. Öğretmenin kontrol etmesi için dersi başlatın.');
+};
+$('ogrSil').onclick = () => { const s = [...$('satirlar').querySelectorAll('.ogrenci')].pop(); if (s) s.remove(); };
 
 async function baslat() {
   const dk = Math.min(oturumDk, kalanDk());
@@ -113,7 +192,7 @@ async function baslat() {
   catch (e) { durum('Mikrofon izni verilmedi. Tarayıcının adres çubuğundaki kilit simgesinden mikrofona izin verin.'); return; }
   try {
     sohbet = await ElevenLabsClient.Conversation.startSession({
-      agentId: AJAN, connectionType: 'webrtc',
+      agentId: AJAN, connectionType: 'webrtc', clientTools: araclar,
       onConnect: () => {
         basladi = Date.now();
         $('bas').setAttribute('aria-pressed', 'true'); $('bas').textContent = 'Dersi bitir';
