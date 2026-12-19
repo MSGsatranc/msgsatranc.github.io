@@ -132,7 +132,8 @@ const METIN = {
 "kodTesekkur": "Teşekkürler. Bağlanıyorum.",
 "kodDinle": "Dinliyorum, kodunu söyle.",
 "kodDuymadim": "Seni duyamadım. Bir daha dener misin?",
-"kodTarayici": "Bu tarayıcı sesle kod almayı desteklemiyor. Lütfen kodu yaz."
+"kodTarayici": "Bu tarayıcı sesle kod almayı desteklemiyor. Lütfen kodu yaz.",
+"sureDoldu": "Deneme süresi doldu. İlgin için teşekkürler, görüşmek üzere."
 },
 "en": {
 "baslik": "Three Dots",
@@ -169,7 +170,8 @@ const METIN = {
 "kodTesekkur": "Thank you. Connecting.",
 "kodDinle": "I'm listening, say your code.",
 "kodDuymadim": "I couldn't hear you. Could you try again?",
-"kodTarayici": "This browser can't take the code by voice. Please type it."
+"kodTarayici": "This browser can't take the code by voice. Please type it.",
+"sureDoldu": "The trial time is over. Thank you for your interest, goodbye for now."
 },
 "es": {
 "baslik": "Tres Puntos",
@@ -206,7 +208,8 @@ const METIN = {
 "kodTesekkur": "Gracias. Conectando.",
 "kodDinle": "Te escucho, di tu código.",
 "kodDuymadim": "No te oí. ¿Puedes intentarlo otra vez?",
-"kodTarayici": "Este navegador no puede recibir el código por voz. Por favor, escríbelo."
+"kodTarayici": "Este navegador no puede recibir el código por voz. Por favor, escríbelo.",
+"sureDoldu": "El tiempo de prueba ha terminado. Gracias por tu interés, hasta pronto."
 },
 "de": {
 "baslik": "Drei Punkte",
@@ -243,7 +246,8 @@ const METIN = {
 "kodTesekkur": "Danke. Ich verbinde.",
 "kodDinle": "Ich höre zu, sag deinen Code.",
 "kodDuymadim": "Ich habe dich nicht gehört. Versuchst du es noch einmal?",
-"kodTarayici": "Dieser Browser kann den Code nicht per Sprache annehmen. Bitte tippe ihn ein."
+"kodTarayici": "Dieser Browser kann den Code nicht per Sprache annehmen. Bitte tippe ihn ein.",
+"sureDoldu": "Die Testzeit ist vorbei. Danke für dein Interesse, bis bald."
 },
 "ar": {
 "baslik": "ثلاث نقاط",
@@ -280,7 +284,8 @@ const METIN = {
 "kodTesekkur": "شكراً. جارٍ الاتصال.",
 "kodDinle": "أنا أستمع، قل رمزك.",
 "kodDuymadim": "لم أسمعك. هل تحاول مرة أخرى؟",
-"kodTarayici": "هذا المتصفح لا يستقبل الرمز بالصوت. من فضلك اكتبه."
+"kodTarayici": "هذا المتصفح لا يستقبل الرمز بالصوت. من فضلك اكتبه.",
+"sureDoldu": "انتهى وقت التجربة. شكرًا لاهتمامك، إلى اللقاء."
 },
 "fr": {
 "baslik": "Trois Points",
@@ -317,7 +322,8 @@ const METIN = {
 "kodTesekkur": "Merci. Connexion en cours.",
 "kodDinle": "Je t'écoute, dis ton code.",
 "kodDuymadim": "Je ne t'ai pas entendu. Tu peux réessayer ?",
-"kodTarayici": "Ce navigateur ne peut pas recevoir le code à la voix. Tape-le, s'il te plaît."
+"kodTarayici": "Ce navigateur ne peut pas recevoir le code à la voix. Tape-le, s'il te plaît.",
+"sureDoldu": "Le temps d'essai est terminé. Merci de ton intérêt, à bientôt."
 }
 };
 const KONUSMA_DILI = { tr: 'tr-TR', en: 'en-US', es: 'es-ES', de: 'de-DE', ar: 'ar-SA', fr: 'fr-FR' };
@@ -468,6 +474,42 @@ const araclar = {
 
 // Davet kodu sunucusu. Boşsa (sunucu kurulana kadar) eski, kodsuz yol çalışır.
 const SUNUCU = '';
+// Sunucu kurulana kadar: kurumlara verilen davet kodları (yalnızca özetleri saklanır).
+// Değer = bir oturumun en uzun süresi (dakika).
+const KOD_TUZ = 'ucnokta-2026:';
+const DAVET = {
+  '8e17e69ed11e8ba0c74310b824c17f0c6396a5968317fddc5c22ef9d4dacf636': 10,
+  '6c3cb47465df39a0186b507485f77c41ffa716716898acc7088dd3adaf18a9ca': 10,
+  '4f318f86e66d69d0b5555ba39357f2044c0225f1713778e6579daa950dd1397f': 10,
+  'df9d8f81ed5a94629a0d7786f402f55a131be0fd04a24212c9f806b0226dabfa': 10,
+  '96c1ac26bd59985b29d1f6c0192d59c86d480ff76ef44c8d7a118428666de79f': 10,
+  '1c2b55afc50b3f91ec44191e8102b457498511715d6cb3a053ba978cb3b55877': 10,
+  'cf597a9fe1411362c68a499c48e70cb42b49499b6db8e7e000eaf9dccd569790': 10,
+  '968c85c44e5e79fed3a9905ab6168bd801a63b48464ccc6dc99389f525de63e7': 10,
+  '4638fcd5f695b8892a2fa0366301b83b269a52a91322a0d3f7359057bf6db9e6': 10,
+  'f696e60f6f2cefe56a24dadd0c5672f915a283565081b40706ac51462f549179': 10,
+  'f74b4edf12a64e81905260fec984731dcb382cc5081c010140c2433a273642d7': 10,
+  'e7e2905bd620b362055518e05372996957f19684c7deb9c72ff7ef1399f6cbca': 10,
+  '621f6ab156db1e9ec46532ebf12dbd24fda80442d125901a22fba374a8668de3': 10,
+  'dc1a05338ee5c4163b4fb2987beac8b7cba0b798de712756b14f752fa6eb24ac': 10,
+  'b0bf8119da2b25f7d2f00d25d3f79b434aea7bf78234f05cb11b49e2af30c7e8': 10,
+  'bfe901a3b60325d9ec256cd4a90494541a8f2a4cf2318ef050f5c9671fe42f65': 10,
+  '5b8750e87174f64d52e184c917753d2d5447d104e67ff58c8a52a92ce3be0d73': 10,
+  '16828058e787eb29541e388d45d4ffc5edf821447fae33f5beebcb1750c5dac2': 10,
+  'ffd7ff2a75c094af4b70732fea32f940c4a57d428301b80030c09937225e6b39': 10,
+  'f74afc487919a236b548ed34d946f560bbcf270b191f0fb0b301729a167add4f': 10,
+  '438356269e5d4b05092d533e7263b61c87867a5e5156440b3cd2732ae0ac14c4': 10,
+  '1698a1e95139a63fd3fc816e38ea05a76f46499944b5456dd4a11c3a83263e66': 10,
+  'c5d8980f0b8739156d3164a56e2f9063b509da082d41bcab2f6c71d363c49480': 10,
+  '49db2f2aca33e7f908b812c5625f18f81499ae8d8e464c0e812f8031d8bc5954': 10,
+  '76c7c232587c8fa5de054908cb245a21adae75af28035d4d39c22da5603d067a': 10,
+  'fec4c0703729a9057ccbcd5cc79f05b011b6428cb829f98277bb0c72286c5575': 30
+};
+async function kodOzeti(k) {
+  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(KOD_TUZ + k));
+  return Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, '0')).join('');
+}
+let oturumSiniri = 0, sinirSaati = null;
 const DIGIT = { zero:0, one:1, two:2, three:3, four:4, five:5, six:6, seven:7, eight:8, nine:9, cero:0, uno:1, dos:2, tres:3, cuatro:4, cinco:5, seis:6, siete:7, ocho:8, nueve:9, null:0, eins:1, zwei:2, drei:3, vier:4, 'fünf':5, sechs:6, sieben:7, acht:8, neun:9, 'zéro':0, un:1, deux:2, trois:3, quatre:4, cinq:5, sept:7, huit:8, neuf:9, 'sıfır':0, sifir:0, bir:1, iki:2, 'üç':3, uc:3, 'dört':4, dort:4, 'beş':5, bes:5, 'altı':6, alti:6, yedi:7, sekiz:8, dokuz:9 };
 function koduAyikla(metin) {
   const sozler = metin.toLocaleLowerCase('tr').replace(/[.,!?-]/g, ' ').split(/\s+/).filter(Boolean);
@@ -515,6 +557,14 @@ $('kodSesle').onclick = () => {
 async function baslat() {
   durum(t('baglaniyor'));
   let baglanti = { agentId: AJAN, connectionType: 'webrtc' };
+  if (!SUNUCU) {
+    const kod = kodAl();
+    if (!kod) return kodIste();
+    let dk = 0;
+    try { dk = DAVET[await kodOzeti(kod)] || 0; } catch (e) {}
+    if (!dk) { kodYaz(''); return kodIste(t('kodGecersiz')); }
+    oturumSiniri = dk;
+  }
   if (SUNUCU) {
     const kod = kodAl();
     if (!kod) return kodIste();
@@ -538,8 +588,8 @@ async function baslat() {
       ...baglanti,
       overrides: dil === 'tr' ? { tts: { voiceId: secili ? secili.value : 'exRx32NL158PW5v9XGp1', speed: (secili && secili.value === 'SzZQNegufmCDR5ddzTaO') ? 0.85 : 1.0 } } : { agent: { language: dil } },
       clientTools: araclar,
-      onConnect: () => { MSGSayac.artir('uc-nokta', $('sayac'), 'Bugüne kadar {n} sohbet yapıldı.'); $('bas').setAttribute('aria-pressed', 'true'); $('bas').textContent = t('bitir'); durum(t('dinliyorum')); },
-      onDisconnect: () => { sohbet = null; $('bas').setAttribute('aria-pressed', 'false'); $('bas').textContent = t('basla'); durum(t('bitti')); },
+      onConnect: () => { if (oturumSiniri) { clearTimeout(sinirSaati); sinirSaati = setTimeout(() => { bitir().then(() => seslendir(t('sureDoldu'))); }, oturumSiniri * 60000); } MSGSayac.artir('uc-nokta', $('sayac'), 'Bugüne kadar {n} sohbet yapıldı.'); $('bas').setAttribute('aria-pressed', 'true'); $('bas').textContent = t('bitir'); durum(t('dinliyorum')); },
+      onDisconnect: () => { clearTimeout(sinirSaati); sohbet = null; $('bas').setAttribute('aria-pressed', 'false'); $('bas').textContent = t('basla'); durum(t('bitti')); },
       onModeChange: ({ mode }) => durum(mode === 'speaking' ? t('konusuyor') : t('dinliyorumKisa')),
       onMessage: ({ source, message }) => ekle(source === 'user' ? t('sen') : t('asistan'), message),
       onError: (m) => { durum(t('sorun')); console.error(m); }
