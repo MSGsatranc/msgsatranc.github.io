@@ -101,8 +101,14 @@ const DERSLER = {
   biyoloji:  { ajan: 'agent_1901ma826ksrep89w7s4km11h30c', ad: 'Biyoloji', konu: 'Kalıtım: Mendel genetiği' },
   edebiyat:  { ajan: 'agent_2601ma86p5m0ekhsnsnjb790qd4g', ad: 'Edebiyat', konu: 'Söz sanatları' },
   tarih:     { ajan: 'agent_7401ma86p7fdfzd8c3nrwwxg3rhg', ad: 'Tarih', konu: 'Kurtuluş Savaşı\'na hazırlık' },
-  kpss:      { ajan: 'agent_7301ma86p9pte4fbjqcsggkzeh1r', ad: 'KPSS', konu: 'Coğrafya: Türkiye\'nin konumu' }
+  turkce:    { ajan: 'agent_7801ma87pqtmfmjv6y5h6xhas13n', ad: 'Türkçe', konu: 'Paragraf: ana düşünce ve akış' },
+  kpss:      { ajan: 'agent_7301ma86p9pte4fbjqcsggkzeh1r', ad: 'Genel Kültür', konu: 'Coğrafya: Türkiye\'nin konumu', seviye: 'kpss' },
+  om_matematik: { ajan: 'agent_8901ma87psqneq0v6gtm0c0vt35g', ad: 'Matematik', konu: '8. sınıf Kareköklü ifadeler', seviye: 'ortaokul' },
+  om_fen:       { ajan: 'agent_4201ma87pvgweg4ryy8e9fmsvnf6', ad: 'Fen Bilimleri', konu: '8. sınıf Basınç', seviye: 'ortaokul' },
+  om_turkce:    { ajan: 'agent_9201ma87pxf9e0b8eh8sfkfsqncf', ad: 'Türkçe', konu: '8. sınıf Fiilimsiler', seviye: 'ortaokul' },
+  om_inkilap:   { ajan: 'agent_4001ma87pzdjfk1agvfhzkw0yhyx', ad: 'Sosyal ve İnkılap', konu: '8. sınıf Millî Uyanış', seviye: 'ortaokul' }
 };
+const SEVIYELER = { lise: 'Lise (TYT–AYT)', ortaokul: 'Ortaokul (LGS)', kpss: 'KPSS' };
 const SECILI = (new URLSearchParams(location.search).get('ders') || 'matematik').toLocaleLowerCase('tr');
 const DERS_BILGI = DERSLER[SECILI] || DERSLER.matematik;
 const AJAN = DERS_BILGI.ajan;
@@ -135,13 +141,20 @@ function ekle(kim, metin) {
   $('yazi').append(p); $('yazi').scrollTop = $('yazi').scrollHeight;
 }
 
-$('altBaslik').textContent = DERS_BILGI.ad + ' · ' + DERS_BILGI.konu + ' · Deneme dersi (yalnızca davetliler için)';
+$('altBaslik').textContent = SEVIYELER[DERS_BILGI.seviye || 'lise'] + ' · ' + DERS_BILGI.ad + ' · ' + DERS_BILGI.konu + ' · Deneme dersi (yalnızca davetliler için)';
 document.title = 'MSG Benim Öğretmenim · ' + DERS_BILGI.ad + ' deneme dersi';
-Object.entries(DERSLER).forEach(([k, d]) => {
-  const a = document.createElement('a'); a.href = '?ders=' + k; a.textContent = d.ad;
-  a.style.cssText = 'color:#fff;text-decoration:none;font-weight:600;padding:8px 14px;border-radius:999px;border:2px solid ' + (d === DERS_BILGI ? '#F2B35B;background:#F2B35B;color:#1B1F1D' : 'rgba(255,255,255,.4)');
-  if (d === DERS_BILGI) a.setAttribute('aria-current', 'page');
-  $('dersSec').append(a);
+Object.entries(SEVIYELER).forEach(([sv, baslik]) => {
+  const grup = document.createElement('div'); grup.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;align-items:center;width:100%';
+  const h = document.createElement('span'); h.textContent = baslik + ':'; h.style.cssText = 'color:#F2B35B;font-weight:700;min-width:150px';
+  grup.append(h);
+  Object.entries(DERSLER).filter(([, d]) => (d.seviye || 'lise') === sv).forEach(([k, d]) => {
+    const a = document.createElement('a'); a.href = '?ders=' + k; a.textContent = d.ad;
+    a.setAttribute('aria-label', baslik + ' ' + d.ad);
+    a.style.cssText = 'color:#fff;text-decoration:none;font-weight:600;padding:8px 14px;border-radius:999px;border:2px solid ' + (d === DERS_BILGI ? '#F2B35B;background:#F2B35B;color:#1B1F1D' : 'rgba(255,255,255,.4)');
+    if (d === DERS_BILGI) a.setAttribute('aria-current', 'page');
+    grup.append(a);
+  });
+  $('dersSec').append(grup);
 });
 $('kodForm').onsubmit = async e => {
   e.preventDefault();
@@ -221,6 +234,29 @@ const KLAVYELER = {
   kpss: {
     'Coğrafya': ['°','′','K','G','D','B','enlem','boylam','·','−','+','=','→'],
     'Saat': ['dakika','saat','.','00','4 dk','12.00']
+  },
+  turkce: {
+    'Noktalama': ['.',',',';',':','…','?','!','“','”','’','—','(',')'],
+    'Paragraf': ['(1)','(2)','(3)','(4)','(5)','ana düşünce:','yardımcı düşünce:','konu:','akışı bozan:','→'],
+    'Ekler': ['-de','-da','de','da','ki','-ki','mi','-','+']
+  },
+  om_matematik: {
+    'Temel': ['x','y','a','b','+','−','×','÷','=','≠','/','(',')','²','³','√','<','>','≤','≥','%','·','π'],
+    'Geometri': ['∠','△','°','∥','⊥','≅','∼','cm','cm²','m²','r']
+  },
+  om_fen: {
+    'Temel': ['+','−','×','÷','=','/','(',')','²','³','·','→','↑','↓'],
+    'Büyüklükler': ['F','P','A','m','g','h','d','E','V','I','R'],
+    'Birimler': ['N','Pa','m²','cm²','kg','g','m','J','W','°C']
+  },
+  om_turkce: {
+    'Fiilimsi ekleri': ['-ma','-ış','-mak','-an','-ası','-maz','-ar','-dık','-acak','-mış','-ip','-arak','-ınca','-ken','-madan','-dıkça','-alı'],
+    'Türler': ['isim-fiil','sıfat-fiil','zarf-fiil','yüklem','özne','nesne','→'],
+    'Noktalama': ['.',',',';',':','…','?','!','“','”','’','-']
+  },
+  om_inkilap: {
+    'Olaylar': ['Mondros','7. madde','24. madde','Samsun','Amasya Genelgesi','Erzurum Kongresi','Sivas Kongresi','Misak-ı Millî','TBMM','millî egemenlik'],
+    'Tarih': ['1918','1919','1920','Ekim','Mayıs','Haziran','→','–']
   },
   biyoloji: {
     'Genetik': ['A','a','B','b','×','→','♀','♂','%','1/2','1/4','3/4','P','F₁','F₂'],
