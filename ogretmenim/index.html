@@ -38,6 +38,9 @@
   .yazAlani input { font-size:22px; letter-spacing:0; max-width:none; width:100%; font-family:"Caveat",cursive; }
   .klavye { display:grid; grid-template-columns:repeat(auto-fill,minmax(52px,1fr)); gap:6px; margin:10px 0; }
   .klavye button { font-size:20px; padding:8px 0; min-height:46px; background:#EEF5F1; color:#1B1F1D; border:1px solid #C9D7CF; font-weight:600; }
+  .sekmeler { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+  .sekmeler button { font-size:15px; padding:8px 12px; min-height:40px; background:#F1ECE1; }
+  .sekmeler button[aria-pressed="true"] { background:#1F3D33; color:#fff; }
   .klavye button:active { background:#D3E6DA; }
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&display=swap" rel="stylesheet">
@@ -76,7 +79,8 @@
     <form class="yazAlani" id="yazForm">
       <label for="ogrSatir">Tahtaya siz de yazın (çözümünüzü öğretmen kontrol eder)</label>
       <input id="ogrSatir" autocomplete="off" placeholder="örnek: x + x + 6 = 40">
-      <div class="klavye" id="klavye" aria-label="Matematik klavyesi"></div>
+      <div class="sekmeler" id="klavyeSekme" aria-label="Klavye bölümleri"></div>
+      <div class="klavye" id="klavye" aria-label="Ders klavyesi"></div>
       <div class="satir"><button class="ana" type="submit">Tahtaya yaz</button><button type="button" id="ogrSil" style="background:#F1ECE1">Son satırımı sil</button></div>
     </form>
   </section>
@@ -167,13 +171,40 @@ const araclar = {
   tahtaya_yaz: ({ metin, renk }) => { satirYaz(metin, renk); return 'yazıldı'; },
   tahtayi_sil: () => { tahtaSil(); return 'silindi'; }
 };
-const TUSLAR = ['x','y','a','b','n','+','−','×','÷','=','≠','≈','/','(',')','|','²','³','ⁿ','√','∛','π','%','°','<','>','≤','≥','·','½','∠','△','∥','⊥','∈','∉','∪','∩','∅','∞','→','f(x)','log','sin','cos','tan'];
-TUSLAR.forEach(k => {
-  const b = document.createElement('button'); b.type = 'button'; b.textContent = k;
-  b.setAttribute('aria-label', { '−':'eksi','×':'çarpı','÷':'bölü','/':'kesir çizgisi','²':'kare','³':'küp','√':'karekök','π':'pi','°':'derece','≤':'küçük eşit','≥':'büyük eşit','·':'çarpı nokta','½':'yarım','≠':'eşit değil','≈':'yaklaşık','|':'mutlak değer çizgisi','ⁿ':'üssü n','∛':'küpkök','∠':'açı','△':'üçgen','∥':'paralel','⊥':'dik','∈':'elemanıdır','∉':'elemanı değildir','∪':'birleşim','∩':'kesişim','∅':'boş küme','∞':'sonsuz','→':'ok' }[k] || k);
-  b.onclick = () => { const i = $('ogrSatir'); const s = i.selectionStart ?? i.value.length; i.value = i.value.slice(0, s) + k + i.value.slice(i.selectionEnd ?? s); i.focus(); i.selectionStart = i.selectionEnd = s + k.length; };
-  $('klavye').append(b);
-});
+// Her dersin kendi klavyesi: ?ders=matematik|fizik|kimya|biyoloji (varsayılan matematik)
+const KLAVYELER = {
+  matematik: {
+    'Temel': ['x','y','a','b','n','+','−','×','÷','=','≠','≈','/','(',')','|','²','³','ⁿ','√','∛','π','%','<','>','≤','≥','·','½'],
+    'Geometri': ['∠','△','°','∥','⊥','≅','∼','π','r','α','β','θ','√','²'],
+    'Küme ve fonksiyon': ['∈','∉','∪','∩','⊂','∅','∞','→','f(x)','g(x)','f⁻¹','∘','log','ln','sin','cos','tan','cot']
+  },
+  fizik: {
+    'Temel': ['+','−','×','÷','=','≈','/','(',')','²','³','√','·','Δ','→','°'],
+    'Büyüklükler': ['v','a','t','F','m','g','E','P','W','V','I','R','λ','θ','μ','Ω'],
+    'Birimler': ['m','s','kg','N','J','W','m/s','m/s²','Pa','Hz','A','V','°C','K']
+  },
+  kimya: {
+    'Temel': ['+','=','(',')','·','→','⇌','↑','↓','Δ','%'],
+    'İndis ve yük': ['₂','₃','₄','₅','₆','⁺','⁻','²⁺','²⁻','³⁺'],
+    'Elementler': ['H','O','C','N','Na','Cl','K','Ca','Mg','Fe','S','P','He'],
+    'Birimler': ['mol','g','L','M','atm','°C','K']
+  },
+  biyoloji: {
+    'Genetik': ['A','a','B','b','×','→','♀','♂','%','1/2','1/4','3/4','P','F₁','F₂'],
+    'Temel': ['+','−','=','→','(',')','DNA','RNA','ATP']
+  }
+};
+const SESLI = { '−':'eksi','×':'çarpı','÷':'bölü','/':'kesir çizgisi','²':'kare','³':'küp','√':'karekök','π':'pi','°':'derece','≤':'küçük eşit','≥':'büyük eşit','·':'çarpı nokta','½':'yarım','≠':'eşit değil','≈':'yaklaşık','|':'mutlak değer çizgisi','ⁿ':'üssü n','∛':'küpkök','∠':'açı','△':'üçgen','∥':'paralel','⊥':'dik','≅':'eş','∼':'benzer','∈':'elemanıdır','∉':'elemanı değildir','∪':'birleşim','∩':'kesişim','⊂':'alt kümesi','∅':'boş küme','∞':'sonsuz','→':'ok','⇌':'çift yönlü ok','↑':'gaz çıkışı','↓':'çökelme','Δ':'delta','∘':'bileşke','f⁻¹':'ters fonksiyon','♀':'dişi','♂':'erkek','⁺':'artı yük','⁻':'eksi yük' };
+const DERS = (new URLSearchParams(location.search).get('ders') || 'matematik').toLocaleLowerCase('tr');
+const KLAVYE = KLAVYELER[DERS] || KLAVYELER.matematik;
+function tusEkle(k) { const i = $('ogrSatir'); const s = i.selectionStart ?? i.value.length; i.value = i.value.slice(0, s) + k + i.value.slice(i.selectionEnd ?? s); i.focus(); i.selectionStart = i.selectionEnd = s + k.length; }
+function grupGoster(ad) {
+  $('klavye').innerHTML = '';
+  KLAVYE[ad].forEach(k => { const b = document.createElement('button'); b.type = 'button'; b.textContent = k; b.setAttribute('aria-label', SESLI[k] || k); b.onclick = () => tusEkle(k); $('klavye').append(b); });
+  document.querySelectorAll('#klavyeSekme button').forEach(b => b.setAttribute('aria-pressed', String(b.textContent === ad)));
+}
+Object.keys(KLAVYE).forEach(ad => { const b = document.createElement('button'); b.type = 'button'; b.textContent = ad; b.onclick = () => grupGoster(ad); $('klavyeSekme').append(b); });
+grupGoster(Object.keys(KLAVYE)[0]);
 $('yazForm').onsubmit = e => {
   e.preventDefault();
   const m = $('ogrSatir').value.trim(); if (!m) return;
