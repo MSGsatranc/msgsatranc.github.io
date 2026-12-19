@@ -42,6 +42,7 @@ td.sayi{font-weight:800}
 <label>Tarih<input id="tTarih" type="date"></label>
 <label>Yer<input id="tYer" placeholder="Örneğin: Bolu"></label>
 <label>Tempo<input id="tTempo" placeholder="Örneğin: 15 dk + 10 sn"></label>
+<label>Tematik açılış (isteğe bağlı)<select id="tTema"><option value="">Yok, serbest oyun</option><option>Sicilya Savunması</option><option>İtalyan Oyunu</option><option>İspanyol Oyunu (Ruy Lopez)</option><option>Fransız Savunması</option><option>Caro-Kann Savunması</option><option>Vezir Gambiti</option><option>Şah Hint Savunması</option><option>İngiliz Açılışı</option><option>Freestyle (960)</option></select></label>
 <label>Sistem<select id="tSistem"><option value="isvicre">İsviçre sistemi</option><option value="berger">Herkes herkesle (Berger)</option></select></label>
 <label id="turLbl">Tur sayısı<input id="tTur" type="number" min="1" max="15" value="5"></label>
 </div>
@@ -99,7 +100,7 @@ const basladi=()=>T.turlar.length>0;
 const oy=id=>T.oyuncular.find(o=>o.id===id);
 function sirali(){return [...T.oyuncular].sort((a,b)=>(b.puan||0)-(a.puan||0)||a.ad.localeCompare(b.ad,'tr'));}
 function bilgileriBagla(){
-  const m={tAd:'ad',tTarih:'tarih',tYer:'yer',tTempo:'tempo',tSistem:'sistem',tTur:'turSayisi'};
+  const m={tAd:'ad',tTarih:'tarih',tYer:'yer',tTempo:'tempo',tTema:'tema',tSistem:'sistem',tTur:'turSayisi'};
   for(const [id,k] of Object.entries(m)){const el=$(id);el.value=T[k]??'';el.oninput=el.onchange=()=>{T[k]=k==='turSayisi'?Math.max(1,Math.min(15,+el.value||1)):el.value;kaydet();ciz();};}
 }
 // ---------- istatistik ----------
@@ -227,7 +228,7 @@ function ciz(){
     tr.innerHTML=`<td>${i+1}</td><td></td><td class="sayi">${f(x.puan)}</td><td class="sayi">${f(x.oyun)}</td>${ber?'':`<td class="sayi">${f(x.bh)}</td>`}<td class="sayi">${f(x.sb)}</td><td class="sayi">${x.galibiyet}</td>`;
     tr.children[1].textContent=o.ad;sl.append(tr);});
   const oz=$('ozet');oz.replaceChildren();
-  [T.ad||'Adsız turnuva',T.tarih?new Date(T.tarih+'T12:00').toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'}):'',T.yer,T.tempo,(ber?'Herkes herkesle':'İsviçre')+' · '+T.turlar.length+'/'+(T.oyuncular.length>1?toplamTur():'?')+' tur'].filter(Boolean).forEach(t=>{const s=document.createElement('span');s.textContent=t;oz.append(s);});
+  [T.ad||'Adsız turnuva',T.tarih?new Date(T.tarih+'T12:00').toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'}):'',T.yer,T.tempo,T.tema?'Tematik: '+T.tema:'',(ber?'Herkes herkesle':'İsviçre')+' · '+T.turlar.length+'/'+(T.oyuncular.length>1?toplamTur():'?')+' tur'].filter(Boolean).forEach(t=>{const s=document.createElement('span');s.textContent=t;oz.append(s);});
 }
 $('yazdirBtn').onclick=()=>window.print();
 $('disaBtn').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(T,null,1)],{type:'application/json'}));a.download=(T.ad||'turnuva').replace(/[^\wçğıöşüÇĞİÖŞÜ -]/g,'').trim().replace(/ +/g,'-')+'.json';document.body.append(a);a.click();a.remove();};
