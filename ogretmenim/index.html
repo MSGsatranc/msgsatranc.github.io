@@ -71,6 +71,37 @@
     <p id="sure" aria-live="off"></p>
   </section>
 
+  <section class="kart" id="odevKart" hidden aria-labelledby="odevBaslik">
+    <h2 id="odevBaslik" style="margin-top:0;font-size:20px">📒 Ödev arkadaşım</h2>
+    <p style="margin-top:0">Ödevini senin yerine yapmaz; adım adım, ipucu vererek birlikte çözer. Önce ödevini yaz, sonra yukarıdaki düğmeyle başla.</p>
+    <form id="odevForm" style="display:grid;gap:10px">
+      <div class="satir" style="gap:10px;flex-wrap:wrap">
+        <label style="flex:1;min-width:140px">Sınıfın<br><select id="oSinif" style="width:100%;font-size:18px;padding:8px;border-radius:10px">
+          <option>5. sınıf</option><option>6. sınıf</option><option>7. sınıf</option><option selected>8. sınıf</option><option>9. sınıf</option><option>10. sınıf</option><option>11. sınıf</option><option>12. sınıf</option></select></label>
+        <label style="flex:2;min-width:180px">Ders<br><select id="oDers" style="width:100%;font-size:18px;padding:8px;border-radius:10px">
+          <option>Matematik</option><option>Fen Bilimleri</option><option>Fizik</option><option>Kimya</option><option>Biyoloji</option><option>Türkçe</option><option>Edebiyat</option><option>Sosyal Bilgiler</option><option>Tarih</option><option>Coğrafya</option><option>İnkılap Tarihi</option><option>İngilizce</option><option>Din Kültürü</option><option>Diğer</option></select></label>
+      </div>
+      <label for="oMetin">Ödevin ne? (kitaptaki soruyu ya da öğretmeninin verdiği ödevi yaz)</label>
+      <textarea id="oMetin" rows="3" style="font-size:18px;padding:10px;border-radius:10px;border:2px solid #C9D7CF" placeholder="örnek: Sayfa 42, 3. soru: Bir sayının 3 katının 5 fazlası 26'dır. Bu sayı kaçtır?"></textarea>
+      <div class="satir" style="gap:8px;flex-wrap:wrap">
+        <label style="flex:1;min-width:160px">Teslim günü<br><input id="oTarih" type="date" style="width:100%;font-size:18px;padding:8px"></label>
+        <button type="submit" style="align-self:end;background:#F1ECE1">＋ Listeme ekle</button>
+      </div>
+    </form>
+    <h3 style="font-size:18px;margin-bottom:6px">Ödev listem <span id="oIlerleme" style="font-weight:400;font-size:15px"></span></h3>
+    <div id="oCubuk" style="height:10px;background:#EEF5F1;border-radius:6px;overflow:hidden"><div id="oDolu" style="height:100%;width:0;background:#2E7D5B;transition:width .4s"></div></div>
+    <ul id="oListe" style="list-style:none;padding:0;margin:10px 0 0;display:grid;gap:8px"></ul>
+    <p id="oBos" style="color:#555">Henüz ödev eklemedin.</p>
+    <h3 style="font-size:18px;margin-bottom:6px">Odak sayacı</h3>
+    <p style="margin:0 0 8px">25 dakika çalış, 5 dakika mola ver.</p>
+    <div class="satir" style="gap:8px;align-items:center;flex-wrap:wrap">
+      <span id="pSaat" style="font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;min-width:110px" aria-live="off">25:00</span>
+      <button type="button" id="pBas" style="background:#F1ECE1">Başlat</button>
+      <button type="button" id="pSifir" style="background:#F1ECE1">Sıfırla</button>
+      <span id="pDurum" aria-live="polite"></span>
+    </div>
+  </section>
+
   <section class="kart" id="tahtaKart" hidden>
     <div id="tahta" aria-label="Kara tahta">
       <div class="baslik">TAHTA</div>
@@ -106,12 +137,16 @@ const DERSLER = {
   om_matematik: { ajan: 'agent_8901ma87psqneq0v6gtm0c0vt35g', ad: 'Matematik', konu: '8. sınıf Kareköklü ifadeler', seviye: 'ortaokul' },
   om_fen:       { ajan: 'agent_4201ma87pvgweg4ryy8e9fmsvnf6', ad: 'Fen Bilimleri', konu: '8. sınıf Basınç', seviye: 'ortaokul' },
   om_turkce:    { ajan: 'agent_9201ma87pxf9e0b8eh8sfkfsqncf', ad: 'Türkçe', konu: '8. sınıf Fiilimsiler', seviye: 'ortaokul' },
-  om_inkilap:   { ajan: 'agent_4001ma87pzdjfk1agvfhzkw0yhyx', ad: 'Sosyal ve İnkılap', konu: '8. sınıf Millî Uyanış', seviye: 'ortaokul' }
+  om_inkilap:   { ajan: 'agent_4001ma87pzdjfk1agvfhzkw0yhyx', ad: 'Sosyal ve İnkılap', konu: '8. sınıf Millî Uyanış', seviye: 'ortaokul' },
+  om_din:       { ajan: 'agent_5301ma889kmnefgtz4wy6kj7prnw', ad: 'Din Kültürü', konu: '8. sınıf Zekât ve sadaka', seviye: 'ortaokul' },
+  om_ingilizce: { ajan: 'agent_2301ma889nhnfzja34wwr59csh6a', ad: 'İngilizce', konu: '8. sınıf Friendship (davet etme)', seviye: 'ortaokul' },
+  odev:         { ajan: 'agent_6301ma889qareq6b1bkqg36vbgzz', ad: 'Ödev arkadaşım', konu: 'Her ders, 5–12. sınıf', seviye: 'odev' }
 };
-const SEVIYELER = { lise: 'Lise (TYT–AYT)', ortaokul: 'Ortaokul (LGS)', kpss: 'KPSS' };
+const SEVIYELER = { lise: 'Lise (TYT–AYT)', ortaokul: 'Ortaokul (LGS)', kpss: 'KPSS', odev: 'Ödev arkadaşı' };
 const SECILI = (new URLSearchParams(location.search).get('ders') || 'matematik').toLocaleLowerCase('tr');
 const DERS_BILGI = DERSLER[SECILI] || DERSLER.matematik;
 const AJAN = DERS_BILGI.ajan;
+const ODEV = DERS_BILGI === DERSLER.odev;
 const TUZ = 'ogretmenim-2026:';
 // Değer = [bir dersin en uzun süresi, bu cihazdaki toplam süre] dakika; 0 = sınırsız
 const DAVET = {
@@ -166,6 +201,7 @@ $('kodForm').onsubmit = async e => {
   if (toplamDk && kalanDk() <= 0.5) { $('kodHata').textContent = 'Bu kodun deneme süresi doldu. Teşekkür ederiz.'; return; }
   try { sessionStorage.setItem('ogretmenim.kod', kod); } catch (e) {}
   $('kodKart').hidden = true; $('dersKart').hidden = false; $('tahtaKart').hidden = false;
+  if (ODEV) { $('odevKart').hidden = false; $('bas').textContent = 'Ödeve başla'; }
   $('sinir').textContent = Math.floor(Math.min(oturumDk, kalanDk()));
   $('bas').focus();
 };
@@ -258,6 +294,20 @@ const KLAVYELER = {
     'Olaylar': ['Mondros','7. madde','24. madde','Samsun','Amasya Genelgesi','Erzurum Kongresi','Sivas Kongresi','Misak-ı Millî','TBMM','millî egemenlik'],
     'Tarih': ['1918','1919','1920','Ekim','Mayıs','Haziran','→','–']
   },
+  om_din: {
+    'Kavramlar': ['zekât','sadaka','fitre','farz','kırkta bir','%2,5','ihtiyaç sahibi','yardımlaşma','dayanışma'],
+    'İşlem': ['÷','=','40','→','|']
+  },
+  om_ingilizce: {
+    'Kalıplar': ["Would you like to","I'd love to","Sorry, I can't.","I have to","She has to","but","because","Maybe next time."],
+    'Noktalama': ['?','!','.',',',"'",'’'],
+    'Sıfatlar': ['honest','reliable','supportive','funny','generous','kind']
+  },
+  odev: {
+    'Matematik': ['x','+','−','×','÷','=','/','(',')','²','√','%','<','>','π','°','·'],
+    'Fen': ['→','N','m','kg','s','Pa','J','°C','H₂O','CO₂','O₂','+','−'],
+    'Yazı': ['.',',',';',':','?','!','“','”','’','…','-']
+  },
   biyoloji: {
     'Genetik': ['A','a','B','b','×','→','♀','♂','%','1/2','1/4','3/4','P','F₁','F₂'],
     'Temel': ['+','−','=','→','(',')','DNA','RNA','ATP']
@@ -297,6 +347,7 @@ async function baslat() {
         basladi = Date.now();
         $('bas').setAttribute('aria-pressed', 'true'); $('bas').textContent = 'Dersi bitir';
         durum('Bağlandı. Öğretmen konuşuyor, sonra siz konuşabilirsiniz.');
+        if (ODEV) { const m = $('oMetin').value.trim(); setTimeout(() => { try { sohbet && sohbet.sendUserMessage('[Ödev bilgisi] Sınıf: ' + $('oSinif').value + ', Ders: ' + $('oDers').value + ', Ödev: ' + (m || 'henüz yazmadı, sor')); } catch (e) { console.error(e); } }, 400); if (m) satirYaz('Ödev: ' + m, 'sari'); }
         clearTimeout(saat); saat = setTimeout(() => bitir().then(() => durum('Süre doldu. Teşekkür ederiz.')), dk * 60000);
         clearInterval(sayac); sayac = setInterval(() => {
           const k = Math.max(0, dk * 60 - (Date.now() - basladi) / 1000);
@@ -305,7 +356,7 @@ async function baslat() {
       },
       onDisconnect: () => {
         clearTimeout(saat); clearInterval(sayac); kaydet(); sohbet = null;
-        $('bas').setAttribute('aria-pressed', 'false'); $('bas').textContent = 'Dersi başlat';
+        $('bas').setAttribute('aria-pressed', 'false'); $('bas').textContent = ODEV ? 'Ödeve başla' : 'Dersi başlat';
         $('sure').textContent = ''; if (!/Süre doldu/.test($('durum').textContent)) durum('Ders bitti.');
       },
       onModeChange: ({ mode }) => durum(mode === 'speaking' ? 'Öğretmen konuşuyor…' : 'Sizi dinliyor…'),
@@ -313,6 +364,50 @@ async function baslat() {
       onError: m => { durum('Bir sorun oldu, lütfen tekrar deneyin.'); console.error(m); }
     });
   } catch (e) { durum('Bağlanamadı. Günlük deneme sınırı dolmuş olabilir; lütfen daha sonra tekrar deneyin.'); console.error(e); }
+}
+// ---- Ödev arkadaşı paneli ----
+function odevListe() { try { return JSON.parse(localStorage.getItem('odev.liste') || '[]'); } catch (e) { return []; } }
+function odevKaydet(l) { try { localStorage.setItem('odev.liste', JSON.stringify(l)); } catch (e) {} }
+function odevCiz() {
+  const l = odevListe(); $('oListe').innerHTML = ''; $('oBos').hidden = l.length > 0;
+  const biten = l.filter(o => o.bitti).length;
+  $('oIlerleme').textContent = l.length ? '(' + l.length + ' ödevden ' + biten + ' tanesi bitti)' : '';
+  $('oDolu').style.width = (l.length ? biten / l.length * 100 : 0) + '%';
+  l.forEach((o, i) => {
+    const li = document.createElement('li');
+    li.style.cssText = 'display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px;border-radius:10px;background:' + (o.bitti ? '#E6F2EA' : '#FBF8F1') + ';border:1px solid #E3DCCB';
+    const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !!o.bitti; cb.style.cssText = 'width:24px;height:24px';
+    cb.setAttribute('aria-label', 'Bitti: ' + o.ders + ' ' + o.metin);
+    cb.onchange = () => { const L = odevListe(); L[i].bitti = cb.checked; odevKaydet(L); odevCiz(); };
+    const t = document.createElement('span'); t.style.cssText = 'flex:1;min-width:180px' + (o.bitti ? ';text-decoration:line-through;color:#555' : '');
+    const gun = o.tarih ? ' · teslim ' + new Date(o.tarih + 'T12:00').toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' }) : '';
+    t.textContent = o.sinif + ' · ' + o.ders + gun + ' — ' + o.metin;
+    const sec = document.createElement('button'); sec.type = 'button'; sec.textContent = 'Bununla çalış'; sec.style.cssText = 'background:#1F3D33;color:#fff;font-size:15px;padding:6px 10px';
+    sec.onclick = () => { $('oSinif').value = o.sinif; $('oDers').value = o.ders; $('oMetin').value = o.metin; $('bas').focus(); durum('Ödev seçildi. "Ödeve başla"ya bas.'); };
+    const sil = document.createElement('button'); sil.type = 'button'; sil.textContent = 'Sil'; sil.style.cssText = 'background:#F1ECE1;font-size:15px;padding:6px 10px';
+    sil.setAttribute('aria-label', 'Sil: ' + o.metin);
+    sil.onclick = () => { const L = odevListe(); L.splice(i, 1); odevKaydet(L); odevCiz(); };
+    li.append(cb, t, sec, sil); $('oListe').append(li);
+  });
+}
+if (ODEV) {
+  $('odevForm').onsubmit = e => {
+    e.preventDefault(); const m = $('oMetin').value.trim(); if (!m) { $('oMetin').focus(); return; }
+    const L = odevListe(); L.push({ sinif: $('oSinif').value, ders: $('oDers').value, metin: m, tarih: $('oTarih').value, bitti: false });
+    L.sort((a, b) => (a.bitti - b.bitti) || String(a.tarih || '9').localeCompare(String(b.tarih || '9'))); odevKaydet(L); odevCiz();
+  };
+  odevCiz();
+  let pKalan = 25 * 60, pMola = false, pZaman = null;
+  const pYaz = () => { $('pSaat').textContent = String(Math.floor(pKalan / 60)).padStart(2, '0') + ':' + String(pKalan % 60).padStart(2, '0'); };
+  $('pBas').onclick = () => {
+    if (pZaman) { clearInterval(pZaman); pZaman = null; $('pBas').textContent = 'Devam'; return; }
+    $('pBas').textContent = 'Duraklat'; $('pDurum').textContent = pMola ? 'Mola zamanı ☕' : 'Odaklan 💪';
+    pZaman = setInterval(() => {
+      if (--pKalan <= 0) { pMola = !pMola; pKalan = (pMola ? 5 : 25) * 60; $('pDurum').textContent = pMola ? 'Harika! Şimdi 5 dakika mola ☕' : 'Mola bitti, devam 💪'; try { navigator.vibrate && navigator.vibrate(300); } catch (e) {} }
+      pYaz();
+    }, 1000);
+  };
+  $('pSifir').onclick = () => { clearInterval(pZaman); pZaman = null; pMola = false; pKalan = 25 * 60; pYaz(); $('pBas').textContent = 'Başlat'; $('pDurum').textContent = ''; };
 }
 async function bitir() { if (sohbet) await sohbet.endSession(); }
 $('bas').onclick = () => sohbet ? bitir() : baslat();
