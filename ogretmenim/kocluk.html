@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>MSG Benim Öğretmenim · Koçluk panelim</title>
+<style>
+  :root { --yesil:#1F3D33; --turuncu:#D9822B; --zemin:#F6F3EC; --yazi:#1B1F1D; --acik:#EEF5F1; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--zemin); color:var(--yazi); }
+  header { background:var(--yesil); color:#F4F1E8; padding:20px; }
+  header h1 { margin:0; font-size:24px; }
+  header p { margin:6px 0 0; color:#D9E3DD; font-size:15px; }
+  header a { color:#F2B35B; font-weight:700; }
+  main { max-width:900px; margin:0 auto; padding:20px 16px 60px; }
+  .kart { background:#fff; border-radius:14px; padding:18px; margin-bottom:16px; }
+  h2 { margin:0 0 12px; font-size:20px; }
+  h3 { margin:14px 0 8px; font-size:17px; }
+  label { font-weight:600; display:block; margin-bottom:4px; }
+  select, input { font-size:17px; padding:8px; border:2px solid #C9C2B4; border-radius:10px; width:100%; }
+  button { font-size:16px; font-weight:600; padding:10px 16px; border-radius:10px; border:0; cursor:pointer; min-height:44px; background:#F1ECE1; color:var(--yazi); }
+  .ana { background:var(--turuncu); }
+  .koyu { background:var(--yesil); color:#fff; }
+  .izgara { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; }
+  .ozet { background:var(--acik); border-radius:12px; padding:14px; }
+  .ozet .sayi { font-size:30px; font-weight:800; color:var(--yesil); }
+  .ozet .ad { font-size:14px; color:#4A524E; }
+  .cubuk { height:10px; background:#E5E0D4; border-radius:6px; overflow:hidden; }
+  .cubuk div { height:100%; background:#2E7D5B; }
+  .ders { border:1px solid #E3DCCB; border-radius:12px; margin-bottom:10px; }
+  .ders summary { cursor:pointer; padding:12px; display:flex; gap:10px; align-items:center; flex-wrap:wrap; font-weight:700; }
+  .ders summary .cubuk { flex:1; min-width:120px; }
+  .konu { display:flex; gap:8px; align-items:center; padding:8px 12px; border-top:1px solid #F0EBDF; flex-wrap:wrap; }
+  .konu .ad { flex:1; min-width:160px; }
+  .konu .sira { color:#8A8F8B; width:26px; }
+  .konu.siradaki { background:#FFF7E8; }
+  .durumBtn { font-size:14px; min-height:36px; padding:6px 10px; }
+  .durumBtn[data-d="0"] { background:#F1ECE1; } .durumBtn[data-d="1"] { background:#FCE3B5; } .durumBtn[data-d="2"] { background:#BFE6CC; }
+  .hafta { display:grid; grid-template-columns:repeat(7,minmax(110px,1fr)); gap:8px; overflow-x:auto; }
+  .gun { background:var(--acik); border-radius:10px; padding:8px; min-height:120px; }
+  .gun h4 { margin:0 0 6px; font-size:14px; }
+  .gun.bugun { outline:3px solid var(--turuncu); }
+  .gorev { background:#fff; border-radius:8px; padding:6px; margin-bottom:6px; font-size:13px; display:flex; gap:6px; align-items:flex-start; }
+  .gorev span { flex:1; min-width:0; overflow-wrap:anywhere; }
+  .gorev.bitti span { text-decoration:line-through; color:#777; }
+  .gorev input { width:20px; height:20px; flex:none; }
+  .gorev button { font-size:12px; min-height:24px; padding:2px 6px; flex:none; }
+  table { width:100%; border-collapse:collapse; font-size:15px; }
+  th, td { padding:6px; border-bottom:1px solid #EEE; text-align:left; }
+  .not { font-size:14px; color:#4A524E; line-height:1.5; }
+  #yazi { max-height:300px; overflow-y:auto; line-height:1.5; }
+  #yazi p { margin:0 0 8px; }
+  @media print {
+    header a, button, .yazdirma, #kocKart, #programForm, #denemeForm, select { display:none !important; }
+    body { background:#fff; } .kart { break-inside:avoid; border:1px solid #ccc; }
+    .ders { break-inside:avoid; } details.ders > :not(summary) { display:flex !important; }
+  }
+</style>
+<script src="../alti-nokta/elevenlabs-client.js"></script>
+</head>
+<body>
+<header>
+  <h1>📈 Koçluk panelim</h1>
+  <p>Sınav hedefin, konu takibin, haftalık programın ve deneme sonuçların tek yerde. Bilgiler yalnızca bu cihazda saklanır.</p>
+  <p style="margin-top:10px"><a href="index.html">← Derslere dön</a> · <a href="destek.html">❓ Yardım</a></p>
+</header>
+<main>
+
+<section class="kart" aria-labelledby="hedefB">
+  <h2 id="hedefB">🎯 Hedefim</h2>
+  <div class="izgara">
+    <div><label for="sinav">Hazırlandığım sınav</label>
+      <select id="sinav"><option value="LGS">LGS (8. sınıf)</option><option value="TYT">TYT (lise)</option><option value="KPSS">KPSS</option></select></div>
+    <div><label for="sinavTarih">Sınav tarihi</label><input id="sinavTarih" type="date"></div>
+    <div style="grid-column:span 2;min-width:0"><label for="hedef">Hedefim (okul, bölüm ya da puan)</label><input id="hedef" maxlength="80" placeholder="örnek: Fen lisesi / 400 puan"></div>
+  </div>
+  <p class="not">Sınav tarihini resmî duyurudan (MEB, ÖSYM) kontrol ederek girin.</p>
+</section>
+
+<section class="kart" aria-labelledby="ozetB">
+  <h2 id="ozetB">📊 Durumum</h2>
+  <div class="izgara">
+    <div class="ozet"><div class="sayi" id="oGun">–</div><div class="ad">gün kaldı</div></div>
+    <div class="ozet"><div class="sayi" id="oKonu">0%</div><div class="ad">konu öğrenildi</div><div class="cubuk" style="margin-top:6px"><div id="oKonuC" style="width:0"></div></div></div>
+    <div class="ozet"><div class="sayi" id="oDk">0</div><div class="ad">dakika ders (bu hafta)</div></div>
+    <div class="ozet"><div class="sayi" id="oSeri">0</div><div class="ad">gün üst üste çalıştın</div></div>
+    <div class="ozet"><div class="sayi" id="oNet">–</div><div class="ad" id="oNetAd">son deneme neti</div></div>
+    <div class="ozet"><div class="sayi" id="oProg">0%</div><div class="ad">haftalık program tamam</div></div>
+  </div>
+  <p class="yazdirma" style="margin:14px 0 0"><button type="button" id="raporBtn">🖨️ Veli raporu yazdır</button></p>
+</section>
+
+<section class="kart" id="kocKart" aria-labelledby="kocB">
+  <h2 id="kocB">🗣️ Sesli çalışma koçum</h2>
+  <p style="margin-top:0">Koç, bu sayfadaki bilgilere bakar; sana bu haftanın planını ve önceliklerini söyler. Görüşme en fazla 20 dakika sürer.</p>
+  <form id="kodForm" class="satir" style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
+    <div style="flex:1;min-width:180px"><label for="kod">6 haneli davet kodu</label><input id="kod" inputmode="numeric" maxlength="6" autocomplete="off"></div>
+    <button class="ana" type="submit" id="kocBas">Koçla konuş</button>
+  </form>
+  <p id="kodHata" role="alert" style="color:#9B1C1C"></p>
+  <p id="durum" aria-live="polite"></p><p id="sure" style="font-weight:600;color:#8A4B0F"></p>
+  <div id="yazi" hidden></div>
+</section>
+
+<section class="kart" aria-labelledby="konuB">
+  <h2 id="konuB">🧭 Konu haritam</h2>
+  <p class="not" style="margin-top:0">Konular birbirini takip eden sırayla dizildi. Bir konuya tıklayıp durumunu değiştir: <b>Başlamadım → Çalışıyorum → Öğrendim</b>. Sarı satır, o derste sıradaki konundur.</p>
+  <div id="konular"></div>
+</section>
+
+<section class="kart" aria-labelledby="progB">
+  <h2 id="progB">🗓️ Haftalık programım</h2>
+  <form id="programForm" class="izgara" style="align-items:end">
+    <div><label for="pGun">Gün</label><select id="pGun"></select></div>
+    <div><label for="pDers">Ders</label><select id="pDers"></select></div>
+    <div><label for="pKonu">Konu</label><select id="pKonu"></select></div>
+    <div><button class="koyu" type="submit" style="width:100%">＋ Ekle</button></div>
+  </form>
+  <p style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="otoBtn" class="ana">✨ Bana program öner</button><button type="button" id="temizBtn">Haftayı temizle</button></p>
+  <div class="hafta" id="hafta"></div>
+</section>
+
+<section class="kart" aria-labelledby="denB">
+  <h2 id="denB">📝 Deneme sonuçlarım</h2>
+  <form id="denemeForm">
+    <div class="izgara" id="denemeAlan"></div>
+    <p><button class="koyu" type="submit">Denemeyi kaydet</button></p>
+  </form>
+  <svg id="grafik" viewBox="0 0 600 220" role="img" aria-label="Deneme netleri grafiği" style="width:100%;height:auto;background:var(--acik);border-radius:10px"></svg>
+  <table id="denemeTablo" style="margin-top:10px"></table>
+</section>
+
+<section class="kart" aria-labelledby="gecB">
+  <h2 id="gecB">⏱️ Ders geçmişim</h2>
+  <table id="gecmis"></table>
+  <p class="not" id="gecmisBos">Henüz ders yapmadın. Derslerde 20 saniyeden uzun konuşmalar buraya kendiliğinden eklenir.</p>
+</section>
+
+<p class="not">Bu panel deneme amaçlıdır. Bilgiler yalnızca bu tarayıcıda saklanır; tarayıcı geçmişi silinirse ya da başka bir cihaza geçilirse görünmez.</p>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const oku = (k, v) => { try { const x = localStorage.getItem('kocluk.' + k); return x ? JSON.parse(x) : v; } catch (e) { return v; } };
+const yaz = (k, v) => { try { localStorage.setItem('kocluk.' + k, JSON.stringify(v)); } catch (e) {} };
+
+// Sınavlara göre dersler, sıralı konu zincirleri, sitedeki öğretmen ve denemedeki soru sayısı
+const SINAVLAR = {
+  LGS: { deneme: [['Türkçe',20],['Matematik',20],['Fen',20],['İnkılap',10],['Din',10],['İngilizce',10]], dersler: [
+    { ad:'Matematik', ogr:'om_matematik', konular:['Çarpanlar ve katlar','Üslü ifadeler','Kareköklü ifadeler','Veri analizi','Basit olayların olasılığı','Cebirsel ifadeler ve özdeşlikler','Doğrusal denklemler','Eşitsizlikler','Üçgenler ve Pisagor','Eşlik ve benzerlik','Dönüşüm geometrisi','Geometrik cisimler'] },
+    { ad:'Fen Bilimleri', ogr:'om_fen', konular:['Mevsimler ve iklim','DNA ve genetik kod','Basınç','Madde ve endüstri','Basit makineler','Enerji dönüşümleri ve çevre bilimi','Elektrik yükleri ve elektrik enerjisi'] },
+    { ad:'Türkçe', ogr:'om_turkce', konular:['Sözcükte anlam','Cümlede anlam','Paragrafta anlam','Fiilimsiler','Cümlenin ögeleri','Fiilde çatı','Cümle türleri','Söz sanatları','Yazım kuralları','Noktalama işaretleri','Anlatım bozuklukları','Sözel mantık ve görsel okuma'] },
+    { ad:'İnkılap Tarihi', ogr:'om_inkilap', konular:['Bir Kahraman Doğuyor','Millî Uyanış','Ya İstiklal Ya Ölüm','Atatürkçülük ve Çağdaşlaşan Türkiye','Demokratikleşme Çabaları','Atatürk Dönemi Türk Dış Politikası','Atatürk\'ün Ölümü ve Sonrası'] },
+    { ad:'Din Kültürü', ogr:'om_din', konular:['Kader inancı','Zekât ve sadaka','Din ve hayat','Hz. Muhammed\'in örnekliği','Kur\'an-ı Kerim ve özellikleri'] },
+    { ad:'İngilizce', ogr:'om_ingilizce', konular:['Friendship','Teen Life','In the Kitchen','On the Phone','The Internet','Adventures','Tourism','Chores','Science','Natural Forces'] } ] },
+  TYT: { deneme: [['Türkçe',40],['Sosyal',20],['Matematik',40],['Fen',20]], dersler: [
+    { ad:'Matematik', ogr:'matematik', konular:['Temel kavramlar','Sayı basamakları','Bölme ve bölünebilme','EBOB-EKOK','Rasyonel sayılar','Basit eşitsizlikler','Mutlak değer','Üslü sayılar','Köklü sayılar','Çarpanlara ayırma','Oran-orantı','Denklem çözme','Problemler','Kümeler','Fonksiyonlar','Polinomlar','İkinci dereceden denklemler','Permütasyon, kombinasyon, olasılık','Veri ve istatistik','Açılar ve üçgenler','Dörtgenler ve çokgenler','Çember ve daire','Katı cisimler'] },
+    { ad:'Türkçe', ogr:'turkce', konular:['Sözcükte anlam','Cümlede anlam','Paragraf','Ses bilgisi','Yazım kuralları','Noktalama işaretleri','Sözcükte yapı','Sözcük türleri','Fiiller ve fiilimsiler','Cümlenin ögeleri','Cümle türleri','Anlatım bozuklukları'] },
+    { ad:'Fizik', ogr:'fizik', konular:['Fizik bilimine giriş','Madde ve özellikleri','Hareket ve kuvvet','Enerji','Isı ve sıcaklık','Basınç ve kaldırma kuvveti','Elektrik ve manyetizma','Dalgalar','Optik'] },
+    { ad:'Kimya', ogr:'kimya', konular:['Kimya bilimi','Atom ve periyodik sistem','Kimyasal türler arası etkileşimler','Maddenin hâlleri','Temel kanunlar ve mol','Karışımlar','Asitler, bazlar ve tuzlar','Kimya her yerde'] },
+    { ad:'Biyoloji', ogr:'biyoloji', konular:['Canlıların ortak özellikleri','Canlıların temel bileşenleri','Hücre','Canlıların sınıflandırılması','Hücre bölünmeleri','Kalıtım','Ekosistem ekolojisi'] },
+    { ad:'Tarih', ogr:'tarih', konular:['Tarih ve zaman','İlk uygarlıklar','İlk Türk devletleri','İslam medeniyeti ve Türk-İslam devletleri','Türkiye Selçukluları','Osmanlı kuruluş ve yükseliş','Osmanlı kültür ve medeniyeti','Osmanlı\'da değişim ve dağılma','Millî Mücadele','Atatürk ilke ve inkılapları'] } ] },
+  KPSS: { deneme: [['Genel Yetenek',60],['Genel Kültür',60]], dersler: [
+    { ad:'Türkçe', ogr:'turkce', konular:['Sözcükte anlam','Cümlede anlam','Paragraf','Dil bilgisi','Sözel mantık'] },
+    { ad:'Matematik', ogr:'matematik', konular:['Temel kavramlar','Rasyonel ve ondalık sayılar','Üslü ve köklü sayılar','Problemler','Sayısal mantık','Geometri'] },
+    { ad:'Tarih', ogr:'kpss', konular:['İslamiyet öncesi Türk tarihi','İlk Müslüman Türk devletleri','Osmanlı kuruluş ve yükselme','Osmanlı duraklama, gerileme, dağılma','Osmanlı kültür ve medeniyeti','Millî Mücadele','Atatürk ilke ve inkılapları','Atatürk dönemi dış politika','Çağdaş Türk ve dünya tarihi'] },
+    { ad:'Coğrafya', ogr:'kpss', konular:['Türkiye\'nin coğrafi konumu','Yer şekilleri','İklim ve bitki örtüsü','Nüfus ve yerleşme','Ekonomik coğrafya','Bölgeler ve projeler','Doğal afetler'] },
+    { ad:'Vatandaşlık', ogr:'kpss', konular:['Hukukun temel kavramları','Devlet biçimleri','Türk anayasa tarihi','Temel hak ve ödevler','Yasama, yürütme, yargı','İdare hukuku'] } ] }
+};
+const GUNLER = ['Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi','Pazar'];
+const DURUM_AD = ['Başlamadım','Çalışıyorum','Öğrendim'];
+
+let profil = oku('profil', { sinav:'LGS', tarih:'', hedef:'' });
+let durumlar = oku('konular', {});
+let program = oku('program', [[],[],[],[],[],[],[]]);
+let denemeler = oku('denemeler', []);
+const dersler = () => oku('dersler', []);
+const S = () => SINAVLAR[profil.sinav] || SINAVLAR.LGS;
+const anahtar = (d, k) => profil.sinav + '|' + d + '|' + k;
+const siradaki = d => d.konular.find(k => (durumlar[anahtar(d.ad, k)] || 0) < 2);
+
+$('sinav').value = profil.sinav; $('sinavTarih').value = profil.tarih; $('hedef').value = profil.hedef;
+const profilAl = () => { profil = { sinav: $('sinav').value, tarih: $('sinavTarih').value, hedef: $('hedef').value.trim() }; yaz('profil', profil); };
+$('sinav').onchange = () => { profilAl(); hepsiniCiz(); };
+$('sinavTarih').onchange = () => { profilAl(); ozetCiz(); };
+$('hedef').oninput = profilAl;
+
+function konulariCiz() {
+  $('konular').innerHTML = '';
+  S().dersler.forEach(d => {
+    const ogrenilen = d.konular.filter(k => durumlar[anahtar(d.ad, k)] === 2).length, sira = siradaki(d);
+    const det = document.createElement('details'); det.className = 'ders';
+    const sum = document.createElement('summary');
+    sum.innerHTML = '<span></span><div class="cubuk"><div></div></div><span style="font-weight:400;font-size:14px"></span>';
+    sum.children[0].textContent = d.ad; sum.querySelector('.cubuk div').style.width = (ogrenilen / d.konular.length * 100) + '%';
+    sum.children[2].textContent = ogrenilen + ' / ' + d.konular.length + (sira ? ' · sıradaki: ' + sira : ' · hepsi tamam 🎉');
+    det.append(sum);
+    d.konular.forEach((k, i) => {
+      const a = anahtar(d.ad, k), st = durumlar[a] || 0;
+      const r = document.createElement('div'); r.className = 'konu' + (k === sira ? ' siradaki' : '');
+      const no = document.createElement('span'); no.className = 'sira'; no.textContent = (i + 1) + '.';
+      const ad = document.createElement('span'); ad.className = 'ad'; ad.textContent = k;
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'durumBtn'; b.dataset.d = st; b.textContent = DURUM_AD[st];
+      b.setAttribute('aria-label', d.ad + ', ' + k + ': ' + DURUM_AD[st] + '. Değiştirmek için basın.');
+      b.onclick = () => { durumlar[a] = (st + 1) % 3; yaz('konular', durumlar); hepsiniCiz(d.ad); };
+      const l = document.createElement('a'); l.href = 'index.html?ders=' + d.ogr + '&konu=' + encodeURIComponent(d.ad + ': ' + k); l.textContent = 'Öğretmenle çalış →';
+      l.style.cssText = 'font-size:14px;color:#1F3D33;font-weight:600';
+      r.append(no, ad, b, l); det.append(r);
+    });
+    $('konular').append(det);
+  });
+}
+
+function programFormu() {
+  $('pGun').innerHTML = GUNLER.map((g, i) => '<option value="' + i + '">' + g + '</option>').join('');
+  $('pGun').value = (new Date().getDay() + 6) % 7;
+  $('pDers').innerHTML = S().dersler.map((d, i) => '<option value="' + i + '">' + d.ad + '</option>').join('');
+  const konuDoldur = () => { const d = S().dersler[$('pDers').value]; $('pKonu').innerHTML = d.konular.map(k => '<option>' + k.replace(/</g, '') + '</option>').join(''); const s = siradaki(d); if (s) $('pKonu').value = s; };
+  $('pDers').onchange = konuDoldur; konuDoldur();
+}
+$('programForm').onsubmit = e => { e.preventDefault(); const d = S().dersler[$('pDers').value]; program[$('pGun').value].push({ ders: d.ad, konu: $('pKonu').value, bitti: false }); yaz('program', program); hepsiniCiz(); };
+$('temizBtn').onclick = () => { program = [[],[],[],[],[],[],[]]; yaz('program', program); hepsiniCiz(); };
+$('otoBtn').onclick = () => {
+  // Her derste sıradaki konuyu al; soru sayısı çok olan derslere haftada daha çok gün ver
+  const ds = S().dersler.map(d => ({ d, s: siradaki(d) })).filter(x => x.s);
+  if (!ds.length) { alert('Bütün konular öğrenildi! Artık deneme ve tekrar zamanı.'); return; }
+  const agir = ds.flatMap(x => ['Matematik','Türkçe','Fen Bilimleri'].includes(x.d.ad) ? [x, x] : [x]);
+  program = [[],[],[],[],[],[],[]];
+  for (let g = 0; g < 7; g++) {
+    if (g === 6) { program[g].push({ ders: 'Genel', konu: 'Haftanın tekrarı ve deneme', bitti: false }); continue; }
+    [agir[(g * 2) % agir.length], agir[(g * 2 + 1) % agir.length]].forEach(x => { if (x && !program[g].some(p => p.konu === x.s)) program[g].push({ ders: x.d.ad, konu: x.s, bitti: false }); });
+  }
+  yaz('program', program); hepsiniCiz();
+};
+function haftaCiz() {
+  const bugun = (new Date().getDay() + 6) % 7; $('hafta').innerHTML = '';
+  GUNLER.forEach((g, i) => {
+    const k = document.createElement('div'); k.className = 'gun' + (i === bugun ? ' bugun' : '');
+    const h = document.createElement('h4'); h.textContent = g; k.append(h);
+    program[i].forEach((p, j) => {
+      const r = document.createElement('div'); r.className = 'gorev' + (p.bitti ? ' bitti' : '');
+      const c = document.createElement('input'); c.type = 'checkbox'; c.checked = p.bitti; c.setAttribute('aria-label', g + ' ' + p.ders + ' ' + p.konu + ' tamamlandı');
+      c.onchange = () => { p.bitti = c.checked; if (c.checked && p.ders !== 'Genel') { const a = anahtar(p.ders, p.konu); if (!durumlar[a]) { durumlar[a] = 1; yaz('konular', durumlar); } } yaz('program', program); hepsiniCiz(); };
+      const t = document.createElement('span'); t.textContent = p.ders + ': ' + p.konu;
+      const s = document.createElement('button'); s.type = 'button'; s.textContent = '✕'; s.setAttribute('aria-label', 'Sil: ' + p.konu);
+      s.onclick = () => { program[i].splice(j, 1); yaz('program', program); hepsiniCiz(); };
+      r.append(c, t, s); k.append(r);
+    });
+    $('hafta').append(k);
+  });
+}
+
+function denemeFormu() {
+  const bugun = new Date().toISOString().slice(0, 10);
+  $('denemeAlan').innerHTML = '<div><label for="dTarih">Tarih</label><input id="dTarih" type="date" value="' + bugun + '"></div>' +
+    S().deneme.map(([ad, max], i) => '<div><label for="dn' + i + '">' + ad + ' neti (en çok ' + max + ')</label><input id="dn' + i + '" type="number" step="any" min="-' + (max / 3).toFixed(2) + '" max="' + max + '" inputmode="decimal"></div>').join('');
+}
+$('denemeForm').onsubmit = e => {
+  e.preventDefault(); const netler = {}; let bos = true;
+  S().deneme.forEach(([ad, max], i) => { const v = parseFloat($('dn' + i).value.replace(',', '.')); if (!isNaN(v)) { netler[ad] = Math.max(-max / 3, Math.min(max, v)); bos = false; } });
+  if (bos) { $('dn0').focus(); return; }
+  denemeler.push({ sinav: profil.sinav, tarih: $('dTarih').value, netler }); denemeler.sort((a, b) => a.tarih.localeCompare(b.tarih)); yaz('denemeler', denemeler); hepsiniCiz();
+};
+const toplam = d => Object.values(d.netler).reduce((a, b) => a + b, 0);
+function denemeCiz() {
+  const L = denemeler.filter(d => d.sinav === profil.sinav), svg = $('grafik'), max = S().deneme.reduce((a, b) => a + b[1], 0);
+  let h = '<text x="12" y="20" font-size="13" fill="#4A524E">Toplam net (en çok ' + max + ')</text>';
+  if (L.length) {
+    const x = i => 40 + (L.length === 1 ? 260 : i * 520 / (L.length - 1)), y = v => 200 - Math.max(0, v) / max * 170;
+    [0, .5, 1].forEach(o => h += '<line x1="36" x2="580" y1="' + y(max * o) + '" y2="' + y(max * o) + '" stroke="#D5DED8"/><text x="4" y="' + (y(max * o) + 4) + '" font-size="11" fill="#6A726E">' + Math.round(max * o) + '</text>');
+    h += '<polyline fill="none" stroke="#2E7D5B" stroke-width="3" points="' + L.map((d, i) => x(i) + ',' + y(toplam(d))).join(' ') + '"/>';
+    L.forEach((d, i) => h += '<circle cx="' + x(i) + '" cy="' + y(toplam(d)) + '" r="5" fill="#D9822B"><title>' + d.tarih + ': ' + toplam(d).toFixed(2) + '</title></circle><text x="' + x(i) + '" y="' + (y(toplam(d)) - 10) + '" font-size="12" text-anchor="middle">' + toplam(d).toFixed(1) + '</text>');
+  } else h += '<text x="300" y="115" font-size="15" text-anchor="middle" fill="#6A726E">Deneme ekledikçe grafiğin burada çizilecek.</text>';
+  svg.innerHTML = h;
+  const bas = S().deneme.map(x => x[0]);
+  $('denemeTablo').innerHTML = L.length ? '<tr><th>Tarih</th>' + bas.map(b => '<th>' + b + '</th>').join('') + '<th>Toplam</th><th></th></tr>' +
+    L.slice().reverse().map(d => '<tr><td>' + d.tarih + '</td>' + bas.map(b => '<td>' + (d.netler[b] ?? '–') + '</td>').join('') + '<td><b>' + toplam(d).toFixed(2) + '</b></td><td><button type="button" data-sil="' + denemeler.indexOf(d) + '" style="min-height:30px;font-size:13px">Sil</button></td></tr>').join('') : '';
+  $('denemeTablo').querySelectorAll('[data-sil]').forEach(b => b.onclick = () => { denemeler.splice(+b.dataset.sil, 1); yaz('denemeler', denemeler); hepsiniCiz(); });
+}
+
+function gecmisCiz() {
+  const L = dersler().slice().reverse().slice(0, 30);
+  $('gecmisBos').hidden = L.length > 0;
+  $('gecmis').innerHTML = L.length ? '<tr><th>Tarih</th><th>Ders</th><th>Süre</th></tr>' + L.map(d => '<tr><td>' + new Date(d.tarih).toLocaleString('tr-TR', { day:'numeric', month:'long', hour:'2-digit', minute:'2-digit' }) + '</td><td>' + String(d.ad).replace(/</g, '') + '</td><td>' + Math.round(d.sn / 60) + ' dk</td></tr>').join('') : '';
+}
+
+function istatistik() {
+  const tum = S().dersler.flatMap(d => d.konular.map(k => durumlar[anahtar(d.ad, k)] || 0));
+  const ogr = tum.filter(x => x === 2).length, yuzde = tum.length ? Math.round(ogr / tum.length * 100) : 0;
+  const pzt = new Date(); pzt.setHours(0, 0, 0, 0); pzt.setDate(pzt.getDate() - (pzt.getDay() + 6) % 7);
+  const D = dersler(), haftaDk = Math.round(D.filter(d => new Date(d.tarih) >= pzt).reduce((a, d) => a + d.sn, 0) / 60);
+  const gunler = new Set(D.map(d => new Date(d.tarih).toDateString())); let seri = 0; const g = new Date();
+  if (!gunler.has(g.toDateString())) g.setDate(g.getDate() - 1);
+  while (gunler.has(g.toDateString())) { seri++; g.setDate(g.getDate() - 1); }
+  const pT = program.flat(), pB = pT.filter(p => p.bitti).length, progY = pT.length ? Math.round(pB / pT.length * 100) : 0;
+  const L = denemeler.filter(d => d.sinav === profil.sinav), son = L[L.length - 1], once = L[L.length - 2];
+  const kalan = profil.tarih ? Math.ceil((new Date(profil.tarih + 'T09:00') - new Date()) / 86400000) : null;
+  return { ogr, toplamKonu: tum.length, yuzde, haftaDk, seri, progY, pB, pT: pT.length, son, once, kalan };
+}
+function ozetCiz() {
+  const s = istatistik();
+  $('oGun').textContent = s.kalan === null ? '–' : Math.max(0, s.kalan); $('oKonu').textContent = s.yuzde + '%'; $('oKonuC').style.width = s.yuzde + '%';
+  $('oDk').textContent = s.haftaDk; $('oSeri').textContent = s.seri; $('oProg').textContent = s.progY + '%';
+  $('oNet').textContent = s.son ? toplam(s.son).toFixed(1) : '–';
+  $('oNetAd').textContent = s.son && s.once ? 'son deneme neti (' + (toplam(s.son) - toplam(s.once) >= 0 ? '+' : '') + (toplam(s.son) - toplam(s.once)).toFixed(1) + ')' : 'son deneme neti';
+}
+function kocOzeti() {
+  const s = istatistik(), sin = profil.sinav;
+  const dersSatir = S().dersler.map(d => { const o = d.konular.filter(k => durumlar[anahtar(d.ad, k)] === 2).length, c = d.konular.filter(k => durumlar[anahtar(d.ad, k)] === 1).length; return d.ad + ': ' + o + '/' + d.konular.length + ' öğrendi, ' + c + ' çalışıyor, sıradaki konu: ' + (siradaki(d) || 'yok, hepsi tamam'); }).join('; ');
+  const L = denemeler.filter(d => d.sinav === sin).slice(-3).map(d => d.tarih + ' → ' + Object.entries(d.netler).map(([a, v]) => a + ' ' + v).join(', ') + ' (toplam ' + toplam(d).toFixed(2) + ')').join(' | ');
+  return '[Koçluk özeti] Sınav: ' + sin + '. Hedef: ' + (profil.hedef || 'yazılmadı') + '. Sınava kalan gün: ' + (s.kalan === null ? 'tarih girilmedi' : s.kalan) +
+    '. Konu ilerlemesi: ' + dersSatir + '. Son denemeler: ' + (L || 'deneme girilmedi') + '. Bu hafta ders süresi: ' + s.haftaDk + ' dakika. Üst üste çalışılan gün: ' + s.seri +
+    '. Haftalık program: ' + s.pB + '/' + s.pT + ' görev tamam.';
+}
+$('raporBtn').onclick = () => { document.querySelectorAll('details.ders').forEach(d => d.open = true); window.print(); };
+
+function hepsiniCiz(acikDers) {
+  const acik = new Set([...document.querySelectorAll('details.ders[open] summary span:first-child')].map(x => x.textContent)); if (acikDers) acik.add(acikDers);
+  konulariCiz(); document.querySelectorAll('details.ders').forEach(d => { if (acik.has(d.querySelector('summary span').textContent)) d.open = true; });
+  programFormu(); haftaCiz(); denemeFormu(); denemeCiz(); gecmisCiz(); ozetCiz();
+}
+hepsiniCiz();
+
+// ---- Sesli koç (davet kodu ile) ----
+const AJAN = 'agent_1001ma8av7mkeggt4x55nn9y0gc6', TUZ = 'ogretmenim-2026:';
+const DAVET = {
+  '0af99f1785b2515feedb9d19bb5768a98df0dfbe3c129367c9cf766de351b7ff': [20, 40],
+  'afe4aff87002ab3367bf5fa688187d000ac363b2be11b61d28a9c7de575666c2': [20, 40],
+  '52b8faccbac82f8c13b56a4fbaabf4379711eb404f137002910e750710757ddf': [20, 40],
+  'b4d446641c57cd935e947533b7b2d2a7d38fca0186f1829b98e756f86a2119f0': [20, 40],
+  '6f9b11e4142c1b54165017a28ad704c743594c8b639f37ed381c40e17529d0b1': [20, 40],
+  'acf17aee1ef99c18ac6d58864cd71e6f3b29a27178f35d61a68bbfe390da3742': [20, 0]
+};
+let sohbet = null, kullanimA = '', oturumDk = 20, toplamDk = 0, basladi = 0, saat = null, sayac = null;
+const kullanilan = a => { try { return +localStorage.getItem('ogretmenim.kullanim.' + a) || 0; } catch (e) { return 0; } };
+function kaydet() { if (kullanimA && toplamDk && basladi) { try { localStorage.setItem('ogretmenim.kullanim.' + kullanimA, String(kullanilan(kullanimA) + Math.round((Date.now() - basladi) / 1000))); } catch (e) {} } basladi = 0; }
+const durum = m => $('durum').textContent = m;
+function ekle(kim, m) { $('yazi').hidden = false; const p = document.createElement('p'); const b = document.createElement('b'); b.textContent = kim + ': '; p.append(b, document.createTextNode(m)); $('yazi').append(p); $('yazi').scrollTop = 1e6; }
+try { const k = sessionStorage.getItem('ogretmenim.kod'); if (k) $('kod').value = k; } catch (e) {}
+$('kodForm').onsubmit = async e => {
+  e.preventDefault();
+  if (sohbet) { await sohbet.endSession(); return; }
+  const kod = $('kod').value.replace(/\D/g, ''); const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(TUZ + kod));
+  const oz = Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, '0')).join(''); const d = DAVET[oz];
+  if (!d) { $('kodHata').textContent = 'Bu kod geçerli değil.'; return; } $('kodHata').textContent = '';
+  [oturumDk, toplamDk] = d; kullanimA = oz.slice(0, 16) + '.koc';
+  const kalan = toplamDk ? (toplamDk * 60 - kullanilan(kullanimA)) / 60 : oturumDk, dk = Math.min(oturumDk, kalan);
+  if (dk <= 0.5) { $('kodHata').textContent = 'Bu kodun deneme süresi doldu.'; return; }
+  try { sessionStorage.setItem('ogretmenim.kod', kod); } catch (e) {}
+  durum('Bağlanıyor…');
+  try { await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { durum('Mikrofon izni verilmedi. Sayfayı Chrome ya da Safari\'de açıp mikrofona izin verin.'); return; }
+  try {
+    sohbet = await ElevenLabsClient.Conversation.startSession({ agentId: AJAN, connectionType: 'webrtc',
+      onConnect: () => {
+        basladi = Date.now(); $('kocBas').textContent = 'Görüşmeyi bitir'; durum('Bağlandı. Koç konuşuyor, sonra sen konuşabilirsin.');
+        setTimeout(() => { try { sohbet && sohbet.sendUserMessage(kocOzeti()); } catch (e) {} }, 400);
+        clearTimeout(saat); saat = setTimeout(() => sohbet && sohbet.endSession(), dk * 60000);
+        clearInterval(sayac); sayac = setInterval(() => { const k = Math.max(0, dk * 60 - (Date.now() - basladi) / 1000); $('sure').textContent = 'Kalan süre: ' + Math.floor(k / 60) + ' dk ' + String(Math.floor(k % 60)).padStart(2, '0') + ' sn'; }, 1000);
+      },
+      onDisconnect: () => {
+        const sn = basladi ? Math.round((Date.now() - basladi) / 1000) : 0;
+        if (sn > 20) { const L = dersler(); L.push({ ders: 'koc', ad: 'Çalışma koçu', seviye: 'koc', tarih: new Date().toISOString(), sn }); yaz('dersler', L.slice(-500)); }
+        clearTimeout(saat); clearInterval(sayac); kaydet(); sohbet = null; $('kocBas').textContent = 'Koçla konuş'; $('sure').textContent = ''; durum('Görüşme bitti.'); hepsiniCiz();
+      },
+      onModeChange: ({ mode }) => durum(mode === 'speaking' ? 'Koç konuşuyor…' : 'Seni dinliyor…'),
+      onMessage: ({ source, message }) => { if (!String(message).startsWith('[Koçluk özeti]')) ekle(source === 'user' ? 'Sen' : 'Koç', message); },
+      onError: m => { durum('Bir sorun oldu, lütfen tekrar deneyin.'); console.error(m); }
+    });
+  } catch (e) { durum('Bağlanamadı. Günlük sınır dolmuş olabilir; lütfen daha sonra tekrar deneyin.'); console.error(e); }
+};
+window.addEventListener('pagehide', kaydet);
+</script>
+</body>
+</html>

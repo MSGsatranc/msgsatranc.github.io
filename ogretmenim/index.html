@@ -51,6 +51,7 @@
   <h1>MSG Benim Öğretmenim</h1>
   <p id="altBaslik">Matematik · TYT Problemler · Deneme dersi (yalnızca davetliler için)</p>
   <nav id="dersSec" aria-label="Dersler" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px"></nav>
+  <p style="margin:12px 0 0"><a href="kocluk.html" style="color:#F2B35B;font-weight:700">📈 Koçluk panelim</a> · <a href="destek.html" style="color:#F2B35B;font-weight:700">❓ Yardım</a></p>
 </header>
 <main>
   <section class="kart" id="kodKart">
@@ -65,7 +66,21 @@
   </section>
 
   <section class="kart" id="dersKart" hidden>
-    <p style="margin-top:0">Düğmeye basın ve öğretmenle konuşun. Bitirmek için yine basın. Bir ders en fazla <span id="sinir">10</span> dakika sürer.</p>
+    <p style="margin-top:0">Düğmeye basın ve öğretmenle konuşun. Bitirmek için yine basın. Bir ders en fazla <span id="sinir">20</span> dakika sürer.</p>
+    <div id="uygulamaUyari" hidden role="alert" style="background:#FFF4E0;border:2px solid #E0A23A;border-radius:12px;padding:12px;margin-bottom:12px">
+      <b>Bu sayfayı bir uygulamanın içinden açtınız.</b> WhatsApp, Instagram gibi uygulamaların içinde mikrofon çalışmaz. Sağ üstteki ⋮ menüsünden <b>"Tarayıcıda aç"</b> deyin ya da bağlantıyı Chrome'a yapıştırın.
+    </div>
+    <details style="margin-bottom:12px"><summary style="cursor:pointer;font-weight:600">🎧 Başlamadan önce: ses testi ve ipuçları</summary>
+      <ul style="margin:8px 0">
+        <li>Sayfayı <b>Chrome</b> ya da <b>Safari</b>'de açın.</li>
+        <li>Mümkünse <b>kulaklık</b> takın; öğretmen kendi sesini sizin sesiniz sanmaz.</li>
+        <li>Sessiz bir odada çalışın; televizyon sesi öğretmeni şaşırtır.</li>
+        <li>Sayıları söylemenin yanında <b>tahtaya da yazın</b>; yanlış duyulmasını önler.</li>
+      </ul>
+      <button type="button" id="sesTestBtn" style="background:#F1ECE1">Mikrofonumu dene (5 saniye)</button>
+      <div style="height:14px;background:#EEF5F1;border-radius:7px;overflow:hidden;margin-top:8px" aria-hidden="true"><div id="sesCubuk" style="height:100%;width:0;background:#2E7D5B;transition:width .1s"></div></div>
+      <p id="sesSonuc" aria-live="polite" style="margin:6px 0 0"></p>
+    </details>
     <button class="ana" id="bas" aria-pressed="false">Dersi başlat</button>
     <p id="durum" aria-live="polite"></p>
     <p id="sure" aria-live="off"></p>
@@ -122,7 +137,7 @@
     <div id="yazi"></div>
   </section>
 
-  <p class="not">Bu sayfa deneme amaçlıdır ve yalnızca davet kodu verilen öğretmenler içindir. Hesaplamalarda hata görürseniz lütfen Mehmet Selahaddin Güleş'e bildirin.</p>
+  <p class="not">Kayıtlar ve ödev listesi yalnızca bu cihazda saklanır. Bu sayfa deneme amaçlıdır ve yalnızca davet kodu verilen öğretmenler içindir. Hesaplamalarda hata görürseniz lütfen Mehmet Selahaddin Güleş'e bildirin.</p>
 </main>
 <script>
 const DERSLER = {
@@ -150,15 +165,15 @@ const ODEV = DERS_BILGI === DERSLER.odev;
 const TUZ = 'ogretmenim-2026:';
 // Değer = [bir dersin en uzun süresi, bu cihazdaki toplam süre] dakika; 0 = sınırsız
 const DAVET = {
-  '0af99f1785b2515feedb9d19bb5768a98df0dfbe3c129367c9cf766de351b7ff': [10, 20],
-  'afe4aff87002ab3367bf5fa688187d000ac363b2be11b61d28a9c7de575666c2': [10, 20],
-  '52b8faccbac82f8c13b56a4fbaabf4379711eb404f137002910e750710757ddf': [10, 20],
-  'b4d446641c57cd935e947533b7b2d2a7d38fca0186f1829b98e756f86a2119f0': [10, 20],
-  '6f9b11e4142c1b54165017a28ad704c743594c8b639f37ed381c40e17529d0b1': [10, 20],
-  'acf17aee1ef99c18ac6d58864cd71e6f3b29a27178f35d61a68bbfe390da3742': [10, 0]
+  '0af99f1785b2515feedb9d19bb5768a98df0dfbe3c129367c9cf766de351b7ff': [20, 40],
+  'afe4aff87002ab3367bf5fa688187d000ac363b2be11b61d28a9c7de575666c2': [20, 40],
+  '52b8faccbac82f8c13b56a4fbaabf4379711eb404f137002910e750710757ddf': [20, 40],
+  'b4d446641c57cd935e947533b7b2d2a7d38fca0186f1829b98e756f86a2119f0': [20, 40],
+  '6f9b11e4142c1b54165017a28ad704c743594c8b639f37ed381c40e17529d0b1': [20, 40],
+  'acf17aee1ef99c18ac6d58864cd71e6f3b29a27178f35d61a68bbfe390da3742': [20, 0]
 };
 const $ = id => document.getElementById(id);
-let sohbet = null, anahtar = '', toplamDk = 0, oturumDk = 10, basladi = 0, saat = null, sayac = null;
+let sohbet = null, anahtar = '', toplamDk = 0, oturumDk = 20, kullaniciBitirdi = false, basladi = 0, saat = null, sayac = null;
 
 async function ozet(k) {
   const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(TUZ + k));
@@ -346,16 +361,22 @@ async function baslat() {
       onConnect: () => {
         basladi = Date.now();
         $('bas').setAttribute('aria-pressed', 'true'); $('bas').textContent = 'Dersi bitir';
-        durum('Bağlandı. Öğretmen konuşuyor, sonra siz konuşabilirsiniz.');
+        durum('Bağlandı. Öğretmen konuşuyor, sonra siz konuşabilirsiniz.'); kullaniciBitirdi = false;
+        const istenenKonu = new URLSearchParams(location.search).get('konu');
+        if (istenenKonu && !ODEV) setTimeout(() => { try { sohbet && sohbet.sendUserMessage('[Öğrenci bu konuyu çalışmak istiyor] ' + istenenKonu.slice(0, 120)); } catch (e) {} }, 400);
         if (ODEV) { const m = $('oMetin').value.trim(); setTimeout(() => { try { sohbet && sohbet.sendUserMessage('[Ödev bilgisi] Sınıf: ' + $('oSinif').value + ', Ders: ' + $('oDers').value + ', Ödev: ' + (m || 'henüz yazmadı, sor')); } catch (e) { console.error(e); } }, 400); if (m) satirYaz('Ödev: ' + m, 'sari'); }
-        clearTimeout(saat); saat = setTimeout(() => bitir().then(() => durum('Süre doldu. Teşekkür ederiz.')), dk * 60000);
+        clearTimeout(saat); saat = setTimeout(() => { kullaniciBitirdi = true; bitir().then(() => durum('Süre doldu. Teşekkür ederiz.')); }, dk * 60000);
         clearInterval(sayac); sayac = setInterval(() => {
           const k = Math.max(0, dk * 60 - (Date.now() - basladi) / 1000);
           $('sure').textContent = 'Kalan süre: ' + Math.floor(k / 60) + ' dk ' + String(Math.floor(k % 60)).padStart(2, '0') + ' sn';
         }, 1000);
       },
       onDisconnect: () => {
+        const gecenSn = basladi ? Math.round((Date.now() - basladi) / 1000) : 0;
+        if (gecenSn > 20) { try { const L = JSON.parse(localStorage.getItem('kocluk.dersler') || '[]'); L.push({ ders: SECILI, ad: DERS_BILGI.ad, seviye: DERS_BILGI.seviye || 'lise', tarih: new Date().toISOString(), sn: gecenSn }); localStorage.setItem('kocluk.dersler', JSON.stringify(L.slice(-500))); } catch (e) {} }
+        const koptu = !kullaniciBitirdi && gecenSn > 0;
         clearTimeout(saat); clearInterval(sayac); kaydet(); sohbet = null;
+        if (koptu) setTimeout(() => durum('Bağlantı koptu. Kullanmadığınız süre kaybolmadı; "Dersi başlat"a basıp kaldığınız yerden devam edebilirsiniz.'), 50);
         $('bas').setAttribute('aria-pressed', 'false'); $('bas').textContent = ODEV ? 'Ödeve başla' : 'Dersi başlat';
         $('sure').textContent = ''; if (!/Süre doldu/.test($('durum').textContent)) durum('Ders bitti.');
       },
@@ -409,7 +430,26 @@ if (ODEV) {
   };
   $('pSifir').onclick = () => { clearInterval(pZaman); pZaman = null; pMola = false; pKalan = 25 * 60; pYaz(); $('pBas').textContent = 'Başlat'; $('pDurum').textContent = ''; };
 }
-async function bitir() { if (sohbet) await sohbet.endSession(); }
+async function bitir() { kullaniciBitirdi = true; if (sohbet) await sohbet.endSession(); }
+// Uygulama içi tarayıcı uyarısı
+if (/FBAN|FBAV|Instagram|WhatsApp|Line\/|Telegram|TikTok|; wv\)/i.test(navigator.userAgent)) $('uygulamaUyari').hidden = false;
+// Ses testi
+$('sesTestBtn').onclick = async () => {
+  $('sesSonuc').textContent = 'Konuşun…'; let enYuksek = 0;
+  try {
+    const akis = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const ctx = new (window.AudioContext || window.webkitAudioContext)(); const an = ctx.createAnalyser(); an.fftSize = 512;
+    ctx.createMediaStreamSource(akis).connect(an); const veri = new Uint8Array(an.fftSize); const bas = Date.now();
+    const dongu = () => {
+      an.getByteTimeDomainData(veri); let t = 0; for (const v of veri) t = Math.max(t, Math.abs(v - 128));
+      enYuksek = Math.max(enYuksek, t); $('sesCubuk').style.width = Math.min(100, t / 64 * 100) + '%';
+      if (Date.now() - bas < 5000) requestAnimationFrame(dongu);
+      else { akis.getTracks().forEach(x => x.stop()); ctx.close(); $('sesCubuk').style.width = 0;
+        $('sesSonuc').textContent = enYuksek > 12 ? '✓ Sesiniz geliyor. Derse başlayabilirsiniz.' : '✗ Ses gelmedi. Mikrofonun açık olduğunu ve doğru mikrofonun seçildiğini kontrol edin.'; }
+    };
+    dongu();
+  } catch (e) { $('sesSonuc').textContent = '✗ Mikrofon izni verilmedi. Adres çubuğundaki kilit simgesinden mikrofona izin verin.'; }
+};
 $('bas').onclick = () => sohbet ? bitir() : baslat();
 window.addEventListener('pagehide', kaydet);
 try { const k = sessionStorage.getItem('ogretmenim.kod'); if (k) { $('kod').value = k; } } catch (e) {}
