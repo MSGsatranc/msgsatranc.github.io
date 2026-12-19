@@ -98,7 +98,10 @@ const DERSLER = {
   matematik: { ajan: 'agent_5101ma7nt92dfkxs831prf189bm6', ad: 'Matematik', konu: 'TYT Problemler' },
   fizik:     { ajan: 'agent_0101ma826envf1zb6fyaxpcn6vmv', ad: 'Fizik', konu: 'Hareket: hız, ivme, kuvvet' },
   kimya:     { ajan: 'agent_5501ma826h4pedpbtxth1bq8rs45', ad: 'Kimya', konu: 'Mol kavramı' },
-  biyoloji:  { ajan: 'agent_1901ma826ksrep89w7s4km11h30c', ad: 'Biyoloji', konu: 'Kalıtım: Mendel genetiği' }
+  biyoloji:  { ajan: 'agent_1901ma826ksrep89w7s4km11h30c', ad: 'Biyoloji', konu: 'Kalıtım: Mendel genetiği' },
+  edebiyat:  { ajan: 'agent_2601ma86p5m0ekhsnsnjb790qd4g', ad: 'Edebiyat', konu: 'Söz sanatları' },
+  tarih:     { ajan: 'agent_7401ma86p7fdfzd8c3nrwwxg3rhg', ad: 'Tarih', konu: 'Kurtuluş Savaşı\'na hazırlık' },
+  kpss:      { ajan: 'agent_7301ma86p9pte4fbjqcsggkzeh1r', ad: 'KPSS', konu: 'Coğrafya: Türkiye\'nin konumu' }
 };
 const SECILI = (new URLSearchParams(location.search).get('ders') || 'matematik').toLocaleLowerCase('tr');
 const DERS_BILGI = DERSLER[SECILI] || DERSLER.matematik;
@@ -205,6 +208,19 @@ const KLAVYELER = {
     'İndis ve yük': ['₂','₃','₄','₅','₆','⁺','⁻','²⁺','²⁻','³⁺'],
     'Elementler': ['H','O','C','N','Na','Cl','K','Ca','Mg','Fe','S','P','He'],
     'Birimler': ['mol','g','L','M','atm','°C','K']
+  },
+  edebiyat: {
+    'Sanatlar': ['teşbih','teşbih-i beliğ','istiare','teşhis','mübalağa','tezat','tecahül-i arif'],
+    'Öğeler': ['benzeyen:','benzetilen:','edat:','yön:','gibi','kadar','sanki'],
+    'Noktalama': ['“','”','‘','’','—','…','?','!',':',';',',','.']
+  },
+  tarih: {
+    'Olaylar': ['Mondros','Amasya Genelgesi','Erzurum Kongresi','Sivas Kongresi','Misak-ı Milli','TBMM'],
+    'Tarih': ['1918','1919','1920','Ocak','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Nisan','–','→']
+  },
+  kpss: {
+    'Coğrafya': ['°','′','K','G','D','B','enlem','boylam','·','−','+','=','→'],
+    'Saat': ['dakika','saat','.','00','4 dk','12.00']
   },
   biyoloji: {
     'Genetik': ['A','a','B','b','×','→','♀','♂','%','1/2','1/4','3/4','P','F₁','F₂'],
