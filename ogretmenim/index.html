@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>MSG Benim Öğretmenim · Deneme dersi</title>
+<style>
+  :root { --yesil:#1F3D33; --turuncu:#D9822B; --zemin:#F6F3EC; --yazi:#1B1F1D; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--zemin); color:var(--yazi); }
+  header { background:var(--yesil); color:#F4F1E8; padding:20px; }
+  header h1 { margin:0; font-size:24px; }
+  header p { margin:6px 0 0; color:#D9E3DD; font-size:15px; }
+  main { max-width:680px; margin:0 auto; padding:24px 20px 60px; }
+  .kart { background:#fff; border-radius:14px; padding:20px; margin-bottom:18px; }
+  label { display:block; font-weight:600; margin-bottom:8px; }
+  input { font-size:24px; letter-spacing:4px; padding:12px; width:100%; max-width:240px; border:2px solid #C9C2B4; border-radius:10px; }
+  button { font-size:18px; font-weight:600; padding:14px 22px; border-radius:12px; border:0; cursor:pointer; min-height:52px; }
+  .ana { background:var(--turuncu); color:var(--yazi); }
+  .ana[aria-pressed="true"] { background:var(--yesil); color:#fff; }
+  .satir { display:flex; flex-wrap:wrap; gap:12px; align-items:flex-end; }
+  #durum { font-size:17px; margin:14px 0 0; min-height:24px; }
+  #sure { font-weight:600; color:#8A4B0F; }
+  #yazi { max-height:380px; overflow-y:auto; font-size:16px; line-height:1.5; }
+  #yazi p { margin:0 0 10px; }
+  #yazi b { color:var(--yesil); }
+  .not { font-size:14px; color:#4A524E; line-height:1.5; }
+</style>
+<script src="../alti-nokta/elevenlabs-client.js"></script>
+</head>
+<body>
+<header>
+  <h1>MSG Benim Öğretmenim</h1>
+  <p>Matematik · TYT Problemler · Deneme dersi (yalnızca davetliler için)</p>
+</header>
+<main>
+  <section class="kart" id="kodKart">
+    <form id="kodForm">
+      <label for="kod">Size verilen 6 haneli davet kodu</label>
+      <div class="satir">
+        <input id="kod" inputmode="numeric" autocomplete="off" maxlength="6" pattern="[0-9]{6}" required>
+        <button class="ana" type="submit">Derse gir</button>
+      </div>
+    </form>
+    <p id="kodHata" role="alert" style="color:#9B1C1C;margin:12px 0 0"></p>
+  </section>
+
+  <section class="kart" id="dersKart" hidden>
+    <p style="margin-top:0">Düğmeye basın ve öğretmenle konuşun. Bitirmek için yine basın. Bir ders en fazla <span id="sinir">10</span> dakika sürer.</p>
+    <button class="ana" id="bas" aria-pressed="false">Dersi başlat</button>
+    <p id="durum" aria-live="polite"></p>
+    <p id="sure" aria-live="off"></p>
+  </section>
+
+  <section class="kart" id="yaziKart" hidden>
+    <h2 style="margin-top:0;font-size:18px">Konuşmanın yazısı</h2>
+    <div id="yazi"></div>
+  </section>
+
+  <p class="not">Bu sayfa deneme amaçlıdır ve yalnızca davet kodu verilen öğretmenler içindir. Hesaplamalarda hata görürseniz lütfen Mehmet Selahaddin Güleş'e bildirin.</p>
+</main>
+<script>
+const AJAN = 'agent_5101ma7nt92dfkxs831prf189bm6';
+const TUZ = 'ogretmenim-2026:';
+// Değer = [bir dersin en uzun süresi, bu cihazdaki toplam süre] dakika; 0 = sınırsız
+const DAVET = {
+  '0af99f1785b2515feedb9d19bb5768a98df0dfbe3c129367c9cf766de351b7ff': [10, 20],
+  'afe4aff87002ab3367bf5fa688187d000ac363b2be11b61d28a9c7de575666c2': [10, 20],
+  '52b8faccbac82f8c13b56a4fbaabf4379711eb404f137002910e750710757ddf': [10, 20],
+  'b4d446641c57cd935e947533b7b2d2a7d38fca0186f1829b98e756f86a2119f0': [10, 20],
+  '6f9b11e4142c1b54165017a28ad704c743594c8b639f37ed381c40e17529d0b1': [10, 20],
+  'acf17aee1ef99c18ac6d58864cd71e6f3b29a27178f35d61a68bbfe390da3742': [10, 0]
+};
+const $ = id => document.getElementById(id);
+let sohbet = null, anahtar = '', toplamDk = 0, oturumDk = 10, basladi = 0, saat = null, sayac = null;
+
+async function ozet(k) {
+  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(TUZ + k));
+  return Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, '0')).join('');
+}
+const kullanilan = a => { try { return +localStorage.getItem('ogretmenim.kullanim.' + a) || 0; } catch (e) { return 0; } };
+const kullanimEkle = (a, sn) => { try { localStorage.setItem('ogretmenim.kullanim.' + a, String(kullanilan(a) + sn)); } catch (e) {} };
+function kaydet() { if (anahtar && toplamDk && basladi) { kullanimEkle(anahtar, Math.round((Date.now() - basladi) / 1000)); } basladi = 0; }
+function kalanDk() { return toplamDk ? (toplamDk * 60 - kullanilan(anahtar)) / 60 : oturumDk; }
+function durum(m) { $('durum').textContent = m; }
+function ekle(kim, metin) {
+  $('yaziKart').hidden = false;
+  const p = document.createElement('p'); const b = document.createElement('b');
+  b.textContent = kim + ': '; p.append(b, document.createTextNode(metin));
+  $('yazi').append(p); $('yazi').scrollTop = $('yazi').scrollHeight;
+}
+
+$('kodForm').onsubmit = async e => {
+  e.preventDefault();
+  const kod = $('kod').value.replace(/\D/g, '');
+  const oz = await ozet(kod);
+  const d = DAVET[oz];
+  if (!d) { $('kodHata').textContent = 'Bu kod geçerli değil. Lütfen size verilen kodu kontrol edin.'; return; }
+  [oturumDk, toplamDk] = d; anahtar = oz.slice(0, 16);
+  if (toplamDk && kalanDk() <= 0.5) { $('kodHata').textContent = 'Bu kodun deneme süresi doldu. Teşekkür ederiz.'; return; }
+  try { sessionStorage.setItem('ogretmenim.kod', kod); } catch (e) {}
+  $('kodKart').hidden = true; $('dersKart').hidden = false;
+  $('sinir').textContent = Math.floor(Math.min(oturumDk, kalanDk()));
+  $('bas').focus();
+};
+
+async function baslat() {
+  const dk = Math.min(oturumDk, kalanDk());
+  if (dk <= 0.5) { durum('Bu kodun deneme süresi doldu. Teşekkür ederiz.'); return; }
+  durum('Bağlanıyor…');
+  try { await navigator.mediaDevices.getUserMedia({ audio: true }); }
+  catch (e) { durum('Mikrofon izni verilmedi. Tarayıcının adres çubuğundaki kilit simgesinden mikrofona izin verin.'); return; }
+  try {
+    sohbet = await ElevenLabsClient.Conversation.startSession({
+      agentId: AJAN, connectionType: 'webrtc',
+      onConnect: () => {
+        basladi = Date.now();
+        $('bas').setAttribute('aria-pressed', 'true'); $('bas').textContent = 'Dersi bitir';
+        durum('Bağlandı. Öğretmen konuşuyor, sonra siz konuşabilirsiniz.');
+        clearTimeout(saat); saat = setTimeout(() => bitir().then(() => durum('Süre doldu. Teşekkür ederiz.')), dk * 60000);
+        clearInterval(sayac); sayac = setInterval(() => {
+          const k = Math.max(0, dk * 60 - (Date.now() - basladi) / 1000);
+          $('sure').textContent = 'Kalan süre: ' + Math.floor(k / 60) + ' dk ' + String(Math.floor(k % 60)).padStart(2, '0') + ' sn';
+        }, 1000);
+      },
+      onDisconnect: () => {
+        clearTimeout(saat); clearInterval(sayac); kaydet(); sohbet = null;
+        $('bas').setAttribute('aria-pressed', 'false'); $('bas').textContent = 'Dersi başlat';
+        $('sure').textContent = ''; if (!/Süre doldu/.test($('durum').textContent)) durum('Ders bitti.');
+      },
+      onModeChange: ({ mode }) => durum(mode === 'speaking' ? 'Öğretmen konuşuyor…' : 'Sizi dinliyor…'),
+      onMessage: ({ source, message }) => ekle(source === 'user' ? 'Siz' : 'Öğretmen', message),
+      onError: m => { durum('Bir sorun oldu, lütfen tekrar deneyin.'); console.error(m); }
+    });
+  } catch (e) { durum('Bağlanamadı. Günlük deneme sınırı dolmuş olabilir; lütfen daha sonra tekrar deneyin.'); console.error(e); }
+}
+async function bitir() { if (sohbet) await sohbet.endSession(); }
+$('bas').onclick = () => sohbet ? bitir() : baslat();
+window.addEventListener('pagehide', kaydet);
+try { const k = sessionStorage.getItem('ogretmenim.kod'); if (k) { $('kod').value = k; } } catch (e) {}
+</script>
+</body>
+</html>
