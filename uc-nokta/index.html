@@ -323,7 +323,13 @@ const METIN = {
 const KONUSMA_DILI = { tr: 'tr-TR', en: 'en-US', es: 'es-ES', de: 'de-DE', ar: 'ar-SA', fr: 'fr-FR' };
 let dil = 'tr';
 try { const k = localStorage.getItem('ucnokta.dil'); if (METIN[k]) dil = k; } catch (e) {}
-const t = k => (METIN[dil] && METIN[dil][k]) || METIN.tr[k] || '';
+// Bağlantıdaki dil (?dil=en veya ?lang=en) her şeyden önce gelir
+try {
+  const q = new URLSearchParams(location.search);
+  const k = (q.get('dil') || q.get('lang') || '').toLowerCase().slice(0, 2);
+  if (METIN[k]) { dil = k; try { localStorage.setItem('ucnokta.dil', dil); } catch (e) {} }
+} catch (e) {}
+const t =k => (METIN[dil] && METIN[dil][k]) || METIN.tr[k] || '';
 function dilUygula() {
   document.documentElement.lang = dil;
   document.documentElement.dir = dil === 'ar' ? 'rtl' : 'ltr';
