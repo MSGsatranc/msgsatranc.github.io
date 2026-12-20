@@ -38,6 +38,8 @@
   .durumBtn { font-size:14px; min-height:36px; padding:6px 10px; }
   .durumBtn[data-d="0"] { background:#F1ECE1; } .durumBtn[data-d="1"] { background:#FCE3B5; } .durumBtn[data-d="2"] { background:#BFE6CC; }
   .hafta { display:grid; grid-template-columns:repeat(7,minmax(110px,1fr)); gap:8px; overflow-x:auto; }
+  .izgara > div { min-width:0; } .izgara input, .izgara select { width:100%; max-width:100%; box-sizing:border-box; }
+  @media (max-width:640px) { .hafta { grid-template-columns:1fr; overflow-x:visible; } .hafta > * { min-height:0 !important; } }
   .gun { background:var(--acik); border-radius:10px; padding:8px; min-height:120px; }
   .gun h4 { margin:0 0 6px; font-size:14px; }
   .gun.bugun { outline:3px solid var(--turuncu); }
@@ -73,7 +75,7 @@
     <div><label for="sinav">Hazırlandığım sınav</label>
       <select id="sinav"><option value="LGS">LGS (8. sınıf)</option><option value="TYT">TYT (lise)</option><option value="KPSS">KPSS</option></select></div>
     <div><label for="sinavTarih">Sınav tarihi</label><input id="sinavTarih" type="date"></div>
-    <div style="grid-column:span 2;min-width:0"><label for="hedef">Hedefim (okul, bölüm ya da puan)</label><input id="hedef" maxlength="80" placeholder="örnek: Fen lisesi / 400 puan"></div>
+    <div style="grid-column:1/-1;min-width:0"><label for="hedef">Hedefim (okul, bölüm ya da puan)</label><input id="hedef" maxlength="80" placeholder="örnek: Fen lisesi / 400 puan"></div>
   </div>
   <p class="not">Sınav tarihini resmî duyurudan (MEB, ÖSYM) kontrol ederek girin.</p>
 </section>
@@ -128,7 +130,7 @@
     <p><button class="koyu" type="submit">Denemeyi kaydet</button></p>
   </form>
   <svg id="grafik" viewBox="0 0 600 220" role="img" aria-label="Deneme netleri grafiği" style="width:100%;height:auto;background:var(--acik);border-radius:10px"></svg>
-  <table id="denemeTablo" style="margin-top:10px"></table>
+  <div style="overflow-x:auto;max-width:100%"><table id="denemeTablo" style="margin-top:10px"></table></div>
 </section>
 
 <section class="kart" aria-labelledby="gecB">
@@ -265,13 +267,15 @@ $('denemeForm').onsubmit = e => {
 const toplam = d => Object.values(d.netler).reduce((a, b) => a + b, 0);
 function denemeCiz() {
   const L = denemeler.filter(d => d.sinav === profil.sinav), svg = $('grafik'), max = S().deneme.reduce((a, b) => a + b[1], 0);
-  let h = '<text x="12" y="20" font-size="13" fill="#4A524E">Toplam net (en çok ' + max + ')</text>';
+  const W = (svg.clientWidth || 600) < 500 ? 360 : 600, H = 220, sag = W - 20, gen = W - 80;
+  svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+  let h = '<text x="12" y="22" font-size="15" fill="#4A524E">Toplam net (en çok ' + max + ')</text>';
   if (L.length) {
-    const x = i => 40 + (L.length === 1 ? 260 : i * 520 / (L.length - 1)), y = v => 200 - Math.max(0, v) / max * 170;
-    [0, .5, 1].forEach(o => h += '<line x1="36" x2="580" y1="' + y(max * o) + '" y2="' + y(max * o) + '" stroke="#D5DED8"/><text x="4" y="' + (y(max * o) + 4) + '" font-size="11" fill="#6A726E">' + Math.round(max * o) + '</text>');
+    const x = i => 50 + (L.length === 1 ? gen / 2 : i * gen / (L.length - 1)), y = v => 200 - Math.max(0, v) / max * 160;
+    [0, .5, 1].forEach(o => h += '<line x1="40" x2="' + sag + '" y1="' + y(max * o) + '" y2="' + y(max * o) + '" stroke="#D5DED8"/><text x="4" y="' + (y(max * o) + 5) + '" font-size="14" fill="#6A726E">' + Math.round(max * o) + '</text>');
     h += '<polyline fill="none" stroke="#2E7D5B" stroke-width="3" points="' + L.map((d, i) => x(i) + ',' + y(toplam(d))).join(' ') + '"/>';
-    L.forEach((d, i) => h += '<circle cx="' + x(i) + '" cy="' + y(toplam(d)) + '" r="5" fill="#D9822B"><title>' + d.tarih + ': ' + toplam(d).toFixed(2) + '</title></circle><text x="' + x(i) + '" y="' + (y(toplam(d)) - 10) + '" font-size="12" text-anchor="middle">' + toplam(d).toFixed(1) + '</text>');
-  } else h += '<text x="300" y="115" font-size="15" text-anchor="middle" fill="#6A726E">Deneme ekledikçe grafiğin burada çizilecek.</text>';
+    L.forEach((d, i) => h += '<circle cx="' + x(i) + '" cy="' + y(toplam(d)) + '" r="6" fill="#D9822B"><title>' + d.tarih + ': ' + toplam(d).toFixed(2) + '</title></circle><text x="' + x(i) + '" y="' + (y(toplam(d)) - 12) + '" font-size="15" font-weight="700" text-anchor="middle">' + toplam(d).toFixed(1) + '</text>')
+  } else h += '<text x="' + W / 2 + '" y="115" font-size="16" text-anchor="middle" fill="#6A726E">Deneme ekledikçe grafiğin burada çizilecek.</text>';
   svg.innerHTML = h;
   const bas = S().deneme.map(x => x[0]);
   $('denemeTablo').innerHTML = L.length ? '<tr><th>Tarih</th>' + bas.map(b => '<th>' + b + '</th>').join('') + '<th>Toplam</th><th></th></tr>' +
@@ -370,6 +374,7 @@ $('kodForm').onsubmit = async e => {
   } catch (e) { durum('Bağlanamadı. Günlük sınır dolmuş olabilir; lütfen daha sonra tekrar deneyin.'); console.error(e); }
 };
 window.addEventListener('pagehide', kaydet);
+window.addEventListener('resize', () => { clearTimeout(window.__rz); window.__rz = setTimeout(denemeCiz, 200); });
 </script>
 </body>
 </html>
