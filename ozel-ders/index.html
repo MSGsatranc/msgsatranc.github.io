@@ -27,7 +27,7 @@
 .ogr label:has(input:focus-visible){outline:4px solid #e4573d;outline-offset:3px}
 .ders{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,340px);gap:20px;align-items:start}
 @media(max-width:760px){.ders{grid-template-columns:1fr}}
-.dt{position:relative;width:100%;max-width:560px;aspect-ratio:1;margin:0 auto;touch-action:none;user-select:none}
+.dt{position:relative;width:100%;max-width:min(720px,calc(100vh - 140px));aspect-ratio:1;margin:0 auto;touch-action:none;user-select:none}
 .dt-tahta{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);width:100%;height:100%;border:6px solid #3b2414;border-radius:6px;overflow:hidden;box-shadow:0 8px 24px rgba(43,29,16,.25);box-sizing:border-box}
 .dt-kare{position:relative;display:grid;place-items:center}
 .dt-kare.acik{background:#e8c99a linear-gradient(100deg,rgba(255,255,255,.10) 0 18%,rgba(160,110,50,.07) 18% 21%,rgba(255,255,255,.06) 21% 55%,rgba(160,110,50,.06) 55% 58%,rgba(255,255,255,.08) 58%)}.dt-kare.koyu{background:#6e4326 linear-gradient(97deg,rgba(255,255,255,.05) 0 22%,rgba(0,0,0,.10) 22% 26%,rgba(255,255,255,.03) 26% 61%,rgba(0,0,0,.08) 61% 64%,rgba(255,255,255,.04) 64%)}
@@ -97,6 +97,11 @@ body.buyuk #altyazi{font-size:30px}
 .eg-sertifika button.kap{background:#fff;color:#1f6b3a;border:2px solid #1f6b3a}
 @media print{body.eg-yaz>*:not(#egSertifika){display:none!important}body.eg-yaz #egSertifika{position:static;background:none}body.eg-yaz .eg-sertifika .dug{display:none}}
 @media (prefers-reduced-motion: reduce){.eg-yildiz,.eg-iz,.eg-karakter img{animation:none!important}}
+#tahtaCerceve.tam{position:fixed;inset:0;z-index:9000;background:#2b1d10;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px;box-sizing:border-box}
+#tahtaCerceve.tam .dt{max-width:none;width:min(96vw,calc(100vh - 80px));width:min(96vw,calc(100dvh - 80px))}
+#tahtaCerceve:fullscreen{background:#2b1d10;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#tahtaCerceve:fullscreen .dt{max-width:none;width:min(96vw,calc(100vh - 80px))}
+#tahtaCerceve.tam .gezinti button,#tahtaCerceve:fullscreen .gezinti button{font-size:18px!important}
 </style></head><body>
 <header><div class="ic"><a class="logo" href="../"><img src="../gorseller/logo/kalpli-at.svg" alt="" width="36" height="36">MSGsatranc.com</a><a class="geri" href="../#ozelders">← Ana sayfa</a></div></header>
 <div class="bas"><div class="ic"><p class="ust">Özel ders · deneme</p><h1 style="margin-bottom:0">Elif ile Can'ın Satranç Okulu</h1><p class="ai">yapay zekâ destekli</p><p style="margin:0">Sesli, birebir, yaklaşık 20 dakikalık ders. Öğretmen seninle konuşur, seviyeni ölçer ve sana göre bir konu anlatır.</p></div></div>
@@ -128,11 +133,12 @@ body.buyuk #altyazi{font-size:30px}
 <section class="kart">
 <div class="ders">
 <div>
-<div class="dt" id="tahta"></div>
+<div id="tahtaCerceve"><div class="dt" id="tahta"></div>
 <div class="gezinti" role="group" aria-label="Konumu geri al ya da ileri al" style="display:flex;gap:8px;justify-content:center;margin:8px 0">
 <button type="button" id="geriBtn" aria-label="Bir hamle geri" style="min-height:40px;padding:6px 16px;border-radius:999px;border:1px solid #d8c9b0;background:#fff;font:700 16px Nunito,sans-serif;cursor:pointer">◀ Geri</button>
+<button type="button" id="tamEkranBtn" aria-label="Tahtayı tam ekran yap" style="min-height:40px;padding:6px 16px;border-radius:999px;border:0;background:#1f6b3a;color:#fff;font:700 16px Nunito,sans-serif;cursor:pointer">⛶ Tam ekran</button>
 <button type="button" id="ileriBtn" aria-label="Bir hamle ileri" style="min-height:40px;padding:6px 16px;border-radius:999px;border:1px solid #d8c9b0;background:#fff;font:700 16px Nunito,sans-serif;cursor:pointer">İleri ▶</button>
-</div>
+</div></div>
 <div class="eg-panel" id="egPanel" hidden aria-live="polite"></div>
 <div id="altyazi" aria-live="polite" aria-label="Altyazı">Altyazı burada görünecek.</div>
 </div>
@@ -246,6 +252,17 @@ window.__ozel = { tahta, araclar };
 const gezBildir = (m) => { try { if (sohbet) sohbet.sendContextualUpdate('[Tahta] Öğrenci konumu ' + m + ' ' + tahta.ozet()); } catch (e) {} };
 const gezDugme = () => { $('geriBtn').disabled = !tahta.gecmis.length; $('ileriBtn').disabled = !tahta.ileri.length; $('geriBtn').style.opacity = tahta.gecmis.length ? 1 : .45; $('ileriBtn').style.opacity = tahta.ileri.length ? 1 : .45; };
 tahta._gezinti = gezDugme; gezDugme();
+const cerceve = $('tahtaCerceve');
+const tamMi = () => document.fullscreenElement === cerceve || cerceve.classList.contains('tam');
+const tamYaz = () => { $('tamEkranBtn').textContent = tamMi() ? '✕ Küçült' : '⛶ Tam ekran'; };
+$('tamEkranBtn').onclick = async () => {
+  if (tamMi()) { if (document.fullscreenElement) await document.exitFullscreen().catch(() => {}); cerceve.classList.remove('tam'); document.body.style.overflow = ''; }
+  else if (cerceve.requestFullscreen && !/iPhone|iPad/i.test(navigator.userAgent)) { try { await cerceve.requestFullscreen(); } catch (e) { cerceve.classList.add('tam'); document.body.style.overflow = 'hidden'; } }
+  else { cerceve.classList.add('tam'); document.body.style.overflow = 'hidden'; }
+  tamYaz(); setTimeout(() => tahta.okCizim(), 50);
+};
+document.addEventListener('fullscreenchange', tamYaz);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && cerceve.classList.contains('tam')) $('tamEkranBtn').click(); });
 $('geriBtn').onclick = () => { if (tahta.gecmis.length) { tahta.geriAl(1); gezBildir('bir hamle geri aldı.'); } };
 $('ileriBtn').onclick = () => { if (tahta.ileri.length) { tahta.ileriAl(1); gezBildir('bir hamle ileri aldı.'); } };
 let tekerBekle = 0;
