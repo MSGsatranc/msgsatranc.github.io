@@ -36,8 +36,9 @@
   #tahta.siliniyor #satirlar { transition:opacity .6s; opacity:0; }
   .yazAlani { background:#fff; border-radius:0 0 14px 14px; padding:14px; }
   .yazAlani input { font-size:22px; letter-spacing:0; max-width:none; width:100%; font-family:"Caveat",cursive; }
-  .klavye { display:grid; grid-template-columns:repeat(auto-fill,minmax(52px,1fr)); gap:6px; margin:10px 0; }
-  .klavye button { font-size:20px; padding:8px 0; min-height:46px; background:#EEF5F1; color:#1B1F1D; border:1px solid #C9D7CF; font-weight:600; }
+  .klavye { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0; }
+  .klavye button { flex:1 0 auto; min-width:52px; font-size:20px; padding:8px 10px; min-height:46px; line-height:1.25; white-space:normal; overflow-wrap:anywhere; background:#EEF5F1; color:#1B1F1D; border:1px solid #C9D7CF; font-weight:600; }
+  .klavye button.uzun { font-size:16px; padding:8px 14px; max-width:100%; }
   .sekmeler { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
   .sekmeler button { font-size:15px; padding:8px 12px; min-height:40px; background:#F1ECE1; }
   .sekmeler button[aria-pressed="true"] { background:#1F3D33; color:#fff; }
@@ -334,7 +335,7 @@ const KLAVYE = KLAVYELER[DERS] || KLAVYELER.matematik;
 function tusEkle(k) { const i = $('ogrSatir'); const s = i.selectionStart ?? i.value.length; i.value = i.value.slice(0, s) + k + i.value.slice(i.selectionEnd ?? s); i.focus(); i.selectionStart = i.selectionEnd = s + k.length; }
 function grupGoster(ad) {
   $('klavye').innerHTML = '';
-  KLAVYE[ad].forEach(k => { const b = document.createElement('button'); b.type = 'button'; b.textContent = k; b.setAttribute('aria-label', SESLI[k] || k); b.onclick = () => tusEkle(k); $('klavye').append(b); });
+  KLAVYE[ad].forEach(k => { const b = document.createElement('button'); b.type = 'button'; b.textContent = k; if (k.length > 3) b.classList.add('uzun'); b.setAttribute('aria-label', SESLI[k] || k); b.onclick = () => tusEkle(k); $('klavye').append(b); });
   document.querySelectorAll('#klavyeSekme button').forEach(b => b.setAttribute('aria-pressed', String(b.textContent === ad)));
 }
 Object.keys(KLAVYE).forEach(ad => { const b = document.createElement('button'); b.type = 'button'; b.textContent = ad; b.onclick = () => grupGoster(ad); $('klavyeSekme').append(b); });
