@@ -242,7 +242,7 @@ function goster(k) {
   oy.slice(0, 50).forEach(o => {
     const r = el('tr'), rn = el('td'); rn.append(el('span', null, 'rozet ' + o.r)); rn.title = o.r === 'b' ? 'Beyaz' : 'Siyah';
     const sn = o.p === 1 ? ['Kazandı', 'g'] : o.p === 0 ? ['Kaybetti', 'm'] : ['Berabere', 'd'];
-    const lk = el('td'); if (/^https:\/\/lichess\.org\//.test(o.u || '')) { const a = el('a', 'İzle', 'dugme'); a.href = o.u; a.target = '_blank'; a.rel = 'noopener'; a.setAttribute('aria-label', 'Oyunu izle'); a.onclick = ev => { const id = (o.u.match(/lichess\.org\/([A-Za-z0-9]{8})/) || [])[1]; if (!id) return; ev.preventDefault(); oyunIzle(id, o.u, /\/black/.test(o.u)); }; lk.append(a); }
+    const lk = el('td'); if (/^https:\/\/lichess\.org\//.test(o.u || '')) { const a = el('a', 'İzle', 'dugme'); a.href = o.u; a.target = '_blank'; a.rel = 'noopener'; a.setAttribute('aria-label', 'Oyunu izle'); a.onclick = ev => { const m = o.u.match(/\/([A-Za-z0-9]{8})\/([A-Za-z0-9]{8})\/?$/); if (!m) return; ev.preventDefault(); oyunIzle(m[1], m[2], o.u, o.r === 's'); }; lk.append(a); }
     r.append(el('td', tarih(o.t), 'n'), el('td', o.e), rn, el('td', o.k), el('td', sn[0], 'sonuc ' + sn[1]), el('td', trAd(aile(o.a)) || o.c || ''), lk);
     tb.append(r);
   });
@@ -270,10 +270,10 @@ fetch('veri/oyuncular.json', { cache: 'no-cache' }).then(r => r.json()).then(d =
 }
 
 // Oyunu sayfanın içinde, ekrana sığan bir pencerede izlet (Lichess gömülü tahta)
-function oyunIzle(id, url, siyah) {
+function oyunIzle(tur, id, url, siyah) {
   const p = document.createElement('div'); p.className = 'izlePerde'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-modal', 'true'); p.setAttribute('aria-label', 'Oyunu izle');
-  p.innerHTML = '<div class="izleKutu"><iframe title="Oyun" src="https://lichess.org/embed/game/' + id + (siyah ? '/black' : '') + '?theme=brown&bg=light" allowtransparency="true" frameborder="0"></iframe>' +
-    '<div class="izleAlt"><a class="dugme" href="' + url + '" target="_blank" rel="noopener">Lichess’te aç ↗</a> <button type="button" class="dugme sari izleKapat">✕ Kapat</button></div></div>';
+  p.innerHTML = '<div class="izleKutu"><iframe title="Oyun" src="https://lichess.org/study/embed/' + tur + '/' + id + '?theme=brown&bg=light' + (siyah ? '&orientation=black' : '') + '" allowtransparency="true" frameborder="0"></iframe>' +
+    '<div class="izleAlt"><a class="dugme sari" href="../../analiz/#lichess=' + tur + '/' + id + '">🗣️ Koçla incele</a> <a class="dugme" href="' + url + '" target="_blank" rel="noopener">Lichess’te aç ↗</a> <button type="button" class="dugme izleKapat" style="background:#6b5a48">✕ Kapat</button></div></div>';
   const kapat = () => { p.remove(); document.body.style.overflow = ''; document.removeEventListener('keydown', esc); };
   const esc = e => { if (e.key === 'Escape') kapat(); };
   p.addEventListener('click', e => { if (e.target === p) kapat(); });
