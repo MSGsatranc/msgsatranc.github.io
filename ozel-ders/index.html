@@ -152,6 +152,7 @@ body.buyuk #altyazi{font-size:30px}
 <script src="../ortak/sayac.js"></script>
 <script type="module">
 import { DersTahtasi } from './ders-tahtasi.js';
+import { tehditRaporu, enIyiHamle, hamleDegerlendir } from './motor.js';
 import { Ses, Karakter, kutla, yurut, MiniOyun, bulmacaVer, sertifika, parcaOynat } from './eglence.js';
 const OGR = [{"v": "qe9pmliafciAKKZKKhNq", "h": 1.0, "n": "Elif", "f": "Merhaba! Ben Elif. Bugün seninle satranç çalışacağız. Önce tanışalım: adın ne ve kaç yaşındasın?"}, {"v": "wRfRD9nLN4QfAuuFAyqY", "h": 1.0, "n": "Can", "f": "Selam! Ben Can. Elif'le birlikte satranç öğreniyorum, şimdi de seninle çalışacağız. Adın ne, kaç yaşındasın?"}, {"v": "pDx8Z50wrzWlatwIixrm", "h": 1.05, "n": "Zıpzıp Tavşan", "f": "Zıp zıp! Merhaba, ben Zıpzıp Tavşan! Hadi hemen tanışalım: adın ne, kaç yaşındasın?"}, {"v": "sJ0xHHPzz1LOio4QNlB0", "h": 1.0, "n": "Satranç Perisi", "f": "Tiling tiling! Merhaba, ben Satranç Perisi! Sihirli değneğimle seni satranç dünyasına götüreceğim. Adın ne, kaç yaşındasın?"}, {"v": "DiI1HGz0OtLfDH3aM4tZ", "h": 0.95, "n": "Bilge Baykuş", "f": "Hu huuu! Merhaba, ben Bilge Baykuş. Satrancın sırlarını birlikte keşfedeceğiz. Adın ne, kaç yaşındasın?"}, {"v": "SzZQNegufmCDR5ddzTaO", "h": 0.8, "n": "Kaplumbağa Dede", "f": "Merhaba evladım, ben Kaplumbağa Dede. Acele etmeyiz, her şeyi yavaş yavaş öğreniriz. Adın ne, kaç yaşındasın?"}, {"v": "xtPlXcRNvdlUVw2QsITM", "h": 1.0, "n": "Kaptan Kale", "f": "Merhaba! Ben Kaptan Kale. Tahtada dümdüz giderim, sen de benimle dosdoğru öğreneceksin! Adın ne, kaç yaşındasın?"}];
 const AJAN = 'agent_7201ma1g1ytyfds842a82s1qeg7d';
@@ -224,6 +225,9 @@ const araclar = {
   ok_ciz: ({ oklar, renk }) => { tahta.okCiz(oklar, renk); return 'Çizildi.'; },
   tas_oynat: ({ nereden, nereye }) => tahta.ogretmenOynat(nereden, nereye),
   tahtayi_oku: () => tahta.ozet(),
+  tehditleri_goster: ({ renk, isaretle }) => tehditRaporu(tahta, renk || 'beyaz', isaretle !== false),
+  motor_en_iyi: ({ ok_ciz }) => enIyiHamle(tahta, ok_ciz !== false),
+  hamle_puanla: ({ nereden, nereye }) => hamleDegerlendir(tahta, nereden, nereye),
   bolum_izlet: ({ bolum, baslangic_saniye, bitis_saniye }) => bolumAc(Number(bolum), baslangic_saniye, bitis_saniye),
   kutla: ({ tur }) => kutla(tur || 'dogru', { kok: $('tahta'), karakter }),
   mini_oyun: ({ oyun, sure, tas, baslangic, yildiz_sayisi }) => oyun === 'yildiz_topla' ? mini.yildizTopla(tas, baslangic, yildiz_sayisi) : mini.kareBul(sure),
@@ -231,6 +235,7 @@ const araclar = {
   sertifika_ver: ({ ad, basamak }) => sertifika(ad, basamak, ogr().n),
   yildiz_yak: ({ basamak }) => { const r = basamakTamam(basamak); kutla('yildiz', { kok: $('tahta'), karakter }); return r + ' Ekranda yıldız kutlaması yapıldı.'; }
 };
+window.__ozel = { tahta, araclar };
 async function baslat() {
   durum('Bağlanıyor…');
   const isitme = $('isitme').checked;
