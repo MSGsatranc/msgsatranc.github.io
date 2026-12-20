@@ -16,5 +16,5 @@ Yukarıdaki "tüm hakları saklıdır" notu bu dosyaları kapsamaz.
 - alti-nokta/chess.js: chess.js, Jeff Hlywa (BSD 2 maddeli lisans) — alti-nokta/lisanslar/chess.js-BSD-2.txt
 - alti-nokta/elevenlabs-client.js: ElevenLabs istemci kütüphanesi (MIT) — alti-nokta/lisanslar/elevenlabs-client-MIT.txt
 - gorseller/taslar/*.svg: Merida taş takımı, Armando Hernandez Marroquin (GNU GPL 2.0 veya sonrası),
-  kaynak: https://github.com/lichess-org/lila/tree/master/public/piece/merida — şah ve fildeki haç
-  işaretleri kaldırıldı (şahın tepesine top, file çizgi kondu). Lisans: https://www.gnu.org/licenses/gpl-2.0.txt
+  kaynak: https://github.com/lichess-org/lila/tree/master/public/piece/merida — şah özgün hâliyle (Staunton,
+  tepesinde haç); fildeki artı işareti Staunton'daki gibi eğik çentiğe çevrildi. Lisans: https://www.gnu.org/licenses/gpl-2.0.txt

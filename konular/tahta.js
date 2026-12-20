@@ -1,4 +1,4 @@
-/* MSG Satranç: diyagram çizici. Taşlar Merida (Fritz tarzı); şahın ve filin üstünde haç yok. */
+/* MSG Satranç: diyagram çizici. Taşlar Merida (Fritz tarzı); Staunton: şahın tepesinde haç, filde eğik çentik. */
 (function(){
 const BASE=(document.currentScript&&document.currentScript.src)?new URL('../gorseller/taslar/',document.currentScript.src).href:'/gorseller/taslar/';
 const TAS=p=>'<img class="tasimg" alt="" draggable="false" src="'+BASE+(p===p.toUpperCase()?'w':'b')+p.toUpperCase()+'.svg">';
