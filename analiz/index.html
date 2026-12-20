@@ -253,6 +253,8 @@ function git(i) { varyant = null; goster = Math.max(0, Math.min(oyun.sanlar.leng
 $('ilk').onclick = () => git(0); $('geri').onclick = () => git(goster - 1); $('ileri').onclick = () => git(goster + 1); $('son').onclick = () => git(oyun.sanlar.length);
 $('cevir').onclick = () => { cevrik = !cevrik; ciz(); }; $('isaretSil').onclick = () => { isaretler = []; ciz(); }; $('anaOyun').onclick = () => git(goster);
 document.addEventListener('keydown', e => { if (/INPUT|TEXTAREA/.test(document.activeElement.tagName)) return; if (e.key === 'ArrowLeft') git(goster - 1); if (e.key === 'ArrowRight') git(goster + 1); });
+let tekerZaman = 0;
+document.querySelector('.tahtaKutu, #tahta')?.addEventListener('wheel', e => { e.preventDefault(); const t = Date.now(); if (t - tekerZaman < 150) return; tekerZaman = t; git(goster + (e.deltaY > 0 ? 1 : -1)); }, { passive: false });
 
 function oyunKur(c) { oyun = c; analiz = []; varyant = null; isaretler = []; goster = c.sanlar.length; listeCiz(); }
 async function yukle(metin) {

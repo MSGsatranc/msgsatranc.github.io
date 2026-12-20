@@ -14,12 +14,29 @@ export class DersTahtasi {
   constructor(kok, { hamleBildir } = {}) {
     this.kok = kok; this.hamleBildir = hamleBildir || (() => {});
     this.tas = {}; this.sira = 'w'; this.oynanir = false; this.sec = null;
-    this.vurgu = {}; this.oklar = []; this.yildizlar = new Set(); this.oyunTik = null; this.yildizHamle = null; this.sonrasi = null;
+    this.gecmis = []; this.ileri = []; this.vurgu = {}; this.oklar = []; this.yildizlar = new Set(); this.oyunTik = null; this.yildizHamle = null; this.sonrasi = null;
     kok.innerHTML = '<div class="dt-tahta" role="grid" aria-label="Ders tahtası"></div><svg class="dt-ok" viewBox="0 0 800 800" aria-hidden="true"><defs>' +
       Object.entries(OK).map(([k, c]) => `<marker id="uc-${k}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${c}"/></marker>`).join('') +
       '</defs></svg><img class="dt-hayalet" alt="" hidden>';
     this.izgara = kok.querySelector('.dt-tahta'); this.svg = kok.querySelector('.dt-ok'); this.hay = kok.querySelector('.dt-hayalet');
     this._olaylar(); this.kur('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR', 'w', false);
+  }
+
+  /* ---------- geri al / ileri al ---------- */
+  _anlik() { return { tas: JSON.parse(JSON.stringify(this.tas)), sira: this.sira, oynanir: this.oynanir }; }
+  _kaydet() { if (Object.keys(this.tas).length) { this.gecmis.push(this._anlik()); if (this.gecmis.length > 200) this.gecmis.shift(); } this.ileri = []; }
+  _yukle(a) { this.tas = a.tas; this.sira = a.sira; this.oynanir = a.oynanir; this.sec = null; this.vurgu = {}; this.oklar = []; this.ciz(); }
+  geriAl(adim = 1) {
+    let n = 0; adim = Math.max(1, Math.min(50, Number(adim) || 1));
+    while (n < adim && this.gecmis.length) { this.ileri.push(this._anlik()); this._yukle(this.gecmis.pop()); n++; }
+    this._gezinti && this._gezinti();
+    return n ? n + ' adım geri alındı. ' + this.ozet() : 'Geri alınacak hamle yok.';
+  }
+  ileriAl(adim = 1) {
+    let n = 0; adim = Math.max(1, Math.min(50, Number(adim) || 1));
+    while (n < adim && this.ileri.length) { this.gecmis.push(this._anlik()); this._yukle(this.ileri.pop()); n++; }
+    this._gezinti && this._gezinti();
+    return n ? n + ' adım ileri gidildi. ' + this.ozet() : 'İleride hamle yok.';
   }
 
   /* ---------- öğretmenin araçları ---------- */
@@ -28,6 +45,7 @@ export class DersTahtasi {
     const satirlar = yer.split('/');
     if (satirlar.length !== 8) throw new Error('FEN 8 sıra olmalı.');
     const tas = {};
+    const onceki = this.tas && Object.keys(this.tas).length ? this._anlik() : null;
     for (let i = 0; i < 8; i++) {
       let f = 0;
       for (const ch of satirlar[i]) {
@@ -37,6 +55,7 @@ export class DersTahtasi {
       }
       if (f !== 8) throw new Error((8 - i) + '. sıra 8 kare değil.');
     }
+    if (onceki) { this.gecmis.push(onceki); this.ileri = []; }
     this.tas = tas; this.sira = sira === 'b' || sira === 'siyah' ? 'b' : 'w'; this.oynanir = !!oynanir;
     this.sec = null; this.vurgu = {}; this.oklar = []; this.ciz();
     return this.ozet();
@@ -100,12 +119,13 @@ export class DersTahtasi {
     if (!t) return { ok: false, neden: a + ' karesinde taş yok.' };
     if (!this.gidisler(a).includes(b)) return { ok: false, neden: RENK_AD[t.c] + ' ' + AD[t.t] + ' ' + a + ' karesinden ' + b + ' karesine kurallara göre gidemez.' };
     const alinan = this.tas[b];
+    this._kaydet();
     delete this.tas[a]; this.tas[b] = t;
     let ek = '';
     if (t.t === 'p' && (b[1] === '8' || b[1] === '1')) { t.t = 'q'; ek = ' Piyon son sıraya ulaştı ve vezir oldu.'; }
     this.sira = t.c === 'w' ? 'b' : 'w'; this.sec = null; this.oklar = [];
     this.vurgu = { [a]: VURGU.sari, [b]: VURGU.sari };
-    this.ciz(); if (this.sonrasi) try { this.sonrasi(a, b); } catch (e) {}
+    this.ciz(); this._gezinti && this._gezinti(); if (this.sonrasi) try { this.sonrasi(a, b); } catch (e) {}
     const soz = RENK_AD[t.c] + ' ' + AD[t.t === 'q' && ek ? 'p' : t.t] + ' ' + a + ' karesinden ' + b + ' karesine gitti' + (alinan ? ' ve ' + RENK_AD[alinan.c] + ' ' + AD[alinan.t] + ' taşını aldı' : '') + '.' + ek;
     return { ok: true, soz };
   }

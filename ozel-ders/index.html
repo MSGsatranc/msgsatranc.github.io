@@ -129,6 +129,10 @@ body.buyuk #altyazi{font-size:30px}
 <div class="ders">
 <div>
 <div class="dt" id="tahta"></div>
+<div class="gezinti" role="group" aria-label="Konumu geri al ya da ileri al" style="display:flex;gap:8px;justify-content:center;margin:8px 0">
+<button type="button" id="geriBtn" aria-label="Bir hamle geri" style="min-height:40px;padding:6px 16px;border-radius:999px;border:1px solid #d8c9b0;background:#fff;font:700 16px Nunito,sans-serif;cursor:pointer">◀ Geri</button>
+<button type="button" id="ileriBtn" aria-label="Bir hamle ileri" style="min-height:40px;padding:6px 16px;border-radius:999px;border:1px solid #d8c9b0;background:#fff;font:700 16px Nunito,sans-serif;cursor:pointer">İleri ▶</button>
+</div>
 <div class="eg-panel" id="egPanel" hidden aria-live="polite"></div>
 <div id="altyazi" aria-live="polite" aria-label="Altyazı">Altyazı burada görünecek.</div>
 </div>
@@ -225,6 +229,8 @@ const araclar = {
   ok_ciz: ({ oklar, renk }) => { tahta.okCiz(oklar, renk); return 'Çizildi.'; },
   tas_oynat: ({ nereden, nereye }) => tahta.ogretmenOynat(nereden, nereye),
   tahtayi_oku: () => tahta.ozet(),
+  geri_al: ({ adim }) => tahta.geriAl(adim || 1),
+  ileri_al: ({ adim }) => tahta.ileriAl(adim || 1),
   tehditleri_goster: ({ renk, isaretle }) => tehditRaporu(tahta, renk || 'beyaz', isaretle !== false),
   motor_en_iyi: ({ ok_ciz }) => enIyiHamle(tahta, ok_ciz !== false),
   hamle_puanla: ({ nereden, nereye }) => hamleDegerlendir(tahta, nereden, nereye),
@@ -236,6 +242,15 @@ const araclar = {
   yildiz_yak: ({ basamak }) => { const r = basamakTamam(basamak); kutla('yildiz', { kok: $('tahta'), karakter }); return r + ' Ekranda yıldız kutlaması yapıldı.'; }
 };
 window.__ozel = { tahta, araclar };
+// Konumda gezinme: düğmeler, fare tekerleği (tahtanın üstünde), ok tuşları
+const gezBildir = (m) => { try { if (sohbet) sohbet.sendContextualUpdate('[Tahta] Öğrenci konumu ' + m + ' ' + tahta.ozet()); } catch (e) {} };
+const gezDugme = () => { $('geriBtn').disabled = !tahta.gecmis.length; $('ileriBtn').disabled = !tahta.ileri.length; $('geriBtn').style.opacity = tahta.gecmis.length ? 1 : .45; $('ileriBtn').style.opacity = tahta.ileri.length ? 1 : .45; };
+tahta._gezinti = gezDugme; gezDugme();
+$('geriBtn').onclick = () => { if (tahta.gecmis.length) { tahta.geriAl(1); gezBildir('bir hamle geri aldı.'); } };
+$('ileriBtn').onclick = () => { if (tahta.ileri.length) { tahta.ileriAl(1); gezBildir('bir hamle ileri aldı.'); } };
+let tekerBekle = 0;
+$('tahta').addEventListener('wheel', e => { e.preventDefault(); const t = Date.now(); if (t - tekerBekle < 180) return; tekerBekle = t; (e.deltaY > 0 ? $('ileriBtn') : $('geriBtn')).click(); }, { passive: false });
+document.addEventListener('keydown', e => { if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return; if (e.key === 'ArrowLeft') $('geriBtn').click(); else if (e.key === 'ArrowRight') $('ileriBtn').click(); });
 async function baslat() {
   durum('Bağlanıyor…');
   const isitme = $('isitme').checked;
