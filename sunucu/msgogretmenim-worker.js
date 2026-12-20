@@ -6,8 +6,15 @@ const UST_KLASORLER = new Set(['alti-nokta', 'analiz', 'araclar', 'cizgi-film', 
   'kulup', 'matematik', 'ogretmenim', 'ortak', 'oyna', 'ozel-ders', 'turnuva-kosesi', 'uc-nokta', 'yasal']);
 
 export default {
-  async fetch(istek) {
+  async fetch(istek, env) {
     const url = new URL(istek.url);
+    // Wolfram|Alpha hakemi: anahtar Cloudflare'de gizli değişken (WOLFRAM_APPID); tarayıcıya hiç gitmez
+    if (url.pathname === '/api/wolfram') {
+      const q = (url.searchParams.get('q') || '').slice(0, 300);
+      if (!q || !env.WOLFRAM_APPID) return new Response('', { status: 503 });
+      const w = await fetch('https://api.wolframalpha.com/v1/result?units=metric&appid=' + encodeURIComponent(env.WOLFRAM_APPID) + '&i=' + encodeURIComponent(q));
+      return new Response(w.ok ? await w.text() : '', { status: w.ok ? 200 : 502, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' } });
+    }
     if (url.hostname.startsWith('www.')) {
       url.hostname = url.hostname.slice(4);
       return Response.redirect(url.toString(), 301);
