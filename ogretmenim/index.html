@@ -120,7 +120,7 @@
 
   <section class="kart" id="tahtaKart" hidden>
     <div id="tahta" aria-label="Kara tahta">
-      <div class="baslik">TAHTA <button type="button" id="tebesirBtn" aria-pressed="true" style="float:right;font-size:13px;min-height:30px;padding:4px 10px;background:rgba(255,255,255,.12);color:#F4F1E8;border:1px solid rgba(255,255,255,.3);border-radius:999px;letter-spacing:0">🔊 Tebeşir sesi açık</button></div>
+      <div class="baslik">TAHTA <button type="button" id="tahtaKaydet" style="float:right;margin-left:6px;font-size:13px;min-height:30px;padding:4px 10px;background:#F2C46B;color:#1B1F1D;border:0;border-radius:999px;letter-spacing:0">💾 Tahtayı kaydet</button><button type="button" id="tebesirBtn" aria-pressed="true" style="float:right;font-size:13px;min-height:30px;padding:4px 10px;background:rgba(255,255,255,.12);color:#F4F1E8;border:1px solid rgba(255,255,255,.3);border-radius:999px;letter-spacing:0">🔊 Tebeşir sesi açık</button></div>
       <div id="satirlar" aria-live="polite"></div>
       <svg id="el" viewBox="0 0 64 64" aria-hidden="true"><rect x="38" y="4" width="8" height="26" rx="2" transform="rotate(35 42 17)" fill="#F4F1E8"/><path d="M14 54c-4-6-2-14 4-18l10-7c3-2 7-1 8 2l2 4 6-4c3-2 6 2 4 5l-8 9c2 1 3 4 1 6l-9 9c-5 5-14 4-18-6z" fill="#E9C9A3" stroke="#7A5534" stroke-width="1.5"/></svg>
     </div>
@@ -225,7 +225,7 @@ $('kodForm').onsubmit = async e => {
 
 // ---- Tahta ----
 const RENKLER = ['beyaz','sari','kirmizi','yesil'];
-let yazmaKuyrugu = Promise.resolve();
+let yazmaKuyrugu = Promise.resolve(); const tahtaGecmis = [];
 // ---- Tebeşir sesi (isteğe bağlı, hafif) ----
 let tebesirAcik = localStorage.getItem('tebesir') !== '0', sesBag = null, gurultu = null;
 function sesHazirla() {
@@ -256,6 +256,37 @@ document.addEventListener('DOMContentLoaded', () => {
   $('tebesirBtn').onclick = () => { tebesirAcik = !tebesirAcik; localStorage.setItem('tebesir', tebesirAcik ? '1' : '0'); tebesirDugme(); sesHazirla(); };
 });
 ['pointerdown', 'keydown'].forEach(o => document.addEventListener(o, sesHazirla, { passive: true }));
+// ---- Tahtayı resim olarak kaydet (ders bitince tekrar için) ----
+function tahtaResmi() {
+  const satirlar = tahtaGecmis.filter((s, i, a) => !(s.c === 'ayrac' && i === a.length - 1));
+  if (!satirlar.length) return null;
+  const R = { beyaz:'#F4F1E8', sari:'#F2C46B', kirmizi:'#FF9A84', yesil:'#9BE3B0', ogrenci:'#9CC9FF' };
+  const W = 1080, P = 60, cv = document.createElement('canvas'), x = cv.getContext('2d');
+  x.font = '44px Caveat, "Comic Sans MS", cursive';
+  const parca = []; satirlar.forEach(s => {
+    let satir = ''; String(s.t).split(/(\s+)/).forEach(k => { if (x.measureText(satir + k).width > W - 2 * P && satir.trim()) { parca.push({ t: satir, c: s.c }); satir = k.trimStart(); } else satir += k; });
+    parca.push({ t: satir, c: s.c });
+  });
+  cv.width = W; cv.height = 190 + parca.length * 58;
+  x.fillStyle = '#7A5534'; x.fillRect(0, 0, W, cv.height); x.fillStyle = '#1F3D33'; x.fillRect(18, 18, W - 36, cv.height - 36);
+  x.fillStyle = '#F2C46B'; x.font = 'bold 30px Inter, sans-serif';
+  const ad = (typeof DERS_BILGI !== 'undefined' && (DERS_BILGI.ad || DERS_BILGI.isim)) || 'Ders';
+  x.fillText(ad + ' · ' + new Date().toLocaleDateString('tr-TR'), P, 80);
+  x.font = '44px Caveat, "Comic Sans MS", cursive';
+  parca.forEach((s, i) => { if (s.c === 'ayrac') { x.strokeStyle = 'rgba(244,241,232,.35)'; x.setLineDash([10, 10]); x.beginPath(); x.moveTo(P, 132 + i * 58); x.lineTo(W - P, 132 + i * 58); x.stroke(); x.setLineDash([]); return; } x.fillStyle = R[s.c] || R.beyaz; x.fillText((s.c === 'ogrenci' && i ? '✎ ' : '') + s.t, P, 150 + i * 58); });
+  x.fillStyle = 'rgba(244,241,232,.5)'; x.font = '22px Inter, sans-serif'; x.fillText('MSG Benim Öğretmenim', P, cv.height - 40);
+  return cv;
+}
+function tahtaKaydet() {
+  const cv = tahtaResmi(); if (!cv) { const b = $('tahtaKaydet'); b.textContent = 'Tahta boş'; setTimeout(() => b.textContent = '💾 Tahtayı kaydet', 1500); return; }
+  const ad = 'tahta-' + DERS + '-' + new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-') + '.png';
+  cv.toBlob(b => {
+    const dosya = new File([b], ad, { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [dosya] }) && /Android|iPhone|iPad/i.test(navigator.userAgent)) navigator.share({ files: [dosya], title: 'Ders tahtam' }).catch(() => {});
+    else { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = ad; document.body.append(a); a.click(); a.remove(); }
+  }, 'image/png');
+}
+document.addEventListener('DOMContentLoaded', () => { $('tahtaKaydet').onclick = tahtaKaydet; });
 function elGoster(div) {
   const el = $('el'), t = $('tahta').getBoundingClientRect(), r = div.getBoundingClientRect();
   el.style.opacity = 1; el.style.left = Math.min(r.right - t.left, t.width - 50) + 'px'; el.style.top = (r.top - t.top + 4) + 'px';
@@ -265,7 +296,7 @@ function satirYaz(metin, renk, ogrenci) {
     $('tahtaKart').hidden = false;
     const d = document.createElement('div');
     d.className = ogrenci ? 'ogrenci' : (RENKLER.includes(renk) ? renk : 'beyaz');
-    $('satirlar').append(d);
+    $('satirlar').append(d); tahtaGecmis.push({ t: String(metin), c: d.className });
     const harfler = Array.from(String(metin)); let i = 0;
     const adim = () => {
       d.textContent = harfler.slice(0, ++i).join(''); elGoster(d);
@@ -278,7 +309,7 @@ function satirYaz(metin, renk, ogrenci) {
 }
 function tahtaSil() {
   yazmaKuyrugu = yazmaKuyrugu.then(() => new Promise(bitti => {
-    $('tahta').classList.add('siliniyor'); tebesirCal(0.5, 0.035, 900);
+    if (tahtaGecmis.length && tahtaGecmis[tahtaGecmis.length - 1].c !== 'ayrac') tahtaGecmis.push({ t: '', c: 'ayrac' }); $('tahta').classList.add('siliniyor'); tebesirCal(0.5, 0.035, 900);
     setTimeout(() => { $('satirlar').innerHTML = ''; $('tahta').classList.remove('siliniyor'); bitti(); }, 650);
   }));
   return yazmaKuyrugu;
