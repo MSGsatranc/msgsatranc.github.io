@@ -112,9 +112,30 @@ body.buyuk #altyazi{font-size:30px}
 .plan li b{min-width:64px;color:#1f6b3a}
 .plan li.simdi{background:#ffe9a8;font-weight:800}
 .plan li.bitti{opacity:.55}
+#tahta.dokun-bekle{outline:4px dashed #ffc83d;outline-offset:4px;animation:ksParla 1s ease-in-out 3}
 .surebar{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#1f6b3a;color:#fff;border-radius:12px;padding:8px 12px;margin-bottom:8px;font:700 15px Nunito,sans-serif}
 .surebar .cubuk{flex:1;height:8px;background:rgba(255,255,255,.3);border-radius:99px;overflow:hidden}
 .surebar .cubuk i{display:block;height:100%;width:0;background:#ffc83d}
+.karsila{position:fixed;inset:0;z-index:2000;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,#fff6d6 0,#ffd98a 55%,#f4a948 100%);animation:ksAc .5s ease-out;cursor:pointer;padding:16px}
+.karsila[hidden]{display:none}
+.karsila.kapan{animation:ksKapa .6s ease-in forwards}
+.karsila .sahne{display:flex;gap:clamp(8px,3vw,40px);align-items:flex-end;justify-content:center}
+.karsila .kahraman{display:flex;flex-direction:column;align-items:center;font:800 22px 'Baloo 2',Nunito,sans-serif;color:#2b1d10}
+.karsila .kahraman img{width:clamp(110px,24vw,220px);height:clamp(110px,24vw,220px);border-radius:50%;object-fit:cover;border:6px solid #fff;box-shadow:0 10px 30px rgba(120,60,0,.35);animation:ksZipla 1.1s ease-in-out infinite}
+.karsila .kahraman:nth-child(2) img{animation-delay:.25s}.karsila .kahraman:nth-child(3) img{animation-delay:.5s}
+.karsila .kahraman{position:relative}.karsila .ks-balon{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);margin-bottom:10px;background:#fff;border:3px solid #ffc83d;border-radius:16px;padding:8px 12px;font:800 15px Nunito,sans-serif;width:max-content;max-width:200px;text-align:center;animation:ksAc .3s ease-out}
+.karsila .kahraman.konusuyor img{border-color:#ffc83d;box-shadow:0 0 0 6px #ffc83d66,0 10px 30px rgba(120,60,0,.35)}
+.karsila .sahne{margin-top:90px}
+.karsila .el{display:inline-block;animation:ksSalla .6s ease-in-out infinite alternate;transform-origin:70% 70%}
+.karsila h2{font:800 clamp(26px,5vw,46px) 'Baloo 2',Nunito,sans-serif;color:#1f6b3a;text-align:center;margin:18px 0 6px}
+.karsila p{font:700 clamp(16px,2.6vw,22px) Nunito,sans-serif;color:#2b1d10;text-align:center;margin:4px 0}
+.karsila .yildizlar span{position:absolute;font-size:26px;animation:ksParla 1.6s ease-in-out infinite}
+@keyframes ksAc{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
+@keyframes ksKapa{to{opacity:0;transform:scale(1.05)}}
+@keyframes ksZipla{0%,100%{transform:translateY(0)}50%{transform:translateY(-18px)}}
+@keyframes ksSalla{from{transform:rotate(-15deg)}to{transform:rotate(20deg)}}
+@keyframes ksParla{0%,100%{opacity:.2;transform:scale(.7)}50%{opacity:1;transform:scale(1.2)}}
+@media (prefers-reduced-motion: reduce){.karsila,.karsila *{animation:none!important}}
 </style></head><body>
 <header><div class="ic"><a class="logo" href="../"><img src="../gorseller/logo/kalpli-at.svg" alt="" width="36" height="36">MSGsatranc.com</a><a class="geri" href="../#ozelders">← Ana sayfa</a></div></header>
 <div class="bas"><div class="ic"><p class="ust">Özel ders · deneme</p><h1 style="margin-bottom:0">Elif ile Can'ın Satranç Okulu</h1><p class="ai">yapay zekâ destekli</p><p style="margin:0">Sesli, birebir, yaklaşık 20 dakikalık ders. Konunu seç: önce anlatım, sonra sorular ve alıştırmalar, 20 dakikayı dolduran bir plan.</p></div></div>
@@ -129,6 +150,7 @@ body.buyuk #altyazi{font-size:30px}
 <ol class="plan" id="plan"></ol>
 </section>
 <section class="kart">
+<label class="secenek" style="display:block;font-weight:800;margin-bottom:10px">Öğrencinin adı (veli yazar): <input id="ogrAd" maxlength="20" autocomplete="off" placeholder="Örneğin Ayşe" style="font:700 18px Nunito,sans-serif;padding:8px 12px;border-radius:10px;border:2px solid #d8c9b0;min-height:44px;margin-left:6px"></label>
 <fieldset class="ogr"><legend>Öğretmenini seç</legend>
 <div class="liste">
 <label><input type="radio" name="ogr" value="0" checked><img class="e" src="../gorseller/ogretmenler/elif.webp" alt="" width="72" height="72">Elif<small>Neşeli ve sıcak</small></label>
@@ -169,6 +191,13 @@ body.buyuk #altyazi{font-size:30px}
 </section>
 </main><aside class="yan" aria-label="Günün bulmacası ve Elif ile Can"><section class="kart" id="bulmaca"><h3>🧩 Günün bulmacası</h3><div id="bulmacaTahta"></div><p id="bulmacaSoru" style="font-weight:700;margin:6px 0"></p><button type="button" id="cozBtn" class="dugme" style="border:0;cursor:pointer">Çözümü göster</button><p class="cozum" id="cozum" hidden></p></section>
 <section class="kart ecan"><h3>🎬 Elif ile Can köşesi</h3><a href="../cizgi-film/"><img src="../cizgi-film/bolum-1.jpg" alt="Elif ile Can 1. bölüm" loading="lazy"></a><p style="margin:8px 0 0"><a href="../cizgi-film/">1. bölüm: Satrancın hikâyesi ▶</a></p><p class="not">2. bölüm çok yakında.</p></section></aside></div>
+<div class="karsila" id="karsila" hidden role="dialog" aria-label="Hoş geldin"><div class="yildizlar" aria-hidden="true"></div><div>
+<div class="sahne" id="ksSahne"></div>
+<h2>Hoş geldin! <span class="el">👋</span></h2>
+<p>Elif ile Can'ın Satranç Okulu'na hoş geldin!</p>
+<p id="ksKonu"></p>
+<p id="ksOgr" style="color:#1f6b3a"></p>
+<p style="font-size:14px;opacity:.7;margin-top:12px">Kapatmak için dokun</p></div></div>
 <footer><div class="ic">© 2026 MSG Satranç · <a href="../">Ana sayfa</a> · <a href="../yasal/kvkk/">KVKK</a> · <a href="../yasal/gizlilik/">Gizlilik</a> · <a href="../yasal/kosullar/">Koşullar</a> · <a href="../yasal/iletisim/">İletişim</a></div></footer>
 <script src="../alti-nokta/elevenlabs-client.js"></script>
 <script src="../ortak/sayac.js"></script>
@@ -213,6 +242,7 @@ let saat = null, basZaman = 0, sonAsama = -1;
 function sureBaslat() {
   basZaman = Date.now(); sonAsama = -1; clearInterval(saat);
   const bildir = m => { try { sohbet && sohbet.sendContextualUpdate(m); } catch (e) {} };
+  setTimeout(() => ogrAdi() && bildir('[Öğrenci] Öğrencinin adı ' + ogrAdi() + '. Adını tekrar sorma; bütün ders boyunca ona adıyla seslen.'), 1200);
   setTimeout(() => bildir('[Ders planı] Bugünkü paket: "' + paket.ad + '". Öğrencinin açık paketleri: ' + acikPaketler().join(', ') + '. Ders 20 dakika sürer, plan: ' + paket.plan.map(([a,b,ad,ne]) => a+'-'+b+'. dakika '+ad+': '+ne)  .join(' | ')), 1500);
   const tik = () => {
     const dk = (Date.now() - basZaman) / 60000;
@@ -290,6 +320,17 @@ function bolumAc(n, bas, bit){
 }
 const araclar = {
   tahta_kur: ({ fen, sira, ogrenci_oynayabilir }) => { try { return tahta.kur(fen, sira === 'siyah' ? 'b' : 'w', !!ogrenci_oynayabilir) + (ogrenci_oynayabilir ? ' Öğrenci şimdi taş oynatabilir.' : ''); } catch (e) { return 'Konum kurulamadı: ' + e.message; } },
+  kareye_dokun: ({ dogru_kareler }) => {
+    const dogru = (dogru_kareler || []).map(x => String(x).toLowerCase());
+    tahta.oyunTik = (k) => {
+      tahta.oyunTik = null;
+      if (dogru.length) tahta.kareler([k], dogru.includes(k) ? 'yesil' : 'kirmizi');
+      if (dogru.length && dogru.includes(k)) try { kutla('dogru', { kok: $('tahta'), karakter }); } catch (e) {}
+      try { sohbet && sohbet.sendContextualUpdate('[Tahta] Öğrenci ' + k + ' karesine dokundu.' + (dogru.length ? (dogru.includes(k) ? ' Bu doğru.' : ' Bu yanlış; doğru kare(ler): ' + dogru.join(', ') + '.') : '')); } catch (e) {}
+    };
+    $('tahta').classList.add('dokun-bekle'); setTimeout(() => $('tahta').classList.remove('dokun-bekle'), 4000);
+    return 'Öğrenci şimdi bir kareye dokunabilir.';
+  },
   kareleri_goster: ({ kareler, renk }) => { tahta.kareler(kareler, renk); return 'Gösterildi.'; },
   ok_ciz: ({ oklar, renk }) => { tahta.okCiz(oklar, renk); return 'Çizildi.'; },
   tas_oynat: ({ nereden, nereye }) => tahta.ogretmenOynat(nereden, nereye),
@@ -327,7 +368,29 @@ $('ileriBtn').onclick = () => { if (tahta.ileri.length) { tahta.ileriAl(1); gezB
 let tekerBekle = 0;
 $('tahta').addEventListener('wheel', e => { e.preventDefault(); const t = Date.now(); if (t - tekerBekle < 180) return; tekerBekle = t; (e.deltaY > 0 ? $('ileriBtn') : $('geriBtn')).click(); }, { passive: false });
 document.addEventListener('keydown', e => { if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return; if (e.key === 'ArrowLeft') $('geriBtn').click(); else if (e.key === 'ArrowRight') $('ileriBtn').click(); });
+
+// ---- Çizgi film kahramanları karşılama: kendilerini tanıtır, öğrenciye adıyla seslenir ----
+const ogrAdi = () => ($('ogrAd').value || '').trim().replace(/[<>]/g, '').slice(0, 20);
+try { $('ogrAd').value = localStorage.getItem('ozelders.ad') || ''; } catch (e) {}
+const TANIT = { 'Elif':'Ben Elif, satranç öğretmeninim!', 'Can':'Ben de Can, ben de satranç öğretmeniyim!', 'Zıpzıp Tavşan':'Ben Zıpzıp Tavşan, zıp zıp satranç öğretmeniyim!', 'Satranç Perisi':'Ben Satranç Perisi, sihirli satranç öğretmeninim!', 'Bilge Baykuş':'Ben Bilge Baykuş, ben de satranç öğretmeniyim!', 'Kaplumbağa Dede':'Ben Kaplumbağa Dede, ben de satranç öğretmeniyim!', 'Kaptan Kale':'Ben Kaptan Kale, ben de satranç öğretmeniyim!' };
+function karsila() {
+  const o = ogr(), k = $('karsila'), ad = ogrAdi();
+  const kahr = [['Elif','../gorseller/ogretmenler/elif.webp'],['Can','../gorseller/ogretmenler/can.webp']];
+  if (!/^(Elif|Can)$/.test(o.n)) kahr.push([o.n, document.querySelector('input[name=ogr]:checked').parentElement.querySelector('img').getAttribute('src')]);
+  $('ksSahne').innerHTML = kahr.map(([n, src]) => `<div class="kahraman"><span class="ks-balon" hidden></span><img src="${src}" alt="${n}">${n}</div>`).join('');
+  k.querySelector('h2').innerHTML = 'Hoş geldin' + (ad ? ' ' + ad.replace(/&/g,'&amp;') : '') + '! <span class="el">👋</span>';
+  $('ksKonu').textContent = '📘 Bugünkü konumuz: ' + paket.ad;
+  $('ksOgr').textContent = 'Bugün seninle ' + o.n + ' çalışacak. Hazır mısın' + (ad ? ', ' + ad : '') + '?';
+  k.querySelector('.yildizlar').innerHTML = Array.from({length:14}, () => `<span style="left:${Math.random()*95}%;top:${Math.random()*90}%;animation-delay:${(Math.random()*1.5).toFixed(2)}s">${Math.random()<.5?'⭐':'✨'}</span>`).join('');
+  k.classList.remove('kapan'); k.hidden = false;
+  const balonlar = [...k.querySelectorAll('.kahraman')];
+  balonlar.forEach((el, i) => setTimeout(() => { if (k.hidden) return; balonlar.forEach(b => b.classList.remove('konusuyor')); el.classList.add('konusuyor'); const b = el.querySelector('.ks-balon'); b.textContent = (i === 0 && ad ? 'Merhaba ' + ad + '! ' : '') + TANIT[kahr[i][0]]; b.hidden = false; }, 600 + i * 1800));
+  const kapat = () => { if (k.hidden) return; k.classList.add('kapan'); setTimeout(() => { k.hidden = true; }, 600); };
+  k.onclick = kapat; clearTimeout(karsila.t); karsila.t = setTimeout(kapat, 800 + balonlar.length * 1800 + 2500);
+}
 async function baslat() {
+  try { localStorage.setItem('ozelders.ad', ogrAdi()); } catch (e) {}
+  karsila();
   durum('Bağlanıyor…');
   const isitme = $('isitme').checked;
   if (!isitme) {
@@ -338,7 +401,7 @@ async function baslat() {
   try {
     sohbet = await ElevenLabsClient.Conversation.startSession({
       agentId: AJAN, connectionType: 'webrtc', clientTools: araclar,
-      overrides: { agent: { firstMessage: o.f }, tts: { voiceId: o.v, speed: o.h } },
+      overrides: { agent: { firstMessage: ogrAdi() ? o.f.replace(/Önce tanışalım: adın ne ve kaç yaşındasın\?|Adın ne, kaç yaşındasın\?|Hadi hemen tanışalım: adın ne, kaç yaşındasın\?|Şimdi de seninle çalışacağız\. Adın ne, kaç yaşındasın\?/, m => m.startsWith('Şimdi') ? 'Şimdi de seninle çalışacağız, ' + ogrAdi() + '! Kaç yaşındasın?' : 'Hoş geldin ' + ogrAdi() + '! Kaç yaşındasın?') : o.f }, tts: { voiceId: o.v, speed: o.h } },
       onConnect: () => {
         MSGSayac.artir('ozel-ders', $('sayac'), '📚 Bugüne kadar {n} ders yapıldı');
         sureBaslat(); $('bas').setAttribute('aria-pressed', 'true'); $('bas').textContent = '⏹ Dersi bitir'; durum('Ders başladı.');
