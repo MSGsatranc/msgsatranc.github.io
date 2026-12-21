@@ -6,7 +6,7 @@ const KAYNAK = 'https://msgsatranc.github.io';
 const UST = new Set(['alti-nokta', 'analiz', 'araclar', 'cizgi-film', 'elif', 'gorseller', 'izle', 'konular',
   'kulup', 'matematik', 'ogretmenim', 'ortak', 'oyna', 'ozel-ders', 'turnuva-kosesi', 'uc-nokta', 'yasal']);
 // sha256('ogretmenim-2026:' + kod) — siteye girebilecek kodlar
-const GIRIS = new Set(['acf17aee1ef99c18ac6d58864cd71e6f3b29a27178f35d61a68bbfe390da3742']);
+const GIRIS = new Set(['acf17aee1ef99c18ac6d58864cd71e6f3b29a27178f35d61a68bbfe390da3742', 'c5510d11a3b22e2253b6ce11beeff8a6b52a9401e210707c43e03d5e4b5ebb0a']);
 
 async function ozet(kod) {
   const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('ogretmenim-2026:' + kod));
