@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>İnteraktif Satranç Ansiklopedisi · Ön sipariş</title>
+<meta name="description" content="Mehmet Selahaddin Güleş'in İnteraktif Satranç Ansiklopedisi ilk baskı ön sipariş formu.">
+<style>
+  :root { --yesil:#1F3D33; --turuncu:#D9822B; --sari:#F2B35B; --yazi:#1B1F1D; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--yazi); background:linear-gradient(180deg,#FFF8EC,#F1F7FF); min-height:100vh; }
+  header { background:linear-gradient(120deg,#1F3D33,#2D6A54 60%,#D9822B 140%); color:#F4F1E8; padding:24px 18px 28px; }
+  header .ic, main { max-width:640px; margin:0 auto; }
+  h1 { margin:0; font-size:26px; line-height:1.25; }
+  header p { margin:8px 0 0; color:#E3EEE8; font-size:16px; }
+  main { padding:18px 14px 60px; }
+  .fiyat { display:flex; align-items:center; gap:14px; background:#fff; border:2px solid #E8C17A; border-radius:18px; padding:16px; margin:-30px 0 16px; box-shadow:0 6px 18px rgba(0,0,0,.08); }
+  .fiyat b { font-size:34px; color:#8A4B0F; white-space:nowrap; }
+  .fiyat span { font-size:15px; line-height:1.4; }
+  .kutu { background:#fff; border:2px solid #E4DED1; border-radius:18px; padding:16px; margin-bottom:16px; }
+  .kutu h2 { margin:0 0 8px; font-size:19px; }
+  .kutu ul { margin:0; padding-left:20px; line-height:1.6; font-size:15px; }
+  label { display:block; font-weight:700; font-size:15px; margin:12px 0 5px; }
+  input, textarea, select { width:100%; font:inherit; font-size:17px; padding:11px 12px; border:2px solid #C9C2B4; border-radius:12px; background:#fff; }
+  textarea { min-height:84px; resize:vertical; }
+  .satir { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .onay { display:flex; gap:10px; align-items:flex-start; font-weight:400; font-size:14px; line-height:1.45; }
+  .onay input { width:22px; height:22px; flex:none; margin-top:1px; }
+  button { margin-top:16px; width:100%; min-height:56px; font-size:19px; font-weight:800; border:0; border-radius:14px; background:#25D366; color:#073B1E; cursor:pointer; }
+  .toplam { margin-top:12px; font-size:17px; font-weight:700; }
+  .not { font-size:13px; color:#4A524E; line-height:1.5; margin-top:12px; }
+  .hata { color:#9B1C1C; font-weight:700; margin-top:8px; min-height:1em; }
+  @media (max-width:420px){ .satir { grid-template-columns:1fr; } .fiyat b { font-size:28px; } }
+</style>
+</head>
+<body>
+<header><div class="ic">
+  <h1>İnteraktif Satranç Ansiklopedisi</h1>
+  <p>İlk baskı ön sipariş formu · Mehmet Selahaddin Güleş</p>
+</div></header>
+<main>
+  <div class="fiyat"><b>1.350 TL</b><span><strong>İlk baskıya özel ön sipariş fiyatı</strong><br>Kitap basıldıktan sonra adresinize kargoyla gönderilir.</span></div>
+
+  <div class="kutu">
+    <h2>Kitapta neler var?</h2>
+    <ul>
+      <li>Satranç tahtasının tanıtımından norm seviyesine kadar adım adım konu anlatımı</li>
+      <li>Yüzlerce renkli diyagram; konuları canlandıran karekodlu videolar</li>
+      <li>Elif ile Can çizgi filmleri, görme ve işitme engelliler için erişilebilir bölümler</li>
+    </ul>
+  </div>
+
+  <form class="kutu" id="form" novalidate>
+    <h2>Sipariş bilgileri</h2>
+    <label for="ad">Ad soyad</label>
+    <input id="ad" autocomplete="name" required>
+    <div class="satir">
+      <div><label for="tel">Telefon</label><input id="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="05xx xxx xx xx" required></div>
+      <div><label for="adet">Adet</label><select id="adet"></select></div>
+    </div>
+    <label for="eposta">E-posta (isteğe bağlı)</label>
+    <input id="eposta" type="email" autocomplete="email">
+    <div class="satir">
+      <div><label for="il">İl</label><input id="il" autocomplete="address-level1" required></div>
+      <div><label for="ilce">İlçe</label><input id="ilce" autocomplete="address-level2" required></div>
+    </div>
+    <label for="adres">Teslimat adresi</label>
+    <textarea id="adres" autocomplete="street-address" required></textarea>
+    <label for="notlar">Not (isteğe bağlı)</label>
+    <input id="notlar" placeholder="Örneğin: imzalı olsun">
+    <label class="onay"><input type="checkbox" id="kvkk"> Bilgilerimin yalnızca bu siparişin hazırlanması ve gönderilmesi için Mehmet Selahaddin Güleş'e iletilmesini kabul ediyorum.</label>
+    <div class="toplam" id="toplam"></div>
+    <div class="hata" id="hata" role="alert"></div>
+    <button type="submit">WhatsApp ile siparişi gönder</button>
+    <p class="not">Butona basınca siparişiniz hazır bir mesaj olarak WhatsApp'ta açılır; göndermeniz yeterli. Ödeme bilgileri size WhatsApp'tan ayrıca iletilir. Bilgileriniz bu sayfada saklanmaz.</p>
+  </form>
+
+  <p class="not">İletişim: WhatsApp 0505 581 35 87 · mehmetselahaddin@gmail.com</p>
+</main>
+<script>
+const FIYAT = 1350, TEL = '905055813587';
+const $ = id => document.getElementById(id);
+for (let i = 1; i <= 10; i++) $('adet').insertAdjacentHTML('beforeend', '<option>' + i + '</option>');
+const tl = n => n.toLocaleString('tr-TR') + ' TL';
+const guncelle = () => $('toplam').textContent = 'Toplam: ' + tl(FIYAT * +$('adet').value);
+$('adet').addEventListener('change', guncelle); guncelle();
+$('form').addEventListener('submit', e => {
+  e.preventDefault();
+  const v = id => $(id).value.trim();
+  const eksik = ['ad', 'tel', 'il', 'ilce', 'adres'].filter(id => !v(id));
+  if (eksik.length) { $('hata').textContent = 'Lütfen ad, telefon ve adres bilgilerini doldurun.'; $(eksik[0]).focus(); return; }
+  if (!$('kvkk').checked) { $('hata').textContent = 'Lütfen bilgi paylaşım onayını işaretleyin.'; return; }
+  $('hata').textContent = '';
+  const adet = +$('adet').value;
+  const mesaj = ['Merhaba, İnteraktif Satranç Ansiklopedisi ön sipariş vermek istiyorum.', '',
+    'Ad soyad: ' + v('ad'), 'Telefon: ' + v('tel'), v('eposta') ? 'E-posta: ' + v('eposta') : '',
+    'Adet: ' + adet + ' (toplam ' + tl(FIYAT * adet) + ')', 'Adres: ' + v('adres') + ', ' + v('ilce') + ' / ' + v('il'),
+    v('notlar') ? 'Not: ' + v('notlar') : ''].filter(s => s !== '').join('\n');
+  location.href = 'https://wa.me/' + TEL + '?text=' + encodeURIComponent(mesaj);
+});
+</script>
+</body>
+</html>
