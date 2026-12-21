@@ -183,6 +183,25 @@ body.buyuk #altyazi{font-size:30px}
 .mekan[aria-checked=true]{border-color:#ffc83d;box-shadow:0 0 0 3px #1f6b3a}
 .ders-sahne{background-size:cover;background-position:center 70%;border-radius:18px;padding:12px;transition:background-image .4s}
 @media (max-width:520px){.mekanlar{grid-template-columns:repeat(2,1fr)}}
+.giris{position:fixed;inset:0;z-index:2200;background:#0d1a12;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px;font-family:Nunito,sans-serif;color:#fff}
+.giris[hidden]{display:none}
+.g-sahne{position:relative;width:min(96vw,calc((100vh - 170px)*16/9));aspect-ratio:16/9;border-radius:20px;overflow:hidden;background:#000 center/cover;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.g-sahne video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.g-yazi{font:800 clamp(18px,3vw,28px)/1.3 'Baloo 2',Nunito,sans-serif;text-align:center;max-width:900px;min-height:1.3em;text-shadow:0 2px 6px rgba(0,0,0,.5)}
+.g-alt{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:center}
+.g-olcer{width:220px;height:18px;border-radius:99px;background:rgba(255,255,255,.2);overflow:hidden}
+.g-olcer i{display:block;height:100%;width:0;background:linear-gradient(90deg,#53e08a,#ffc83d,#e4573d);transition:width .08s}
+.g-dug{font:800 18px Nunito,sans-serif;border:0;border-radius:999px;padding:12px 22px;background:#ffc83d;color:#2b1d10;cursor:pointer;min-height:48px}
+.g-dug.ince{background:rgba(255,255,255,.15);color:#fff}
+.kacan{position:absolute;width:15%;aspect-ratio:1;border-radius:50%;border:5px solid #fff;box-shadow:0 8px 18px rgba(0,0,0,.4);cursor:pointer;padding:0;background:#fff;transition:left .55s cubic-bezier(.2,.9,.2,1),top .55s cubic-bezier(.2,.9,.2,1),transform .2s;z-index:3}
+.kacan img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.kacan span{position:absolute;left:50%;top:100%;transform:translateX(-50%);background:#fff;color:#2b1d10;font:800 13px Nunito,sans-serif;border-radius:999px;padding:2px 8px;white-space:nowrap;margin-top:4px}
+.kacan.kos::before{content:'💨';position:absolute;right:88%;top:30%;font-size:2.4em;animation:toz .3s linear infinite}
+.kacan.sol.kos::before{left:88%;right:auto;transform:scaleX(-1)}
+.kacan.saklan{transform:scale(.55);opacity:.85}
+.kacan.yakalandi{transform:scale(1.35);border-color:#ffc83d;z-index:5;box-shadow:0 0 0 8px rgba(255,200,61,.6),0 8px 18px rgba(0,0,0,.4)}
+.saklanak{position:absolute;font-size:clamp(50px,9vw,110px);z-index:4;pointer-events:none;filter:drop-shadow(0 6px 8px rgba(0,0,0,.4))}
+@keyframes toz{from{opacity:1;translate:0 0}to{opacity:.3;translate:-14px 0}}
 </style></head><body>
 <header><div class="ic"><a class="logo" href="../"><img src="../gorseller/logo/kalpli-at.svg" alt="" width="36" height="36">MSGsatranc.com</a><a class="geri" href="../#ozelders">← Ana sayfa</a></div></header>
 <div class="bas"><div class="ic"><p class="ust">Özel ders · deneme</p><h1 style="margin-bottom:0">Elif ile Can'ın Satranç Okulu</h1><p class="ai">yapay zekâ destekli</p><p style="margin:0">Sesli, birebir, yaklaşık 20 dakikalık ders. Konunu seç: önce anlatım, sonra sorular ve alıştırmalar, 20 dakikayı dolduran bir plan.</p></div></div>
@@ -249,6 +268,7 @@ body.buyuk #altyazi{font-size:30px}
 <p id="ksOgr" style="color:#1f6b3a"></p>
 <p style="font-size:14px;opacity:.7;margin-top:12px">Kapatmak için dokun</p></div></div>
 <div class="mik" id="mik" hidden role="dialog" aria-live="assertive"><span class="ok" aria-hidden="true">➜</span><div class="kart2"><img src="../gorseller/ogretmenler/elif.webp" alt="Elif"><div><p id="mikYazi"></p><button type="button" class="kapat" id="mikKapat" hidden>Tamam, yeniden dene</button></div></div></div>
+<div class="giris" id="giris" hidden role="dialog" aria-label="Derse giriş"><div class="g-sahne" id="gSahne"><video id="gVid" playsinline preload="auto"></video></div><div class="g-yazi" id="gYazi" aria-live="polite"></div><div class="g-alt" id="gAlt"></div></div>
 <footer><div class="ic">© 2026 MSG Satranç · <a href="../">Ana sayfa</a> · <a href="../yasal/kvkk/">KVKK</a> · <a href="../yasal/gizlilik/">Gizlilik</a> · <a href="../yasal/kosullar/">Koşullar</a> · <a href="../yasal/iletisim/">İletişim</a></div></footer>
 <script src="../alti-nokta/elevenlabs-client.js"></script>
 <script src="../ortak/sayac.js"></script>
@@ -519,6 +539,7 @@ function karsila() {
   k.onclick = kapat; clearTimeout(karsila.t); karsila.t = setTimeout(kapat, 800 + balonlar.length * 1800 + 2500);
 }
 
+if (location.hash === '#giris') setTimeout(() => { $('bas').textContent = '▶ Girişi izle'; $('bas').onclick = async () => { try { window.mikAkis = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) {} if (!ogrAdi()) $('ogrAd').value = 'Ayşe'; const ad = await giris(); durum('Giriş bitti. Öğretmenin: ' + ad + '. Gerçek derste ders burada başlar.'); }; }, 300);
 // Önizleme: ozel-ders/#onizleme — sesli derse bağlanmadan sınıfı ve karşılamayı gösterir
 if (location.hash === '#onizleme') setTimeout(() => {
   if (!ogrAdi()) $('ogrAd').value = 'Ayşe';
@@ -550,17 +571,92 @@ $('mikKapat').onclick = () => { $('mik').hidden = true; };
 async function mikIzin() {
   let durumu = 'prompt';
   try { durumu = (await navigator.permissions.query({ name: 'microphone' })).state; } catch (e) {}
-  if (durumu === 'granted') { try { await navigator.mediaDevices.getUserMedia({ audio: true }); return true; } catch (e) {} }
+  if (durumu === 'granted') { try { window.mikAkis = await navigator.mediaDevices.getUserMedia({ audio: true }); return true; } catch (e) {} }
   if (durumu === 'denied') { mikGoster('engel'); return false; }
   mikGoster('sor');
-  try { await navigator.mediaDevices.getUserMedia({ audio: true }); $('mik').hidden = true; return true; }
+  try { window.mikAkis = await navigator.mediaDevices.getUserMedia({ audio: true }); $('mik').hidden = true; return true; }
   catch (e) { mikGoster('engel'); return false; }
+}
+
+// ---- Giriş: uyuyan öğretmenler, seslenince uyanırlar, sonra "öğretmenini yakala" oyunu ----
+const G = { ses: (f) => new Promise(ok => { try { const a = new Audio('giris/' + f); a.onended = ok; a.onerror = ok; a.play().catch(ok); G.aktif = a; } catch (e) { ok(); } }),
+  video: (src, dongu, sessiz) => new Promise(ok => { const v = $('gVid'); v.hidden = false; v.loop = !!dongu; v.muted = !!sessiz; v.src = src; v.onended = ok; v.onerror = ok; v.play().catch(() => { v.muted = true; v.play().catch(ok); }); if (dongu) ok(); }),
+  yaz: (t) => { $('gYazi').textContent = t; }, alt: (h) => { $('gAlt').innerHTML = h; } };
+function sesDinle(esik, sure) { // çocuğun seslenmesini ses yüksekliğinden anlar
+  return new Promise(ok => {
+    const akis = window.mikAkis; if (!akis) return;
+    let ctx; try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
+    const an = ctx.createAnalyser(); an.fftSize = 1024; ctx.createMediaStreamSource(akis).connect(an);
+    const d = new Uint8Array(an.fftSize); let yuksek = 0, bitti = false;
+    const tik = () => { if (bitti) return; an.getByteTimeDomainData(d); let t = 0; for (const x of d) t += (x - 128) ** 2; const rms = Math.sqrt(t / d.length) / 128;
+      const o = document.querySelector('#gAlt .g-olcer i'); if (o) o.style.width = Math.min(100, rms / esik * 100) + '%';
+      yuksek = rms > esik ? yuksek + 1 : Math.max(0, yuksek - 1);
+      if (yuksek > sure) { bitti = true; ctx.close(); ok(); } else requestAnimationFrame(tik); };
+    tik(); G.sesBitir = () => { bitti = true; try { ctx.close(); } catch (e) {} };
+  });
+}
+async function giris() {
+  const ad = ogrAdi(), g = $('giris'); g.hidden = false;
+  // 1) Uyuyorlar
+  $('gSahne').style.backgroundImage = 'url(giris/uyku.jpg)';
+  G.video('giris/uyku.mp4', true, false);
+  G.yaz(''); G.alt('');
+  await G.ses('s1.mp3');
+  G.yaz((ad ? ad + ', ' : '') + 'öğretmenlerin uyuyor! Seslen: “Uyanın, ders başlıyor!” 📣');
+  let uyandir;
+  const dugme = new Promise(ok => uyandir = ok);
+  G.alt('<span class="g-olcer" aria-hidden="true"><i></i></span><button class="g-dug" id="gUyandir">👋 Uyandır</button>');
+  $('gUyandir').onclick = () => uyandir();
+  const hatirlat = setTimeout(() => G.ses('s2.mp3'), 9000);
+  await Promise.race([sesDinle(0.18, 8), dugme]);
+  clearTimeout(hatirlat); if (G.sesBitir) G.sesBitir(); if (G.aktif) G.aktif.pause();
+  // 2) Uyanıyorlar, sonra selamlaşma
+  G.alt(''); G.yaz('Uyandılar! 😮');
+  await G.video('giris/uyanma.mp4', false, false);
+  G.yaz(ad ? 'Merhaba ' + ad + '! 👋' : 'Merhaba! 👋');
+  await G.video('../cizgi-film/karsilama.mp4', false, false);
+  // 3) Öğretmenini yakala
+  $('gVid').pause(); $('gVid').hidden = true;
+  $('gSahne').style.backgroundImage = `url(../gorseller/mekan/${mekan}.webp)`;
+  G.yaz('');
+  await G.ses('s3.mp3');
+  return await yakalaOyunu();
+}
+function yakalaOyunu() {
+  return new Promise(ok => {
+    const sahne = $('gSahne'), kisiler = [...document.querySelectorAll('input[name=ogr]')].map(r => ({ v: r.value, ad: OGR[+r.value].n, src: r.parentElement.querySelector('img').getAttribute('src') }));
+    const sakla = ['🌳','🪨','🌲','🍄','🌳','🪨','🌲'].map((e, i) => { const s = document.createElement('div'); s.className = 'saklanak'; s.textContent = e; s.style.left = (6 + i * 13) + '%'; s.style.top = (i % 2 ? 52 : 30) + '%'; sahne.appendChild(s); return s; });
+    let bitti = false;
+    const els = kisiler.map((k, i) => {
+      const b = document.createElement('button'); b.className = 'kacan saklan'; b.innerHTML = `<img src="${k.src}" alt=""><span>${k.ad}</span>`; b.setAttribute('aria-label', k.ad + ' öğretmenini yakala');
+      b.style.left = (8 + i * 13) + '%'; b.style.top = (i % 2 ? 55 : 33) + '%'; sahne.appendChild(b);
+      b.onclick = () => { if (bitti) return; bitti = true; clearInterval(t);
+        b.classList.remove('kos', 'saklan'); b.classList.add('yakalandi'); b.style.left = '42.5%'; b.style.top = '30%';
+        els.forEach(x => { if (x !== b) x.style.opacity = '0'; });
+        const r = document.querySelector(`input[name=ogr][value="${k.v}"]`); if (r) { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); }
+        G.yaz('Yakaladın! 🎉 Öğretmenin: ' + k.ad); G.alt('');
+        try { kutla('harika', { kok: sahne, karakter }); } catch (e) {}
+        setTimeout(() => { $('giris').hidden = true; sakla.forEach(x => x.remove()); els.forEach(x => x.remove()); ok(k.ad); }, 2600);
+      };
+      return b;
+    });
+    // önce saklanırlar, sonra şimşek gibi koşarlar
+    setTimeout(() => { if (bitti) return; G.yaz('Öğretmenini yakala! Kime dokunursan öğretmenin o olur. ⚡'); G.ses('s4.mp3');
+      els.forEach(b => b.classList.remove('saklan')); }, 700);
+    const t = setInterval(() => { if (bitti) return; els.forEach(b => {
+      const x = 2 + Math.random() * 80, eski = parseFloat(b.style.left);
+      b.classList.toggle('sol', x < eski); b.classList.add('kos');
+      b.style.left = x + '%'; b.style.top = (5 + Math.random() * 60) + '%';
+      setTimeout(() => b.classList.remove('kos'), 550);
+      if (Math.random() < .25) { b.classList.add('saklan'); setTimeout(() => b.classList.remove('saklan'), 700); }
+    }); }, 1400);
+  });
 }
 async function baslat() {
   try { localStorage.setItem('ozelders.ad', ogrAdi()); } catch (e) {}
   const isitme = $('isitme').checked;
   if (!isitme && !(await mikIzin())) { durum('Mikrofon izni verilmedi. Elif’in gösterdiği gibi izni aç ya da “İşitme engelliyim” seçeneğiyle yazarak ders yap.'); return; }
-  karsila();
+  if (!isitme && window.mikAkis) { try { await giris(); } catch (e) { $('giris').hidden = true; } } else karsila();
   durum('Bağlanıyor…');
   const o = ogr();
   try {
