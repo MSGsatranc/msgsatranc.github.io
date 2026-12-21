@@ -372,7 +372,7 @@ document.addEventListener('keydown', e => { if (/INPUT|TEXTAREA|SELECT/.test(doc
 // ---- Çizgi film kahramanları karşılama: kendilerini tanıtır, öğrenciye adıyla seslenir ----
 const ogrAdi = () => ($('ogrAd').value || '').trim().replace(/[<>]/g, '').slice(0, 20);
 try { $('ogrAd').value = localStorage.getItem('ozelders.ad') || ''; } catch (e) {}
-const TANIT = { 'Elif':'Ben Elif, satranç öğretmeninim!', 'Can':'Ben de Can, ben de satranç öğretmeniyim!', 'Zıpzıp Tavşan':'Ben Zıpzıp Tavşan, zıp zıp satranç öğretmeniyim!', 'Satranç Perisi':'Ben Satranç Perisi, sihirli satranç öğretmeninim!', 'Bilge Baykuş':'Ben Bilge Baykuş, ben de satranç öğretmeniyim!', 'Kaplumbağa Dede':'Ben Kaplumbağa Dede, ben de satranç öğretmeniyim!', 'Kaptan Kale':'Ben Kaptan Kale, ben de satranç öğretmeniyim!' };
+const TANIT = { 'Elif':'Ben Elif. Bugün seninle satranç çalışacağız!', 'Can':'Ben de Can! Sorularım hazır, birlikte bulacağız!', 'Zıpzıp Tavşan':'Ben de Zıpzıp Tavşan, bugünkü dersimizi ben anlatacağım!', 'Satranç Perisi':'Ben de Satranç Perisi, bugünkü dersimizi ben anlatacağım!', 'Bilge Baykuş':'Ben de Bilge Baykuş, bugünkü dersimizi ben anlatacağım!', 'Kaplumbağa Dede':'Ben de Kaplumbağa Dede, bugünkü dersimizi ben anlatacağım!', 'Kaptan Kale':'Ben de Kaptan Kale, bugünkü dersimizi ben anlatacağım!' };
 function karsila() {
   const o = ogr(), k = $('karsila'), ad = ogrAdi();
   const kahr = [['Elif','../gorseller/ogretmenler/elif.webp'],['Can','../gorseller/ogretmenler/can.webp']];
@@ -384,7 +384,7 @@ function karsila() {
   k.querySelector('.yildizlar').innerHTML = Array.from({length:14}, () => `<span style="left:${Math.random()*95}%;top:${Math.random()*90}%;animation-delay:${(Math.random()*1.5).toFixed(2)}s">${Math.random()<.5?'⭐':'✨'}</span>`).join('');
   k.classList.remove('kapan'); k.hidden = false;
   const balonlar = [...k.querySelectorAll('.kahraman')];
-  balonlar.forEach((el, i) => setTimeout(() => { if (k.hidden) return; balonlar.forEach(b => b.classList.remove('konusuyor')); el.classList.add('konusuyor'); const b = el.querySelector('.ks-balon'); b.textContent = (i === 0 && ad ? 'Merhaba ' + ad + '! ' : '') + TANIT[kahr[i][0]]; b.hidden = false; }, 600 + i * 1800));
+  balonlar.forEach((el, i) => setTimeout(() => { if (k.hidden) return; balonlar.forEach(b => b.classList.remove('konusuyor')); el.classList.add('konusuyor'); const b = el.querySelector('.ks-balon'); b.textContent = (i === 0 && ad ? 'Merhaba ' + ad + '! ' : (i === 0 ? 'Merhaba! ' : '')) + TANIT[kahr[i][0]] + (kahr[i][0] === o.n && /^(Elif|Can)$/.test(o.n) ? ' Dersi de ben anlatacağım.' : ''); b.hidden = false; }, 600 + i * 1800));
   const kapat = () => { if (k.hidden) return; k.classList.add('kapan'); setTimeout(() => { k.hidden = true; }, 600); };
   k.onclick = kapat; clearTimeout(karsila.t); karsila.t = setTimeout(kapat, 800 + balonlar.length * 1800 + 2500);
 }
