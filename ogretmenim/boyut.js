@@ -1,3 +1,5 @@
+// Öğretmenim sayfaları yalnızca msgogretmenim.com'da (giriş kapısının arkasında) açılır
+if (/github\.io$/.test(location.hostname)) location.replace('https://msgogretmenim.com' + location.pathname.replace(/^\/ogretmenim/, '') + location.search + location.hash);
 // Sayfa büyüt / küçült: sağ altta A− ve A+ düğmeleri. Seçim bu cihazda saklanır.
 (function () {
   const ADIMLAR = [0.85, 1, 1.15, 1.3, 1.5, 1.75];
