@@ -19,6 +19,31 @@ a{color:#1f6b3a}a:hover{color:#14492a}
 
 <style>*{box-sizing:border-box}html{scroll-behavior:smooth}img{max-width:100%}a[aria-disabled]{pointer-events:none}
 @media (max-width:760px){#ansiklopedi>div{flex-wrap:wrap!important}#ansiklopedi img{max-width:100%!important;width:100%!important}header nav a{flex:1 1 40%!important;font-size:15px!important;padding:4px 8px 4px 4px!important}header nav svg,header nav img{width:34px!important;height:34px!important}header nav a>span[aria-hidden] img{width:30px!important;height:30px!important}header a[href="#ansiklopedi"] span[aria-hidden]{display:none!important}header a[href="#ansiklopedi"] span{font-size:24px!important}header a[href="#ansiklopedi"] svg{width:42px;height:42px}}</style>
+<style id="canli">
+/* Canlı görünüm: yavaş parıltı, hafif hareket. Hızlı yanıp sönme yok. */
+@keyframes nefes{0%,100%{text-shadow:0 0 0 rgba(255,200,61,0)}50%{text-shadow:0 0 14px rgba(255,200,61,.75),0 0 28px rgba(255,200,61,.35)}}
+@keyframes ziplama{0%,70%,100%{transform:translateY(0) rotate(0)}78%{transform:translateY(-12px) rotate(-8deg)}86%{transform:translateY(0) rotate(0)}91%{transform:translateY(-5px)}}
+@keyframes suzul{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes isilti{0%{background-position:-200% 0}100%{background-position:200% 0}}
+@keyframes belir{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+h1,h2{animation:nefes 4s ease-in-out infinite}
+header img[src*="kalpli-at"]{animation:ziplama 3.5s ease-in-out infinite;transform-origin:50% 90%}
+img[src*="msg-elif"],img[src*="msg-peri"]{animation:suzul 3.2s ease-in-out infinite}
+img[src*="msg-peri"]{animation-duration:2.6s;animation-delay:.6s}
+img[src*="msg-taslar"]{transition:transform .5s ease}
+img[src*="msg-taslar"]:hover{transform:scale(1.04)}
+main a,section a,header nav a,button{transition:transform .2s ease,box-shadow .2s ease,filter .2s ease}
+section a:hover,header nav a:hover,button:hover{transform:translateY(-2px) scale(1.04);box-shadow:0 8px 22px rgba(0,0,0,.18);filter:brightness(1.05)}
+section{position:relative}
+section::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 40%,rgba(255,255,255,.10) 50%,transparent 60%) 0 0/200% 100%;animation:isilti 9s linear infinite}
+.belir{animation:belir .8s ease-out both}
+@media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+</style>
+<script>
+addEventListener('DOMContentLoaded',()=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches||!('IntersectionObserver' in window))return;
+const g=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('belir');g.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll('section > *').forEach(x=>{if(x.getBoundingClientRect().top>innerHeight){x.style.opacity=0;g.observe(x);x.addEventListener('animationstart',()=>x.style.opacity='',{once:true})}})});
+</script>
 </head>
 <body>
 <div id="app"></div>
