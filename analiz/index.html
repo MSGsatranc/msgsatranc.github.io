@@ -17,7 +17,8 @@
   button.ana { background:#D9822B; color:#1b1f1d; }
   button.koyu { background:#1F3D33; color:#fff; }
   textarea, input { font:inherit; font-size:16px; width:100%; padding:10px; border:2px solid #C9C2B4; border-radius:10px; box-sizing:border-box; }
-  #hamleler { max-height:330px; overflow-y:auto; font-size:16px; }
+  #bilgi { min-height:3.2em; }
+  #hamleler { max-height:330px; overflow-anchor:none; overflow-y:auto; font-size:16px; }
   #hamleler table { width:100%; border-collapse:collapse; }
   #hamleler td { padding:4px 6px; }
   #hamleler td.no { color:#888; width:34px; }
@@ -204,7 +205,8 @@ const pgnSade = () => oyun.sanlar.map((s, i) => (i % 2 ? '' : (i / 2 + 1) + '. '
 const RENK = { yesil: '#2E9D5B', kirmizi: '#D33F2F', mavi: '#2F6FD3', sari: '#E5B000' };
 const koord = k => { let f = k.charCodeAt(0) - 97, r = +k[1] - 1; if (cevrik) { f = 7 - f; r = 7 - r; } return [f * 100 + 50, (7 - r) * 100 + 50]; };
 const kareGecerli = k => /^[a-h][1-8]$/.test(k || '');
-function ciz() {
+function ciz() { const _y = window.scrollY; cizIc(); if (window.scrollY !== _y) window.scrollTo(0, _y); }
+function cizIc() {
   const fen = varyant ? varyant.fen : oyun.fenler[goster], c = new Chess(fen), tahta = c.board();
   const sonUci = varyant ? varyant.sonUci : goster ? oyun.uciler[goster - 1] : null;
   let h = '<defs>' + Object.entries(RENK).map(([a, r]) => '<marker id="u-' + a + '" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="' + r + '"/></marker>').join('') + '</defs>';
@@ -249,7 +251,8 @@ function listeCiz() {
   $('ozetSayi').innerHTML = n ? ['enIyi', 'iyi', 'belirsiz', 'hata', 'buyukHata'].map(s => '<span class="s-' + s + '">' + SINIF_AD[s] + ': ' + (say[s] || 0) + '</span>').join('') : '';
   ciz();
 }
-function git(i) { varyant = null; goster = Math.max(0, Math.min(oyun.sanlar.length, i)); ciz(); const e = document.querySelector('.h.secili'); if (e) e.scrollIntoView({ block: 'nearest' }); }
+function listeKaydir() { const k = $('hamleler'), e = k.querySelector('.h.secili'); if (!e) return; const kr = k.getBoundingClientRect(), er = e.getBoundingClientRect(); if (er.top < kr.top) k.scrollTop += er.top - kr.top - 4; else if (er.bottom > kr.bottom) k.scrollTop += er.bottom - kr.bottom + 4; }
+function git(i) { const y = window.scrollY; varyant = null; goster = Math.max(0, Math.min(oyun.sanlar.length, i)); ciz(); listeKaydir(); if (window.scrollY !== y) window.scrollTo(0, y); }
 $('ilk').onclick = () => git(0); $('geri').onclick = () => git(goster - 1); $('ileri').onclick = () => git(goster + 1); $('son').onclick = () => git(oyun.sanlar.length);
 $('cevir').onclick = () => { cevrik = !cevrik; ciz(); }; $('isaretSil').onclick = () => { isaretler = []; ciz(); }; $('anaOyun').onclick = () => git(goster);
 document.addEventListener('keydown', e => { if (/INPUT|TEXTAREA/.test(document.activeElement.tagName)) return; if (e.key === 'ArrowLeft') git(goster - 1); if (e.key === 'ArrowRight') git(goster + 1); });
