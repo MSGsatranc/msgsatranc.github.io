@@ -170,6 +170,19 @@ body.buyuk #altyazi{font-size:30px}
 .mik.ust .kart2{top:90px;left:50%;transform:translateX(-50%)}
 @media (max-width:520px){.mik .kart2{flex-direction:column;text-align:center}.mik .kart2 img{width:64px;height:64px}.mik .kart2 p{font-size:17px}}
 @keyframes mikOk{from{translate:0 0}to{translate:0 10px}}
+.kon{position:fixed;z-index:1500;pointer-events:none;font-size:var(--b,40px);line-height:1;transition:left 1.1s cubic-bezier(.3,.7,.3,1),top 1.1s cubic-bezier(.3,.7,.3,1),opacity .5s;filter:drop-shadow(0 4px 4px rgba(0,0,0,.3))}
+.kon.kondu{animation:kanat .35s ease-in-out infinite alternate}
+.kon.kelebek.kondu{animation:kanatK .5s ease-in-out infinite alternate}
+@keyframes kanat{from{transform:translate(-50%,-60%) rotate(-6deg)}to{transform:translate(-50%,-66%) rotate(6deg)}}
+@keyframes kanatK{from{transform:translate(-50%,-55%) scaleX(1)}to{transform:translate(-50%,-55%) scaleX(.55)}}
+.kon{transform:translate(-50%,-60%)}
+.mekanlar{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+.mekan{position:relative;border:3px solid transparent;border-radius:14px;overflow:hidden;padding:0;cursor:pointer;aspect-ratio:16/10;background:#ddd;font:800 14px Nunito,sans-serif}
+.mekan img{width:100%;height:100%;object-fit:cover;display:block}
+.mekan span{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.55);color:#fff;padding:3px 4px;text-align:center}
+.mekan[aria-checked=true]{border-color:#ffc83d;box-shadow:0 0 0 3px #1f6b3a}
+.ders-sahne{background-size:cover;background-position:center 70%;border-radius:18px;padding:12px;transition:background-image .4s}
+@media (max-width:520px){.mekanlar{grid-template-columns:repeat(2,1fr)}}
 </style></head><body>
 <header><div class="ic"><a class="logo" href="../"><img src="../gorseller/logo/kalpli-at.svg" alt="" width="36" height="36">MSGsatranc.com</a><a class="geri" href="../#ozelders">← Ana sayfa</a></div></header>
 <div class="bas"><div class="ic"><p class="ust">Özel ders · deneme</p><h1 style="margin-bottom:0">Elif ile Can'ın Satranç Okulu</h1><p class="ai">yapay zekâ destekli</p><p style="margin:0">Sesli, birebir, yaklaşık 20 dakikalık ders. Konunu seç: önce anlatım, sonra sorular ve alıştırmalar, 20 dakikayı dolduran bir plan.</p></div></div>
@@ -180,6 +193,8 @@ body.buyuk #altyazi{font-size:30px}
 <h2>Bugünkü konun</h2>
 <div class="paketler" id="paketler" role="radiogroup" aria-label="Ders paketi seç"></div>
 <p class="not" id="paketNot"></p>
+<h3 style="margin:14px 0 4px">Bugün nerede ders yapalım?</h3>
+<div class="mekanlar" id="mekanlar" role="radiogroup" aria-label="Ders mekânı seç"></div>
 <h3 style="margin:14px 0 6px">20 dakikalık ders planı</h3>
 <ol class="plan" id="plan"></ol>
 </section>
@@ -200,14 +215,14 @@ body.buyuk #altyazi{font-size:30px}
 <section class="kart">
 <div class="ders">
 <div>
-<div class="sinif" id="sinif" hidden aria-live="polite"></div>
+<div class="ders-sahne" id="dersSahne"><div class="sinif" id="sinif" hidden aria-live="polite"></div>
 <div class="surebar" id="surebar" aria-live="polite"><span id="konuAd">Konu</span><span class="cubuk"><i id="sureCubuk"></i></span><span id="sureYazi">0/20 dk</span></div>
 <div id="tahtaCerceve"><div class="dt" id="tahta"></div>
 <div class="gezinti" role="group" aria-label="Konumu geri al ya da ileri al" style="display:flex;gap:8px;justify-content:center;margin:8px 0">
 <button type="button" id="geriBtn" aria-label="Bir hamle geri" style="min-height:40px;padding:6px 16px;border-radius:999px;border:1px solid #d8c9b0;background:#fff;font:700 16px Nunito,sans-serif;cursor:pointer">◀ Geri</button>
 <button type="button" id="tamEkranBtn" aria-label="Tahtayı tam ekran yap" style="min-height:40px;padding:6px 16px;border-radius:999px;border:0;background:#1f6b3a;color:#fff;font:700 16px Nunito,sans-serif;cursor:pointer">⛶ Tam ekran</button>
 <button type="button" id="ileriBtn" aria-label="Bir hamle ileri" style="min-height:40px;padding:6px 16px;border-radius:999px;border:1px solid #d8c9b0;background:#fff;font:700 16px Nunito,sans-serif;cursor:pointer">İleri ▶</button>
-</div></div>
+</div></div></div>
 <div class="eg-panel" id="egPanel" hidden aria-live="polite"></div>
 <div id="altyazi" aria-live="polite" aria-label="Altyazı">Altyazı burada görünecek.</div>
 </div>
@@ -247,6 +262,57 @@ const $ = i => document.getElementById(i);
 let sohbet = null;
 
 
+
+
+// ---- Mekân: orman, göl, deniz, kış ----
+const MEKANLAR = {
+  orman:    { ad: 'Orman', zaman: 'yaz', dikey: ['🐦','🐤','🕊️','🐥'], yatay: ['🦋'], dikeyAd: 'Kuşlar', yatayAd: 'Kelebekler' },
+  bahar:    { ad: 'Bahar bahçesi', zaman: 'ilkbahar', dikey: ['🐝','🐞','🐝','🐛'], yatay: ['🦋','🌷'], dikeyAd: 'Arılar ve uğur böcekleri', yatayAd: 'Kelebekler ve laleler' },
+  gol:      { ad: 'Göl kenarı', zaman: 'ilkbahar', dikey: ['🦆','🐤','🦆','🐥'], yatay: ['🦋','🐸'], dikeyAd: 'Ördekler', yatayAd: 'Kelebekler ve kurbağalar' },
+  deniz:    { ad: 'Deniz kenarı', zaman: 'yaz', dikey: ['🦀','🐚','🦀','⭐'], yatay: ['🐠','🐟','🐡'], dikeyAd: 'Yengeçler ve deniz kabukları', yatayAd: 'Balıklar' },
+  ciftlik:  { ad: 'Çiftlik', zaman: 'yaz', dikey: ['🐤','🐥','🐣','🐔'], yatay: ['🐑','🐄','🐐'], dikeyAd: 'Civcivler', yatayAd: 'Kuzular, buzağılar ve keçiler' },
+  sonbahar: { ad: 'Sonbahar ormanı', zaman: 'sonbahar', dikey: ['🐿️','🦔','🐿️','🍄'], yatay: ['🍂','🍁'], dikeyAd: 'Sincaplar ve kirpiler', yatayAd: 'Sonbahar yaprakları' },
+  dag:      { ad: 'Karlı dağ (kış)', zaman: 'kış', dikey: ['🐧'], yatay: ['❄️','⛄'], dikeyAd: 'Penguenler', yatayAd: 'Kar taneleri ve kardanadamlar' },
+  gece:     { ad: 'Yıldızlı gece', zaman: 'gece', dikey: ['🦉','✨','🦉','🌟'], yatay: ['⭐','🌙'], dikeyAd: 'Baykuşlar ve ateş böcekleri', yatayAd: 'Yıldızlar ve aylar' }
+};
+// Zamana göre öneri: mevsim ve günün saati
+const zamanaGore = () => { const d = new Date(), ay = d.getMonth(), saat = d.getHours();
+  if (saat >= 20 || saat < 6) return 'gece';
+  return ay <= 1 || ay === 11 ? 'dag' : ay <= 4 ? 'bahar' : ay <= 7 ? 'deniz' : 'sonbahar'; };
+let mekan = zamanaGore();
+try { const k = sessionStorage.getItem('ozelders.mekan'); if (MEKANLAR[k]) mekan = k; } catch (e) {}
+function mekanCiz() {
+  $('mekanlar').innerHTML = Object.entries(MEKANLAR).map(([k, m]) => `<button type="button" class="mekan" role="radio" aria-checked="${k === mekan}" data-m="${k}"><img src="../gorseller/mekan/${k}.webp" alt="" loading="lazy"><span>${k === zamanaGore() ? '⭐ ' : ''}${m.ad}</span></button>`).join('');
+  $('mekanlar').querySelectorAll('.mekan').forEach(b => b.onclick = () => { mekan = b.dataset.m; try { sessionStorage.setItem('ozelders.mekan', mekan); } catch (e) {} mekanCiz(); });
+  $('dersSahne').style.backgroundImage = `linear-gradient(rgba(255,248,236,.15),rgba(255,248,236,.15)),url(../gorseller/mekan/${mekan}.webp)`;
+}
+mekanCiz();
+// ---- Kuşlar dikeylere, kelebekler yataylara konar ----
+function konduR(tur, hat, yer) {
+  hat = String(hat || '').toLowerCase().trim();
+  const kareler = tur === 'cap'
+    ? String(yer || '').toLowerCase().split(/[\s,;-]+/).filter(k => /^[a-h][1-8]$/.test(k))
+    : /^[a-h]$/.test(hat) ? [1,2,3,4,5,6,7,8].map(r => hat + r) : /^[1-8]$/.test(hat) ? 'abcdefgh'.split('').map(f => f + hat) : [];
+  if (!kareler.length) return 'Dikey için a-h harfi, yatay için 1-8 rakamı, çapraz için kareleri ver.';
+  const M = MEKANLAR[mekan], kuslar = M.dikey, kelebek = M.yatay;
+  const isaret = /^[a-h]$/.test(hat) ? 'dikey' : /^[1-8]$/.test(hat) ? 'yatay' : 'cap';
+  const r0 = $('tahta').getBoundingClientRect(), b = r0.width / 8 * .55;
+  const els = kareler.map((k, i) => {
+    const kare = $('tahta').querySelector(`[data-k="${k}"]`); if (!kare) return null;
+    const r = kare.getBoundingClientRect(), e = document.createElement('span');
+    e.className = 'kon' + (isaret === 'dikey' ? '' : ' kelebek'); e.textContent = isaret === 'dikey' ? kuslar[i % kuslar.length] : isaret === 'yatay' ? kelebek[i % kelebek.length] : '✨';
+    e.style.setProperty('--b', b + 'px');
+    const sol = Math.random() < .5;
+    e.style.left = (sol ? -40 : innerWidth + 40) + 'px'; e.style.top = (r.top - 120 - Math.random() * 120) + 'px';
+    document.body.appendChild(e);
+    setTimeout(() => { e.style.left = (r.left + r.width / 2) + 'px'; e.style.top = (r.top + r.height / 2) + 'px'; }, 60 + i * 140);
+    setTimeout(() => e.classList.add('kondu'), 1200 + i * 140);
+    return e;
+  }).filter(Boolean);
+  try { tahta.kareler(kareler.join(' '), isaret === 'dikey' ? 'sari' : 'yesil'); } catch (e) {}
+  setTimeout(() => els.forEach((e, i) => { e.classList.remove('kondu'); e.style.top = '-80px'; e.style.left = (parseFloat(e.style.left) + (i % 2 ? 120 : -120)) + 'px'; e.style.opacity = '0'; setTimeout(() => e.remove(), 1300); }), 6500);
+  return (isaret === 'dikey' ? M.dikeyAd + ' ' + hat + ' dikeyinin 8 karesine kondu' : isaret === 'yatay' ? M.yatayAd + ' ' + hat + '. yatayın 8 karesine kondu' : 'Işıltılar çapraza kondu') + ' ve kareler yandı; 6 saniye sonra uçacaklar. Öğrenciye kuşların/kelebeklerin nereye konduğunu sor.';
+}
 // ---- Sınıf: anlatan öğretmen + derse katılan Elif ve Can ----
 const sinif = {
   ciz() {
@@ -298,6 +364,7 @@ function sureBaslat() {
   basZaman = Date.now(); sonAsama = -1; clearInterval(saat);
   const bildir = m => { try { sohbet && sohbet.sendContextualUpdate(m); } catch (e) {} };
   setTimeout(() => ogrAdi() && bildir('[Öğrenci] Öğrencinin adı ' + ogrAdi() + '. Adını tekrar sorma; bütün ders boyunca ona adıyla seslen.'), 1200);
+  setTimeout(() => bildir('[Mekân] Bugün ders ' + MEKANLAR[mekan].ad + ' manzarasında (' + MEKANLAR[mekan].zaman + '). Ara sıra mekâna uygun benzetmeler yap (örneğin kışta "penguenler gibi sıraya girelim"). Dikey anlatırken kuslar_kondur(dikey) ile ' + MEKANLAR[mekan].dikeyAd + ', yatay anlatırken kuslar_kondur(yatay) ile ' + MEKANLAR[mekan].yatayAd + ' konar; bunları adıyla söyle, mekânı da sohbete kat.'), 900);
   setTimeout(() => bildir('[Ders planı] Bugünkü paket: "' + paket.ad + '". Öğrencinin açık paketleri: ' + acikPaketler().join(', ') + '. Ders 20 dakika sürer, plan: ' + paket.plan.map(([a,b,ad,ne]) => a+'-'+b+'. dakika '+ad+': '+ne)  .join(' | ')), 1500);
   const tik = () => {
     const dk = (Date.now() - basZaman) / 60000;
@@ -375,6 +442,7 @@ function bolumAc(n, bas, bit){
 }
 const araclar = {
   tahta_kur: ({ fen, sira, ogrenci_oynayabilir }) => { try { return tahta.kur(fen, sira === 'siyah' ? 'b' : 'w', !!ogrenci_oynayabilir) + (ogrenci_oynayabilir ? ' Öğrenci şimdi taş oynatabilir.' : ''); } catch (e) { return 'Konum kurulamadı: ' + e.message; } },
+  kuslar_kondur: ({ tur, hat, kareler }) => konduR(tur, hat, kareler),
   arkadas_katil: ({ kim, tur, soz }) => {
     const n = /can/i.test(kim || '') ? 'Can' : 'Elif';
     const d = tur === 'alkis' ? 'alkis' : tur === 'soru' ? 'soru' : 'konusuyor';
@@ -462,7 +530,8 @@ if (location.hash === '#onizleme') setTimeout(() => {
     [13500, () => { sinif.konusan(null); sinif.soyle('Can', ad + ', fil düz gider, değil mi? 🤔', 'soru'); }],
     [18500, () => { sinif.soyle('Elif', 'Bravo ' + ad + '! Can\'ı düzelttin, fil çapraz gider! 👏', 'alkis'); }],
     [23500, () => { sinif.konusan(ogr().n); altyazi(ogr().n, 'Çok güzel ' + ad + '! Şimdi e4 karesine dokun bakalım.'); }],
-    [27500, () => sinif.konusan(null)]
+    [27500, () => { sinif.konusan(null); konduR('dikey', 'e'); }],
+    [35000, () => konduR('yatay', '4')]
   ];
   adim.forEach(([t, f]) => setTimeout(f, t));
 }, 400);
