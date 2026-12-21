@@ -102,20 +102,31 @@ body.buyuk #altyazi{font-size:30px}
 #tahtaCerceve:fullscreen{background:#2b1d10;display:flex;flex-direction:column;align-items:center;justify-content:center}
 #tahtaCerceve:fullscreen .dt{max-width:none;width:min(96vw,calc(100vh - 80px))}
 #tahtaCerceve.tam .gezinti button,#tahtaCerceve:fullscreen .gezinti button{font-size:18px!important}
+.paketler{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.paket{border:2px solid #d8c9b0;border-radius:14px;padding:10px 12px;background:#fff;font:700 15px Nunito,sans-serif;text-align:left;cursor:pointer;min-height:44px;color:#2b1d10}
+.paket small{display:block;font-weight:600;color:#6b5a48;margin-top:2px}
+.paket[aria-checked=true]{border-color:#1f6b3a;background:#eaf6ee;box-shadow:0 0 0 2px #1f6b3a inset}
+.paket.kilit{background:#f5f1ea;color:#8a7a66}
+.plan{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.plan li{display:flex;gap:10px;align-items:baseline;padding:6px 10px;border-radius:10px;background:#fbf7ef}
+.plan li b{min-width:64px;color:#1f6b3a}
+.plan li.simdi{background:#ffe9a8;font-weight:800}
+.plan li.bitti{opacity:.55}
+.surebar{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#1f6b3a;color:#fff;border-radius:12px;padding:8px 12px;margin-bottom:8px;font:700 15px Nunito,sans-serif}
+.surebar .cubuk{flex:1;height:8px;background:rgba(255,255,255,.3);border-radius:99px;overflow:hidden}
+.surebar .cubuk i{display:block;height:100%;width:0;background:#ffc83d}
 </style></head><body>
 <header><div class="ic"><a class="logo" href="../"><img src="../gorseller/logo/kalpli-at.svg" alt="" width="36" height="36">MSGsatranc.com</a><a class="geri" href="../#ozelders">← Ana sayfa</a></div></header>
-<div class="bas"><div class="ic"><p class="ust">Özel ders · deneme</p><h1 style="margin-bottom:0">Elif ile Can'ın Satranç Okulu</h1><p class="ai">yapay zekâ destekli</p><p style="margin:0">Sesli, birebir, yaklaşık 20 dakikalık ders. Öğretmen seninle konuşur, seviyeni ölçer ve sana göre bir konu anlatır.</p></div></div>
+<div class="bas"><div class="ic"><p class="ust">Özel ders · deneme</p><h1 style="margin-bottom:0">Elif ile Can'ın Satranç Okulu</h1><p class="ai">yapay zekâ destekli</p><p style="margin:0">Sesli, birebir, yaklaşık 20 dakikalık ders. Konunu seç: önce anlatım, sonra sorular ve alıştırmalar, 20 dakikayı dolduran bir plan.</p></div></div>
 <div class="sayfa"><aside class="yan" aria-label="Ders yolun"><section class="kart"><h3>⭐ Ders yolun</h3><ol class="yol" id="yol">
 <li data-b="1"><span class="y">⭐</span>Tahta</li><li data-b="2"><span class="y">⭐</span>Taşlar ve notasyon</li><li data-b="3"><span class="y">⭐</span>Şah, mat ve pat</li><li data-b="4"><span class="y">⭐</span>Özel hamleler</li><li data-b="5"><span class="y">⭐</span>Taktik</li><li data-b="6"><span class="y">⭐</span>Oyunun evreleri</li><li data-b="7"><span class="y">⭐</span>Turnuva</li></ol>
 <p class="not">Bir basamağı bitirince öğretmenin yıldızını yakar.</p></section></aside><main class="ic">
 <section class="kart">
-<h2>Ders nasıl ilerler?</h2>
-<ul class="adim">
-<li><b>1</b>Tanışma: adını ve satrancı ne kadar bildiğini sorar.</li>
-<li><b>2</b>Seviye testi: kolaydan zora birkaç kısa soru.</li>
-<li><b>3</b>Ders: seviyene uygun bir konu, adım adım, sorularla.</li>
-<li><b>4</b>Kapanış: özet, ertesi güne ödev ve veliye kısa rapor.</li>
-</ul>
+<h2>Bugünkü konun</h2>
+<div class="paketler" id="paketler" role="radiogroup" aria-label="Ders paketi seç"></div>
+<p class="not" id="paketNot"></p>
+<h3 style="margin:14px 0 6px">20 dakikalık ders planı</h3>
+<ol class="plan" id="plan"></ol>
 </section>
 <section class="kart">
 <fieldset class="ogr"><legend>Öğretmenini seç</legend>
@@ -133,6 +144,7 @@ body.buyuk #altyazi{font-size:30px}
 <section class="kart">
 <div class="ders">
 <div>
+<div class="surebar" id="surebar" aria-live="polite"><span id="konuAd">Konu</span><span class="cubuk"><i id="sureCubuk"></i></span><span id="sureYazi">0/20 dk</span></div>
 <div id="tahtaCerceve"><div class="dt" id="tahta"></div>
 <div class="gezinti" role="group" aria-label="Konumu geri al ya da ileri al" style="display:flex;gap:8px;justify-content:center;margin:8px 0">
 <button type="button" id="geriBtn" aria-label="Bir hamle geri" style="min-height:40px;padding:6px 16px;border-radius:999px;border:1px solid #d8c9b0;background:#fff;font:700 16px Nunito,sans-serif;cursor:pointer">◀ Geri</button>
@@ -168,6 +180,53 @@ const OGR = [{"v": "qe9pmliafciAKKZKKhNq", "h": 1.0, "n": "Elif", "f": "Merhaba!
 const AJAN = 'agent_7201ma1g1ytyfds842a82s1qeg7d';
 const $ = i => document.getElementById(i);
 let sohbet = null;
+
+// ---- Paketler ve 20 dakikalık plan ----
+const PAKETLER = [
+ { b:1, ad:'Tahta, taşların dizilişi ve hareketleri', acik:true, plan:[
+  [0,2,'Tanışma','Adını, yaşını, satrancı ne kadar bildiğini öğren. Bugünkü konuyu söyle: tahta, taşların dizilişi ve hareketleri.'],
+  [2,6,'Tahta','64 kare, sağ alt köşe (h1) beyaz, dikeyler, yataylar, kare adları (e4), çaprazlar, merkez. Sonunda mini_oyun kare_bul (30 saniye).'],
+  [6,9,'Taşların dizilişi','Başlangıç dizilişini tahta_kur ile kur: kaleler köşelerde, yanlarında atlar, sonra filler, vezir kendi renginde, şah yanında, piyonlar önde. Sonra "yanlışı bul": bir taşı bilerek yanlış koy, öğrenci bulsun.'],
+  [9,15,'Taşların hareketleri','Sırayla kale, fil, vezir, at, piyon, şah: her birini tahtada göster, tekerlemesini söyle, ok_ciz ve tehditleri_goster kullan. At için mini_oyun yildiz_topla (b1, 4 yıldız).'],
+  [15,19,'Sorular ve alıştırmalar','Kısa sorular sor (her seferinde bir tane) ve tahtada en az iki alıştırma yaptır: "Fil c1’den nereye gidebilir? Birini oynat", "Atla e5’e git" gibi. Doğruya kutla, yanlışa ipucu ver.'],
+  [19,20,'Kapanış','İki cümlelik özet, küçük bir ödev, veliye kısa rapor. Basamak öğrenildiyse yildiz_yak 1 ve sertifika_ver.']]},
+ { b:2, ad:'Taşların değeri ve notasyon' },
+ { b:3, ad:'Şah, mat ve pat' },
+ { b:4, ad:'Özel hamleler: rok, terfi, geçerken alma' },
+ { b:5, ad:'Taktikler' },
+ { b:6, ad:'Oyunun evreleri' },
+ { b:7, ad:'Turnuva' }];
+let paket = PAKETLER[0];
+const acikPaketler = () => PAKETLER.filter(p => p.acik).map(p => p.ad);
+function paketCiz() {
+  $('paketler').innerHTML = PAKETLER.map((p,i) => `<button type="button" role="radio" class="paket${p.acik?'':' kilit'}" aria-checked="${p===paket}" data-i="${i}">${p.acik?'':'🔒 '}${p.b}. ${p.ad}<small>${p.acik?'Açık':'Satın alınca açılır'}</small></button>`).join('');
+  $('paketler').querySelectorAll('.paket').forEach(d => d.onclick = () => {
+    const p = PAKETLER[+d.dataset.i];
+    if (!p.acik) { $('paketNot').textContent = '🔒 “' + p.ad + '” paketi ayrıca satın alınır. Bilgi için WhatsApp: 0505 581 35 87'; return; }
+    paket = p; $('paketNot').textContent = ''; paketCiz();
+  });
+  $('plan').innerHTML = paket.plan.map(([a,b,ad,_]) => `<li><b>${a}–${b}. dk</b>${ad}</li>`).join('');
+  $('konuAd').textContent = '📘 ' + paket.ad;
+}
+paketCiz();
+let saat = null, basZaman = 0, sonAsama = -1;
+function sureBaslat() {
+  basZaman = Date.now(); sonAsama = -1; clearInterval(saat);
+  const bildir = m => { try { sohbet && sohbet.sendContextualUpdate(m); } catch (e) {} };
+  setTimeout(() => bildir('[Ders planı] Bugünkü paket: "' + paket.ad + '". Öğrencinin açık paketleri: ' + acikPaketler().join(', ') + '. Ders 20 dakika sürer, plan: ' + paket.plan.map(([a,b,ad,ne]) => a+'-'+b+'. dakika '+ad+': '+ne)  .join(' | ')), 1500);
+  const tik = () => {
+    const dk = (Date.now() - basZaman) / 60000;
+    $('sureCubuk').style.width = Math.min(100, dk / 20 * 100) + '%';
+    $('sureYazi').textContent = Math.min(20, Math.floor(dk)) + '/20 dk';
+    const i = paket.plan.findIndex(([a,b]) => dk >= a && dk < b);
+    const lis = $('plan').children;
+    [...lis].forEach((li,k) => { li.className = k === i ? 'simdi' : (paket.plan[k][1] <= dk ? 'bitti' : ''); });
+    if (i !== sonAsama && i >= 0 && sohbet) { sonAsama = i; const [a,b,ad,ne] = paket.plan[i]; if (i > 0) bildir('[Süre] ' + a + '. dakika oldu. Şimdi "' + ad + '" bölümüne geç (' + (b-a) + ' dakika): ' + ne); }
+    if (dk >= 20 && sonAsama !== 99) { sonAsama = 99; bildir('[Süre] 20 dakika doldu. Kapanışı bitir ve dersi nazikçe sonlandır.'); }
+  };
+  tik(); saat = setInterval(tik, 5000);
+}
+function sureDurdur() { clearInterval(saat); saat = null; }
 const ogr = () => OGR[+(document.querySelector('input[name=ogr]:checked') || { value: 0 }).value];
 const durum = t => { $('durum').textContent = t; };
 function ekle(kim, metin) {
@@ -282,12 +341,12 @@ async function baslat() {
       overrides: { agent: { firstMessage: o.f }, tts: { voiceId: o.v, speed: o.h } },
       onConnect: () => {
         MSGSayac.artir('ozel-ders', $('sayac'), '📚 Bugüne kadar {n} ders yapıldı');
-        $('bas').setAttribute('aria-pressed', 'true'); $('bas').textContent = '⏹ Dersi bitir'; durum('Ders başladı.');
+        sureBaslat(); $('bas').setAttribute('aria-pressed', 'true'); $('bas').textContent = '⏹ Dersi bitir'; durum('Ders başladı.');
         $('yazi').disabled = false; $('yaz').querySelector('button').disabled = false;
         if ($('sessiz').checked) try { sohbet.setVolume({ volume: 0 }); } catch (e) {}
         if (isitme) try { sohbet.setMicMuted(true); } catch (e) {}
       },
-      onDisconnect: () => { sohbet = null; $('bas').setAttribute('aria-pressed', 'false'); $('bas').textContent = '🎙️ Derse başla'; durum('Ders bitti. Teşekkürler!'); $('yazi').disabled = true; $('yaz').querySelector('button').disabled = true; },
+      onDisconnect: () => { sureDurdur(); sohbet = null; $('bas').setAttribute('aria-pressed', 'false'); $('bas').textContent = '🎙️ Derse başla'; durum('Ders bitti. Teşekkürler!'); $('yazi').disabled = true; $('yaz').querySelector('button').disabled = true; },
       onModeChange: ({ mode }) => (karakter.durum(mode === 'speaking' ? 'konusuyor' : ''), durum(mode === 'speaking' ? o.n + ' konuşuyor…' : ($('isitme').checked ? 'Cevabını yaz ya da tahtada oynat.' : 'Dinliyorum, konuşabilirsin.'))),
       onMessage: ({ source, message }) => {
         if (/^\[Tahta\]/.test(message)) return;
