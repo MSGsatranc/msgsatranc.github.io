@@ -66,8 +66,10 @@
     </div>
     <label for="adres">Teslimat adresi</label>
     <textarea id="adres" autocomplete="street-address" required></textarea>
+    <label for="imza">Kitap kime imzalansın? (isteğe bağlı)</label>
+    <input id="imza" placeholder="Örneğin: Sevgili Elif'e">
     <label for="notlar">Not (isteğe bağlı)</label>
-    <input id="notlar" placeholder="Örneğin: imzalı olsun">
+    <input id="notlar" placeholder="Örneğin: teslimat saati">
     <label class="onay"><input type="checkbox" id="kvkk"> Bilgilerimin yalnızca bu siparişin hazırlanması ve gönderilmesi için Mehmet Selahaddin Güleş'e iletilmesini kabul ediyorum.</label>
     <div class="toplam" id="toplam"></div>
     <div class="hata" id="hata" role="alert"></div>
@@ -95,7 +97,7 @@ $('form').addEventListener('submit', e => {
   const mesaj = ['Merhaba, İnteraktif Satranç Ansiklopedisi ön sipariş vermek istiyorum.', '',
     'Ad soyad: ' + v('ad'), 'Telefon: ' + v('tel'), v('eposta') ? 'E-posta: ' + v('eposta') : '',
     'Adet: ' + adet + ' (toplam ' + tl(FIYAT * adet) + ')', 'Adres: ' + v('adres') + ', ' + v('ilce') + ' / ' + v('il'),
-    v('notlar') ? 'Not: ' + v('notlar') : ''].filter(s => s !== '').join('\n');
+    v('imza') ? 'İmza: ' + v('imza') : '', v('notlar') ? 'Not: ' + v('notlar') : ''].filter(s => s !== '').join('\n');
   location.href = 'https://wa.me/' + TEL + '?text=' + encodeURIComponent(mesaj);
 });
 </script>
