@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Örnek ana sayfa · MSGsatranc.com</title>
+<link rel="icon" type="image/svg+xml" href="../gorseller/logo/kalpli-at.svg">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--koyu:#0d2a1c;--yesil:#1f6b3a;--sari:#ffc83d;--mercan:#e4573d;--krem:#fff8ec;--mor:#7b5cff}
+*{box-sizing:border-box}
+body{margin:0;font-family:Nunito,sans-serif;color:#2b1d10;background:var(--krem)}
+a{color:inherit}
+.ornek{background:var(--mercan);color:#fff;text-align:center;font-weight:800;padding:6px 10px;font-size:14px}
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:10px clamp(14px,4vw,40px);background:rgba(13,42,28,.82);backdrop-filter:blur(12px);color:#fff}
+header .logo{display:flex;align-items:center;gap:10px;font:800 22px 'Baloo 2',sans-serif;text-decoration:none}
+header .logo img{width:38px;height:38px}
+header nav{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+header nav a{text-decoration:none;font-weight:800;font-size:15px;padding:8px 14px;border-radius:999px}
+header nav a:hover,header nav a:focus-visible{background:rgba(255,255,255,.14)}
+header nav a.vurgu{background:var(--sari);color:var(--koyu)}
+@media (max-width:760px){header nav a:not(.vurgu){display:none}}
+
+/* Kahraman bölümü */
+.hero{position:relative;min-height:min(88vh,760px);display:grid;align-items:end;overflow:hidden;color:#fff;background:var(--koyu)}
+.hero>img.arka{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%;transform:scale(1.06);animation:yaklas 18s ease-in-out infinite alternate}
+.hero::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,42,28,.1) 0%,rgba(13,42,28,.35) 45%,rgba(13,42,28,.92) 100%)}
+.hero .ic{position:relative;z-index:2;max-width:1200px;width:100%;margin:0 auto;padding:clamp(24px,5vw,56px) clamp(16px,4vw,40px);display:grid;grid-template-columns:1.3fr .7fr;gap:28px;align-items:end}
+.etiket{display:inline-flex;gap:8px;align-items:center;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);backdrop-filter:blur(8px);padding:6px 14px;border-radius:999px;font-weight:800;font-size:14px}
+.etiket i{width:8px;height:8px;border-radius:50%;background:#53e08a;box-shadow:0 0 0 0 #53e08a;animation:nabiz 2s infinite}
+.hero h1{font:800 clamp(38px,6.4vw,76px)/1.02 'Baloo 2',sans-serif;margin:14px 0 12px;letter-spacing:-.01em}
+.hero h1 span{background:linear-gradient(90deg,var(--sari),#ff9d5c,var(--sari));background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:isilti 6s linear infinite}
+.hero p.alt{font-size:clamp(17px,2vw,20px);max-width:620px;margin:0 0 22px;opacity:.95}
+.dugmeler{display:flex;flex-wrap:wrap;gap:10px}
+.dg{display:inline-flex;align-items:center;gap:8px;min-height:50px;padding:12px 22px;border-radius:999px;font:800 17px Nunito,sans-serif;text-decoration:none;transition:transform .15s,box-shadow .15s}
+.dg:hover,.dg:focus-visible{transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.25)}
+.dg.ana{background:var(--sari);color:var(--koyu)}
+.dg.cam{background:rgba(255,255,255,.14);border:1.5px solid rgba(255,255,255,.45);color:#fff;backdrop-filter:blur(8px)}
+.sohbet{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(14px);border-radius:24px;padding:16px;display:grid;gap:10px}
+.sohbet .s{display:flex;gap:10px;align-items:flex-end;opacity:0;transform:translateY(8px);animation:gel .5s ease-out forwards}
+.sohbet .s:nth-child(2){animation-delay:1.2s}.sohbet .s:nth-child(3){animation-delay:2.4s}
+.sohbet img{width:46px;height:46px;border-radius:50%;object-fit:cover;border:3px solid #fff;flex:none}
+.sohbet .b{background:#fff;color:#2b1d10;border-radius:16px 16px 16px 4px;padding:8px 12px;font-weight:800;font-size:15px}
+.sohbet .s.sag{flex-direction:row-reverse}.sohbet .s.sag .b{border-radius:16px 16px 4px 16px;background:var(--sari)}
+@media (max-width:860px){.hero .ic{grid-template-columns:1fr}.sohbet{max-width:420px}}
+
+/* Sayılar şeridi */
+.serit{background:var(--koyu);color:#fff}
+.serit .ic{max-width:1200px;margin:0 auto;padding:18px clamp(16px,4vw,40px);display:grid;grid-template-columns:repeat(4,1fr);gap:12px;text-align:center}
+.serit b{display:block;font:800 30px 'Baloo 2',sans-serif;color:var(--sari)}
+.serit span{font-weight:700;opacity:.85;font-size:15px}
+@media (max-width:640px){.serit .ic{grid-template-columns:repeat(2,1fr)}}
+
+/* Panel ızgarası */
+.bolum{max-width:1200px;margin:0 auto;padding:clamp(36px,6vw,72px) clamp(16px,4vw,40px)}
+.bolum h2{font:800 clamp(30px,4vw,44px)/1.1 'Baloo 2',sans-serif;margin:0 0 6px;color:var(--yesil)}
+.bolum .ust{color:#6b5a48;font-weight:700;margin:0 0 26px;font-size:17px}
+.izgara{display:grid;grid-template-columns:repeat(6,1fr);gap:18px}
+.kart{position:relative;border-radius:26px;overflow:hidden;text-decoration:none;color:#fff;min-height:250px;display:flex;flex-direction:column;justify-content:flex-end;padding:22px;isolation:isolate;transition:transform .25s,box-shadow .25s;box-shadow:0 6px 18px rgba(43,29,16,.12)}
+.kart:hover,.kart:focus-visible{transform:translateY(-4px) rotate(-.3deg);box-shadow:0 18px 40px rgba(43,29,16,.22)}
+.kart>img.g{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform .6s}
+.kart:hover>img.g{transform:scale(1.06)}
+.kart::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,transparent 30%,rgba(0,0,0,.72))}
+.kart h3{font:800 26px/1.1 'Baloo 2',sans-serif;margin:0 0 4px}
+.kart p{margin:0;font-weight:700;opacity:.95}
+.kart .rozet{position:absolute;top:16px;left:16px;background:var(--sari);color:var(--koyu);font-weight:800;font-size:13px;border-radius:999px;padding:5px 12px}
+.k-oyna{grid-column:span 4;min-height:330px}
+.k-oyna .alt{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.k-oyna .alt span{background:rgba(255,255,255,.18);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:6px 12px;font-weight:800;font-size:14px}
+.k-ansi{grid-column:span 2;background:repeating-conic-gradient(#f0e4cc 0 25%,#b58863 0 50%) 0 0/64px 64px}
+.k-ansi::before{background:linear-gradient(180deg,rgba(31,107,58,.25),rgba(13,42,28,.92) 70%)!important}
+.k-ansi .kitap{font-size:84px;margin-bottom:auto;filter:drop-shadow(0 8px 12px rgba(0,0,0,.4));animation:suzul 4s ease-in-out infinite}
+.k-ders{grid-column:span 3;background:linear-gradient(140deg,#ffe08a,#ffb547);color:#2b1d10}
+.k-ders::before,.k-alti::before{display:none}
+.k-ders .yuzler{display:flex;margin-bottom:auto}
+.k-ders .yuzler img{width:84px;height:84px;border-radius:50%;object-fit:cover;border:4px solid #fff;margin-right:-18px;box-shadow:0 6px 14px rgba(0,0,0,.18);animation:suzul 3.5s ease-in-out infinite}
+.k-ders .yuzler img:nth-child(2){animation-delay:.4s}.k-ders .yuzler img:nth-child(3){animation-delay:.8s}
+.k-alti{grid-column:span 3;background:#14110b;color:#fff}
+.k-alti .braille{display:grid;grid-template-columns:repeat(2,34px);gap:12px 16px;margin-bottom:auto}
+.k-alti .braille i{width:34px;height:34px;border-radius:50%;background:var(--sari);box-shadow:inset -4px -6px 0 rgba(0,0,0,.25),0 0 18px rgba(255,200,61,.5)}
+.k-cizgi{grid-column:span 3}
+.k-kulup{grid-column:span 3;background:linear-gradient(150deg,#e4573d,#a8321f)}
+.k-kulup::before{display:none}
+.k-kulup .kupa{font-size:70px;margin-bottom:auto;line-height:1}
+@media (max-width:900px){.izgara{grid-template-columns:1fr 1fr}.izgara .kart{grid-column:span 2}.k-ansi,.k-alti,.k-ders,.k-kulup,.k-cizgi{grid-column:span 1!important}}
+@media (max-width:560px){.izgara .kart{grid-column:span 2!important}}
+
+footer{background:var(--koyu);color:#fff;text-align:center;padding:28px 16px;font-weight:700}
+footer a{color:var(--sari)}
+
+@keyframes yaklas{to{transform:scale(1.14) translateY(-10px)}}
+@keyframes isilti{to{background-position:200% center}}
+@keyframes nabiz{70%{box-shadow:0 0 0 10px rgba(83,224,138,0)}100%{box-shadow:0 0 0 0 rgba(83,224,138,0)}}
+@keyframes gel{to{opacity:1;transform:none}}
+@keyframes suzul{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.sohbet .s{opacity:1;transform:none}}
+:focus-visible{outline:3px solid var(--sari);outline-offset:3px}
+</style>
+</head>
+<body>
+<div class="ornek" role="note">Bu bir örnek tasarımdır. Gerçek ana sayfa değişmedi.</div>
+
+<header>
+  <a class="logo" href="../"><img src="../gorseller/logo/kalpli-at.svg" alt="MSG Satranç logosu: kalp içinde at">MSGsatranc.com</a>
+  <nav aria-label="Ana menü">
+    <a href="#paneller">Ansiklopedi</a>
+    <a href="#paneller">Özel ders</a>
+    <a href="#paneller">Altı Nokta</a>
+    <a class="vurgu" href="../oyna/">♞ Satranç oyna</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <img class="arka" src="../gorseller/msg-taslar.webp" alt="Işıl ışıl parlayan rengârenk satranç taşları, büyülü bir ormanda satranç tahtasının üzerinde dans ediyor.">
+  <div class="ic">
+    <div>
+      <span class="etiket"><i aria-hidden="true"></i> Yapay zekâ destekli satranç okulu</span>
+      <h1>Satrancı <span>oynayarak</span> öğren</h1>
+      <p class="alt">Yaklaşık 600 sayfalık İnteraktif Satranç Ansiklopedisi, Elif ile Can'la sesli birebir dersler, görme engelliler için Altı Nokta. Hepsi tek yerde.</p>
+      <div class="dugmeler">
+        <a class="dg ana" href="../ozel-ders/">🎙️ Ücretsiz deneme dersi</a>
+        <a class="dg cam" href="../oyna/">♞ Hemen oyna</a>
+      </div>
+    </div>
+    <div class="sohbet" aria-label="Elif ve Can'dan karşılama">
+      <div class="s"><img src="../gorseller/ogretmenler/elif.webp" alt="Elif, kıvırcık saçlı, gülümseyen kız"><span class="b">Merhaba! Ben Elif. Bugün seninle satranç çalışacağız!</span></div>
+      <div class="s sag"><img src="../gorseller/ogretmenler/can.webp" alt="Can, koyu saçlı, gülümseyen çocuk"><span class="b">Ben de Can! Sorularım hazır, birlikte bulacağız!</span></div>
+      <div class="s"><img src="../gorseller/ogretmenler/kaplumbaga-dede.webp" alt="Kaplumbağa Dede, sevimli yaşlı yeşil kaplumbağa"><span class="b">Dersimizi ben anlatacağım. Yavaş ama emin adım!</span></div>
+    </div>
+  </div>
+</section>
+
+<div class="serit"><div class="ic">
+  <div><b>~600</b><span>sayfa ansiklopedi</span></div>
+  <div><b>20 dk</b><span>birebir sesli ders</span></div>
+  <div><b>7</b><span>öğretmen karakter</span></div>
+  <div><b>34</b><span>ülkeye ulaşan proje</span></div>
+</div></div>
+
+<section class="bolum" id="paneller">
+  <h2>Ne yapmak istersin?</h2>
+  <p class="ust">Bir panele dokun, hemen başla.</p>
+  <div class="izgara">
+    <a class="kart k-oyna" href="../oyna/">
+      <img class="g" src="../gorseller/msg-orman.webp" alt="" aria-hidden="true">
+      <span class="rozet">En çok kullanılan</span>
+      <h3>♞ Satranç oyna</h3>
+      <p>Bilgisayara karşı, arkadaşınla ya da turnuvada.</p>
+      <div class="alt"><span>🧩 Bulmacalar</span><span>🎲 Freestyle (960)</span><span>🏆 Turnuva düzenle</span></div>
+    </a>
+    <a class="kart k-ansi" href="../konular/">
+      <span class="rozet">Kitap + site</span>
+      <div class="kitap" aria-hidden="true">📖</div>
+      <h3>📖 Ansiklopedi</h3>
+      <p>QR kodla konu çizgi filme dönüşür.</p>
+    </a>
+    <a class="kart k-ders" href="../ozel-ders/">
+      <div class="yuzler" aria-hidden="true"><img src="../gorseller/ogretmenler/elif.webp" alt=""><img src="../gorseller/ogretmenler/kaplumbaga-dede.webp" alt=""><img src="../gorseller/ogretmenler/can.webp" alt=""></div>
+      <h3>🎓 Özel ders</h3>
+      <p>Kahramanlar seni adınla karşılar. 20 dakikalık birebir sesli ders.</p>
+    </a>
+    <a class="kart k-alti" href="../alti-nokta/">
+      <div class="braille" role="img" aria-label="Braille alfabesinin altı noktalı tam hücresi"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <h3>⠿ Altı Nokta</h3>
+      <p>Görme engelliler için ücretsiz sesli satranç rehberi.</p>
+    </a>
+    <a class="kart k-cizgi" href="../cizgi-film/">
+      <img class="g" src="../cizgi-film/bolum-1.jpg" alt="" aria-hidden="true">
+      <h3>🎬 Elif ile Can</h3>
+      <p>Her bölüm bir konu, sonunda bir şarkı.</p>
+    </a>
+    <a class="kart k-kulup" href="../kulup/">
+      <div class="kupa" aria-hidden="true">🏆</div>
+      <h3>MSG Satranç ve Spor Kulübü</h3>
+      <p>Yüz yüze dersler, turnuvalar, Bolu'da.</p>
+    </a>
+  </div>
+</section>
+
+<footer>© 2026 MSG Satranç · <a href="../">Şu anki ana sayfaya dön</a></footer>
+</body>
+</html>
