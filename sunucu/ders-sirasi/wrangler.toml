@@ -1,0 +1,16 @@
+name = "ders-sirasi"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+IZINLI_SITELER = "https://msgsatranc.github.io,https://msgsatranc.com,https://www.msgsatranc.com"
+KAPASITE = "4"          # aynı anda kaç ders yapılabilir (ElevenLabs planına göre)
+DERS_DAKIKA = "20"
+
+[[durable_objects.bindings]]
+name = "SIRA"
+class_name = "Sira"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Sira"]

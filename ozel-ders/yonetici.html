@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Özel ders · Yönetici</title>
+<style>
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; background:#F4F1E8; color:#1B1F1D; }
+  main { max-width:560px; margin:0 auto; padding:18px 14px 40px; }
+  h1 { font-size:22px; margin:6px 0 14px; color:#1F3D33; }
+  .kartlar { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .k { background:#fff; border:2px solid #E4DED1; border-radius:16px; padding:14px; }
+  .k b { display:block; font-size:34px; color:#1F3D33; }
+  .k span { font-size:15px; color:#4A524E; }
+  .k.uyari { border-color:#D9822B; background:#FFF6EA; }
+  label { display:block; font-weight:700; margin:10px 0 6px; }
+  input { width:100%; font-size:17px; padding:11px; border:2px solid #C9C2B4; border-radius:12px; box-sizing:border-box; }
+  button { margin-top:12px; width:100%; min-height:50px; font-size:17px; font-weight:800; border:0; border-radius:12px; background:#1F3D33; color:#fff; }
+  .not { font-size:13px; color:#4A524E; margin-top:14px; line-height:1.5; }
+</style>
+</head>
+<body><main>
+<h1>Özel ders · Canlı durum</h1>
+<form id="giris"><label for="sifre">Yönetici şifresi</label><input id="sifre" type="password" autocomplete="current-password"><button>Göster</button></form>
+<div id="panel" hidden>
+  <div class="kartlar">
+    <div class="k" id="kAktif"><b id="aktif">–</b><span>Şu an derste</span></div>
+    <div class="k" id="kBekle"><b id="bekleyen">–</b><span>Sırada bekleyen</span></div>
+    <div class="k"><b id="ders">–</b><span>Bugün başlayan ders</span></div>
+    <div class="k"><b id="dakika">–</b><span>Bugün ders dakikası</span></div>
+  </div>
+  <p class="not" id="saat"></p>
+</div>
+<p class="not" id="mesaj" role="status"></p>
+<script src="sira.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+let sifre = sessionStorage.getItem('ozelders.yon') || '';
+async function yenile() {
+  if (!window.SIRA_SUNUCU) { $('mesaj').textContent = 'Sıra sunucusu henüz kurulmadı (sira.js içindeki SIRA_SUNUCU boş).'; return; }
+  try {
+    const r = await fetch(SIRA_SUNUCU + '/yonetici/durum', { headers: { 'x-yonetici-sifresi': sifre } });
+    if (r.status === 401) { $('mesaj').textContent = 'Şifre yanlış.'; $('panel').hidden = true; $('giris').hidden = false; return; }
+    const d = await r.json();
+    $('aktif').textContent = d.aktif + ' / ' + d.kapasite; $('bekleyen').textContent = d.bekleyen;
+    $('ders').textContent = d.bugun.ders; $('dakika').textContent = d.bugun.dakika;
+    $('kAktif').classList.toggle('uyari', d.aktif >= d.kapasite); $('kBekle').classList.toggle('uyari', d.bekleyen > 0);
+    $('saat').textContent = 'Son güncelleme: ' + new Date().toLocaleTimeString('tr-TR') + ' · 10 saniyede bir yenilenir.';
+    $('panel').hidden = false; $('giris').hidden = true; $('mesaj').textContent = '';
+  } catch (e) { $('mesaj').textContent = 'Sunucuya ulaşılamadı.'; }
+}
+$('giris').onsubmit = e => { e.preventDefault(); sifre = $('sifre').value; sessionStorage.setItem('ozelders.yon', sifre); yenile(); };
+if (sifre) yenile();
+setInterval(() => { if (!$('panel').hidden) yenile(); }, 10000);
+</script>
+</main></body></html>

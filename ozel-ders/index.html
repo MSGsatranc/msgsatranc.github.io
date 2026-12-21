@@ -272,6 +272,7 @@ body.buyuk #altyazi{font-size:30px}
 <footer><div class="ic">© 2026 MSG Satranç · <a href="../">Ana sayfa</a> · <a href="../yasal/kvkk/">KVKK</a> · <a href="../yasal/gizlilik/">Gizlilik</a> · <a href="../yasal/kosullar/">Koşullar</a> · <a href="../yasal/iletisim/">İletişim</a></div></footer>
 <script src="../alti-nokta/elevenlabs-client.js"></script>
 <script src="../ortak/sayac.js"></script>
+<script src="sira.js"></script>
 <script type="module">
 import { DersTahtasi } from './ders-tahtasi.js';
 import { tehditRaporu, enIyiHamle, hamleDegerlendir } from './motor.js';
@@ -669,6 +670,14 @@ async function baslat() {
   try { localStorage.setItem('ozelders.ad', ogrAdi()); } catch (e) {}
   const isitme = $('isitme').checked;
   if (!isitme && !(await mikIzin())) { durum('Mikrofon izni verilmedi. Elif’in gösterdiği gibi izni aç ya da “İşitme engelliyim” seçeneğiyle yazarak ders yap.'); return; }
+  if (window.SIRA_SUNUCU) {
+    durum('Öğretmenine bakılıyor…'); let vazgec = false;
+    $('bas').textContent = '✖ Sıradan çık'; $('bas').onclick = () => { vazgec = true; };
+    const tamam = await siraBekle((n, dk) => durum('Şu an bütün öğretmenler derste. Sıran: ' + n + '. Yaklaşık ' + dk + ' dakika içinde başlayacak. Sayfayı kapatma!'), () => vazgec);
+    $('bas').textContent = '🎙️ Derse başla'; $('bas').onclick = () => sohbet ? sohbet.endSession() : baslat();
+    if (!tamam) { durum('Sıradan çıktın.'); return; }
+    siraNabiz();
+  }
   if (!isitme && window.mikAkis) { try { await giris(); } catch (e) { $('giris').hidden = true; } } else karsila();
   durum('Bağlanıyor…');
   const o = ogr();
@@ -677,13 +686,13 @@ async function baslat() {
       agentId: AJAN, connectionType: 'webrtc', clientTools: araclar,
       overrides: { agent: { firstMessage: ogrAdi() ? o.f.replace(/Önce tanışalım: adın ne ve kaç yaşındasın\?|Adın ne, kaç yaşındasın\?|Hadi hemen tanışalım: adın ne, kaç yaşındasın\?|Şimdi de seninle çalışacağız\. Adın ne, kaç yaşındasın\?/, m => m.startsWith('Şimdi') ? 'Şimdi de seninle çalışacağız, ' + ogrAdi() + '! Kaç yaşındasın?' : 'Hoş geldin ' + ogrAdi() + '! Kaç yaşındasın?') : o.f }, tts: { voiceId: o.v, speed: o.h } },
       onConnect: () => {
-        MSGSayac.artir('ozel-ders', $('sayac'), '📚 Bugüne kadar {n} ders yapıldı');
+        MSGSayac.artir('ozel-ders', $('sayac'), '📚 Bugüne kadar {n} ders yapıldı'); siraNabiz();
         sinif.ciz(); sureBaslat(); $('bas').setAttribute('aria-pressed', 'true'); $('bas').textContent = '⏹ Dersi bitir'; durum('Ders başladı.');
         $('yazi').disabled = false; $('yaz').querySelector('button').disabled = false;
         if ($('sessiz').checked) try { sohbet.setVolume({ volume: 0 }); } catch (e) {}
         if (isitme) try { sohbet.setMicMuted(true); } catch (e) {}
       },
-      onDisconnect: () => { sureDurdur(); sohbet = null; $('bas').setAttribute('aria-pressed', 'false'); $('bas').textContent = '🎙️ Derse başla'; durum('Ders bitti. Teşekkürler!'); $('yazi').disabled = true; $('yaz').querySelector('button').disabled = true; },
+      onDisconnect: () => { siraBitir(); sureDurdur(); sohbet = null; $('bas').setAttribute('aria-pressed', 'false'); $('bas').textContent = '🎙️ Derse başla'; durum('Ders bitti. Teşekkürler!'); $('yazi').disabled = true; $('yaz').querySelector('button').disabled = true; },
       onModeChange: ({ mode }) => (sinif.konusan(mode === 'speaking' ? ogr().n : null), karakter.durum(mode === 'speaking' ? 'konusuyor' : ''), durum(mode === 'speaking' ? o.n + ' konuşuyor…' : ($('isitme').checked ? 'Cevabını yaz ya da tahtada oynat.' : 'Dinliyorum, konuşabilirsin.'))),
       onMessage: ({ source, message }) => {
         if (/^\[Tahta\]/.test(message)) return;
@@ -692,7 +701,7 @@ async function baslat() {
       },
       onError: m => { durum('Bir sorun oldu, düğmeye yeniden basın.'); console.error(m); }
     });
-  } catch (e) { durum('Bağlanılamadı. İnternet bağlantısını kontrol edip yeniden deneyin.'); console.error(e); }
+  } catch (e) { siraBitir(); durum('Bağlanılamadı. İnternet bağlantısını kontrol edip yeniden deneyin.'); console.error(e); }
 }
 $('bas').onclick = () => sohbet ? sohbet.endSession() : baslat();
 $('yaz').onsubmit = e => {
