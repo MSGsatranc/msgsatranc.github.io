@@ -597,6 +597,7 @@ function sesDinle(esik, sure) { // çocuğun seslenmesini ses yüksekliğinden a
 }
 async function giris() {
   const ad = ogrAdi(), g = $('giris'); g.hidden = false;
+  mekan = 'orman'; try { mekanCiz(); } catch (e) {}
   // 1) Uyuyorlar
   $('gSahne').style.backgroundImage = 'url(giris/uyku.jpg)';
   G.video('giris/uyku.mp4', true, false);
