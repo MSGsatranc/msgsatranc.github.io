@@ -425,15 +425,27 @@ function basamakTamam(b){ let t=[]; try{ t=JSON.parse(localStorage.getItem('msgD
 yolCiz();
 // Günün bulmacası (her gün başka biri)
 const BULMACALAR=[
- {poz:'Kg1 Ra1 Pf2 Pg2 Ph2 kg8 pf7 pg7 ph7', soru:'Beyaz oynar, bir hamlede mat.', cozum:'Ka8#: siyah şahın önü kendi piyonlarıyla kapalı.'},
- {poz:'Kf6 Qa7 kg8', soru:'Beyaz oynar, bir hamlede mat.', cozum:'Vg7#: vezir g7’de, beyaz şah onu koruyor.'},
- {poz:'Kg1 Ne5 Pg2 Ph2 kh8 rg8 pg7 ph7', soru:'Beyaz oynar, bir hamlede mat.', cozum:'Af7#: boğulmuş mat, şahın kaçacak karesi yok.'},
- {poz:'Kg1 Qh5 Bc4 Pg2 Ph2 ke8 pe7 pf7 pd7 qd8 bf8 ng8', soru:'Beyaz oynar, bir hamlede mat.', cozum:'Vxf7#: fil c4 veziri koruyor.'}
+ {poz:'Kg1 Ra1 Pf2 Pg2 Ph2 kg8 pf7 pg7 ph7', soru:'Beyaz oynar, bir hamlede mat.', cozum:'Ka8#: siyah şahın önü kendi piyonlarıyla kapalı.', hamle:'a1a8'},
+ {poz:'Kf6 Qa7 kg8', soru:'Beyaz oynar, bir hamlede mat.', cozum:'Vg7#: vezir g7’de, beyaz şah onu koruyor.', hamle:'a7g7'},
+ {poz:'Kg1 Ne5 Pg2 Ph2 kh8 rg8 pg7 ph7', soru:'Beyaz oynar, bir hamlede mat.', cozum:'Af7#: boğulmuş mat, şahın kaçacak karesi yok.', hamle:'e5f7'},
+ {poz:'Kg1 Qh5 Bc4 Pg2 Ph2 ke8 pe7 pf7 pd7 qd8 bf8 ng8', soru:'Beyaz oynar, bir hamlede mat.', cozum:'Vxf7#: fil c4 veziri koruyor.', hamle:'h5f7'}
 ];
 (function(){ const b=BULMACALAR[Math.floor(Date.now()/864e5)%BULMACALAR.length]; const el=document.getElementById('bulmacaTahta');
   el.dataset.poz=b.poz; el.dataset.aciklama='Günün bulmacası'; if(window.ciz) window.ciz(el);
   document.getElementById('bulmacaSoru').textContent=b.soru; const c=document.getElementById('cozum'); c.textContent=b.cozum;
-  document.getElementById('cozBtn').onclick=()=>{c.hidden=!c.hidden;}; })();
+  const kareEl=(k)=>el.querySelectorAll('.kare')[(8-(+k[1]))*8+('abcdefgh'.indexOf(k[0]))];
+  let oynandi=false;
+  document.getElementById('cozBtn').onclick=()=>{
+    if(oynandi){ window.ciz(el); c.hidden=true; oynandi=false; document.getElementById('cozBtn').textContent='Çözümü göster'; return; }
+    oynandi=true; document.getElementById('cozBtn').textContent='Baştan göster';
+    const a=kareEl(b.hamle.slice(0,2)), h=kareEl(b.hamle.slice(2,4)), img=a&&a.querySelector('img'); if(!img){ c.hidden=false; return; }
+    a.classList.add('isaret'); const r1=img.getBoundingClientRect();
+    const yenen=h.querySelector('img'); if(yenen) yenen.remove();
+    h.appendChild(img); const r2=img.getBoundingClientRect();
+    const sure=matchMedia('(prefers-reduced-motion: reduce)').matches?0:900;
+    img.animate([{transform:`translate(${r1.left-r2.left}px,${r1.top-r2.top}px)`},{transform:'translate(0,0)'}],{duration:sure,easing:'cubic-bezier(.3,.7,.3,1)'});
+    setTimeout(()=>{ h.classList.add('isaret'); c.hidden=false; try{ kutla('harika',{kok:el,karakter}); }catch(e){} }, sure+50);
+  }; })();
 const karakter = new Karakter($('egKarakter'));
 tahta.sonrasi = (a, b) => yurut(tahta, a, b);
 const gonder = m => { try { if (sohbet) sohbet.sendUserMessage(m); } catch (e) {} };
