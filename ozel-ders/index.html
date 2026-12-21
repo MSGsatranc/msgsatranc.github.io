@@ -196,7 +196,7 @@ body.buyuk #altyazi{font-size:30px}
 <div class="eg-karakter" id="egKarakter" hidden aria-live="polite"><img src="" alt="" width="96" height="96"><span class="eg-balon" hidden></span></div>
 <button id="bas" aria-pressed="false">🎙️ Derse başla</button>
 <p id="sayac" class="sayac" hidden></p>
-<p id="durum" role="status" aria-live="polite">Hazır. Düğmeye basınca mikrofon izni istenir.</p>
+<p id="durum" role="status" aria-live="polite">Hazır. Derse başla düğmesine bas.</p>
 <form id="yaz" autocomplete="off"><input id="yazi" placeholder="Konuşmak yerine buraya yaz" aria-label="Öğretmene yazarak cevap ver" disabled><button disabled>Gönder</button></form>
 <label class="secenek"><input type="checkbox" id="isitme"> İşitme engelliyim: büyük altyazı, yazarak cevap</label>
 <label class="secenek"><input type="checkbox" id="sessiz"> Öğretmenin sesini kapat</label>
@@ -440,7 +440,7 @@ if (location.hash === '#onizleme') setTimeout(() => {
   const adim = [
     [9500, () => { sinif.konusan(ogr().n); altyazi(ogr().n, 'Bugün satranç tahtasıyla tanışacağız, ' + ad + '. Bak, tahtada 64 kare var.'); }],
     [13500, () => { sinif.konusan(null); sinif.soyle('Can', ad + ', fil düz gider, değil mi? 🤔', 'soru'); }],
-    [18500, () => { sinif.soyle('Elif', 'Bravo ' + ad + '! Can'\''ı düzelttin, fil çapraz gider! 👏', 'alkis'); }],
+    [18500, () => { sinif.soyle('Elif', 'Bravo ' + ad + '! Can\'ı düzelttin, fil çapraz gider! 👏', 'alkis'); }],
     [23500, () => { sinif.konusan(ogr().n); altyazi(ogr().n, 'Çok güzel ' + ad + '! Şimdi e4 karesine dokun bakalım.'); }],
     [27500, () => sinif.konusan(null)]
   ];
