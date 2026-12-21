@@ -30,6 +30,13 @@
   .toplam { margin-top:12px; font-size:17px; font-weight:700; }
   .not { font-size:13px; color:#4A524E; line-height:1.5; margin-top:12px; }
   .hata { color:#9B1C1C; font-weight:700; margin-top:8px; min-height:1em; }
+  .odeme { border-color:#8FC5A8; background:#F4FBF7; }
+  .odeme dl { display:grid; grid-template-columns:auto 1fr; gap:6px 12px; margin:8px 0 0; font-size:16px; }
+  .odeme dt { font-weight:700; color:#2D6A54; }
+  .odeme dd { margin:0; word-break:break-word; }
+  .iban { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:17px; font-weight:700; letter-spacing:.5px; }
+  .kopyala { margin-top:12px; min-height:46px; font-size:16px; background:#1F3D33; color:#fff; }
+  .adimlar { margin:12px 0 0; padding-left:22px; line-height:1.6; font-size:15px; }
   @media (max-width:420px){ .satir { grid-template-columns:1fr; } .fiyat b { font-size:28px; } }
 </style>
 </head>
@@ -39,7 +46,7 @@
   <p>İlk baskı ön sipariş formu · Mehmet Selahaddin Güleş</p>
 </div></header>
 <main>
-  <div class="fiyat"><b>1.350 TL</b><span><strong>İlk baskıya özel ön sipariş fiyatı</strong><br>Kitap basıldıktan sonra adresinize kargoyla gönderilir.</span></div>
+  <div class="fiyat"><b>1.350 TL</b><span><strong>İlk baskıya özel ön sipariş fiyatı</strong><br>Kargo dahil. Kitap basıldıktan sonra adresinize kargoyla gönderilir.</span></div>
 
   <div class="kutu">
     <h2>Kitapta neler var?</h2>
@@ -49,6 +56,26 @@
       <li>Elif ile Can çizgi filmleri, görme ve işitme engelliler için erişilebilir bölümler</li>
     </ul>
   </div>
+
+  <section class="kutu odeme" id="odeme" aria-labelledby="odemeB">
+    <h2 id="odemeB">Ödeme (havale / EFT)</h2>
+    <div id="odemeVar" hidden>
+      <dl>
+        <dt>Banka</dt><dd id="oBanka"></dd>
+        <dt>Alıcı</dt><dd id="oAlici"></dd>
+        <dt>IBAN</dt><dd class="iban" id="oIban"></dd>
+        <dt>Tutar</dt><dd id="oTutar"></dd>
+        <dt>Açıklama</dt><dd>Adınız soyadınız + "Ansiklopedi"</dd>
+      </dl>
+      <button type="button" class="kopyala" id="kopyala">IBAN'ı kopyala</button>
+    </div>
+    <p id="odemeYok">Ödeme bilgileri siparişinizden sonra WhatsApp'tan iletilir.</p>
+    <ol class="adimlar">
+      <li>Aşağıdaki formu doldurup siparişinizi WhatsApp'tan gönderin.</li>
+      <li>Toplam tutarı havale/EFT ile gönderin; açıklamaya adınızı yazın.</li>
+      <li>Dekontu aynı WhatsApp yazışmasına ekleyin.</li>
+    </ol>
+  </section>
 
   <form class="kutu" id="form" novalidate>
     <h2>Sipariş bilgileri</h2>
@@ -74,17 +101,25 @@
     <div class="toplam" id="toplam"></div>
     <div class="hata" id="hata" role="alert"></div>
     <button type="submit">WhatsApp ile siparişi gönder</button>
-    <p class="not">Butona basınca siparişiniz hazır bir mesaj olarak WhatsApp'ta açılır; göndermeniz yeterli. Ödeme bilgileri size WhatsApp'tan ayrıca iletilir. Bilgileriniz bu sayfada saklanmaz.</p>
+    <p class="not">Butona basınca siparişiniz hazır bir mesaj olarak WhatsApp'ta açılır; göndermeniz yeterli. Ödemeyi yukarıdaki hesaba yapıp dekontu aynı yazışmaya ekleyebilirsiniz. Bilgileriniz bu sayfada saklanmaz.</p>
   </form>
 
   <p class="not">İletişim: WhatsApp 0505 581 35 87 · mehmetselahaddin@gmail.com</p>
 </main>
+<script src="odeme.js"></script>
 <script>
 const FIYAT = 1350, TEL = '905055813587';
 const $ = id => document.getElementById(id);
 for (let i = 1; i <= 10; i++) $('adet').insertAdjacentHTML('beforeend', '<option>' + i + '</option>');
 const tl = n => n.toLocaleString('tr-TR') + ' TL';
-const guncelle = () => $('toplam').textContent = 'Toplam: ' + tl(FIYAT * +$('adet').value);
+const guncelle = () => { const t = tl(FIYAT * +$('adet').value); $('toplam').textContent = 'Toplam: ' + t + ' (kargo dahil)'; $('oTutar').textContent = t; };
+const O = window.ODEME || {};
+if (O.iban && O.iban.trim()) {
+  $('oBanka').textContent = O.banka || '-'; $('oAlici').textContent = O.alici || '';
+  $('oIban').textContent = O.iban.replace(/\s+/g,'').replace(/(.{4})/g,'$1 ').trim();
+  $('odemeVar').hidden = false; $('odemeYok').hidden = true;
+  $('kopyala').onclick = async () => { try { await navigator.clipboard.writeText(O.iban.replace(/\s+/g,'')); $('kopyala').textContent = 'Kopyalandı ✓'; } catch(e) { $('kopyala').textContent = 'Kopyalanamadı, elle seçin'; } setTimeout(()=>$('kopyala').textContent="IBAN'ı kopyala", 2500); };
+}
 $('adet').addEventListener('change', guncelle); guncelle();
 $('form').addEventListener('submit', e => {
   e.preventDefault();
@@ -96,7 +131,7 @@ $('form').addEventListener('submit', e => {
   const adet = +$('adet').value;
   const mesaj = ['Merhaba, İnteraktif Satranç Ansiklopedisi ön sipariş vermek istiyorum.', '',
     'Ad soyad: ' + v('ad'), 'Telefon: ' + v('tel'), v('eposta') ? 'E-posta: ' + v('eposta') : '',
-    'Adet: ' + adet + ' (toplam ' + tl(FIYAT * adet) + ')', 'Adres: ' + v('adres') + ', ' + v('ilce') + ' / ' + v('il'),
+    'Adet: ' + adet + ' (toplam ' + tl(FIYAT * adet) + ', kargo dahil)', 'Adres: ' + v('adres') + ', ' + v('ilce') + ' / ' + v('il'),
     v('imza') ? 'İmza: ' + v('imza') : '', v('notlar') ? 'Not: ' + v('notlar') : ''].filter(s => s !== '').join('\n');
   location.href = 'https://wa.me/' + TEL + '?text=' + encodeURIComponent(mesaj);
 });
