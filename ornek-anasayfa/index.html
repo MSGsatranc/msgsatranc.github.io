@@ -89,6 +89,47 @@ header nav a.vurgu{background:var(--sari);color:var(--koyu)}
 footer{background:var(--koyu);color:#fff;text-align:center;padding:28px 16px;font-weight:700}
 footer a{color:var(--sari)}
 
+/* Karekodlu 3B küpler: kalenin ve atın üstünde */
+.kup-yer{position:absolute;z-index:1;width:clamp(54px,7vw,96px);aspect-ratio:1;perspective:600px;filter:drop-shadow(0 12px 18px rgba(0,0,0,.45))}
+.kup-yer.kale{left:9%;top:13%}
+.kup-yer.at{left:30%;top:8%}
+.kup-yer.at .kup{animation-delay:-3s}
+.kup{position:relative;width:100%;height:100%;transform-style:preserve-3d;animation:don 9s linear infinite,kupSuz 4s ease-in-out infinite}
+.kup span{position:absolute;inset:0;background:#fff8ec url(../gorseller/qr-site.png) center/88% no-repeat;border:3px solid #e8d3a5;border-radius:8px;box-shadow:inset 0 0 12px rgba(120,80,20,.25)}
+.kup span:nth-child(1){transform:translateZ(calc(var(--k)/2))}
+.kup span:nth-child(2){transform:rotateY(90deg) translateZ(calc(var(--k)/2))}
+.kup span:nth-child(3){transform:rotateY(180deg) translateZ(calc(var(--k)/2))}
+.kup span:nth-child(4){transform:rotateY(-90deg) translateZ(calc(var(--k)/2))}
+.kup span:nth-child(5){transform:rotateX(90deg) translateZ(calc(var(--k)/2));background:#f3e3c3}
+.kup span:nth-child(6){transform:rotateX(-90deg) translateZ(calc(var(--k)/2));background:#c9a874}
+.kup-yer{--k:clamp(54px,7vw,96px)}
+@keyframes don{from{transform:rotateX(-18deg) rotateY(0)}to{transform:rotateX(-18deg) rotateY(360deg)}}
+@keyframes kupSuz{0%,100%{translate:0 0}50%{translate:0 -10px}}
+@media (max-width:860px){.kup-yer.kale{left:6%;top:8%}.kup-yer.at{left:52%;top:5%}}
+/* Karekod bölümü */
+.qr-bolum{background:#0d2a1c;color:#fff}
+.qr-bolum .ic{max-width:1200px;margin:0 auto;padding:clamp(36px,6vw,72px) clamp(16px,4vw,40px);display:grid;grid-template-columns:1.1fr .9fr;gap:32px;align-items:center}
+.qr-bolum img{width:100%;border-radius:26px;box-shadow:0 20px 50px rgba(0,0,0,.45)}
+.qr-bolum h2{font:800 clamp(30px,4vw,44px)/1.1 'Baloo 2',sans-serif;margin:0 0 10px;color:var(--sari)}
+.qr-bolum p{font-size:18px;margin:0 0 12px;opacity:.95}
+.qr-bolum ol{margin:0;padding-left:22px;font-weight:700;font-size:17px;line-height:1.7}
+@media (max-width:860px){.qr-bolum .ic{grid-template-columns:1fr}}
+/* Karekodlu 3B tahta */
+.qtahta-bolum{background:linear-gradient(180deg,#0d2a1c 0%,#14492a 100%);overflow:hidden;padding:40px 16px 70px;text-align:center;color:#fff}
+.qtahta-bolum h2{font:800 clamp(26px,3.6vw,40px) 'Baloo 2',sans-serif;color:var(--sari);margin:0 0 4px}
+.qtahta-bolum p{margin:0 0 10px;font-weight:700;opacity:.9}
+.sahne3b{perspective:1100px;display:flex;justify-content:center;margin-top:-10px}
+.qtahta{--kare:clamp(34px,7.5vw,74px);display:grid;grid-template-columns:repeat(8,var(--kare));grid-auto-rows:var(--kare);transform:rotateX(52deg) rotateZ(-8deg);transform-style:preserve-3d;border:10px solid #5a3a1e;border-radius:10px;box-shadow:0 40px 60px rgba(0,0,0,.5);animation:tahtaSal 10s ease-in-out infinite alternate}
+.qtahta .kr{position:relative;transform-style:preserve-3d}
+.qtahta .kr.a{background:#f0e4cc}.qtahta .kr.k{background:#b58863}
+.qtahta .kr.q{background:#f0e4cc url(../gorseller/qr-site.png) center/86% no-repeat;animation:qrParla 3s ease-in-out infinite}
+.qtahta .kr.q.k{background-color:#d9c19a}
+.qtahta .tas{position:absolute;left:50%;bottom:30%;width:92%;transform:translateX(-50%) rotateX(-60deg);transform-origin:50% 100%}
+.qtahta .tas img{width:100%;display:block;filter:drop-shadow(0 6px 4px rgba(0,0,0,.35))}
+.qtahta .mini{position:absolute;left:50%;top:10%;width:48%;aspect-ratio:1;background:#fff8ec url(../gorseller/qr-site.png) center/86% no-repeat;border:2px solid #e8d3a5;border-radius:5px;box-shadow:3px 4px 0 #c9a874;transform:translateX(-50%) translateZ(calc(var(--kare)*1.15)) rotateX(-60deg);animation:miniSal 2.6s ease-in-out infinite}
+@keyframes miniSal{0%,100%{translate:0 0;rotate:-6deg}50%{translate:0 -5px;rotate:6deg}}
+@keyframes tahtaSal{from{transform:rotateX(52deg) rotateZ(-10deg)}to{transform:rotateX(48deg) rotateZ(6deg)}}
+@keyframes qrParla{0%,100%{box-shadow:inset 0 0 0 0 rgba(255,200,61,0)}50%{box-shadow:inset 0 0 0 4px rgba(255,200,61,.9)}}
 @keyframes yaklas{to{transform:scale(1.14) translateY(-10px)}}
 @keyframes isilti{to{background-position:200% center}}
 @keyframes nabiz{70%{box-shadow:0 0 0 10px rgba(83,224,138,0)}100%{box-shadow:0 0 0 0 rgba(83,224,138,0)}}
@@ -113,6 +154,8 @@ footer a{color:var(--sari)}
 
 <section class="hero">
   <img class="arka" src="../gorseller/msg-taslar.webp" alt="Işıl ışıl parlayan rengârenk satranç taşları, büyülü bir ormanda satranç tahtasının üzerinde dans ediyor.">
+  <div class="kup-yer kale" aria-hidden="true"><div class="kup"><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
+  <div class="kup-yer at" aria-hidden="true"><div class="kup"><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
   <div class="ic">
     <div>
       <span class="etiket"><i aria-hidden="true"></i> Yapay zekâ destekli satranç okulu</span>
@@ -138,6 +181,11 @@ footer a{color:var(--sari)}
   <div><b>34</b><span>ülkeye ulaşan proje</span></div>
 </div></div>
 
+<section class="qtahta-bolum" aria-labelledby="qtb">
+  <h2 id="qtb">Tahtadaki her kare bir kapı</h2>
+  <p>Kalenin, atın üstündeki küpleri, parlayan kareleri okut; konu ekranda canlansın.</p>
+  <div class="sahne3b" role="img" aria-label="Eğik duran üç boyutlu bir satranç tahtası. Bazı karelerde parlayan karekodlar var; kalelerin ve atların üstünde dönen karekodlu küpler duruyor."><div class="qtahta"><div class="kr k"></div><div class="kr a"><div class="tas"><img src="../gorseller/taslar/bN.svg" alt=""></div><div class="mini"></div></div><div class="kr k"></div><div class="kr a"><div class="tas"><img src="../gorseller/taslar/bQ.svg" alt=""></div></div><div class="kr k"><div class="tas"><img src="../gorseller/taslar/bK.svg" alt=""></div></div><div class="kr a"></div><div class="kr k"></div><div class="kr a"><div class="tas"><img src="../gorseller/taslar/bR.svg" alt=""></div><div class="mini"></div></div><div class="kr a"></div><div class="kr k"></div><div class="kr a"></div><div class="kr k"></div><div class="kr a q"></div><div class="kr k"></div><div class="kr a"></div><div class="kr k"></div><div class="kr k"></div><div class="kr a q"></div><div class="kr k"><div class="tas"><img src="../gorseller/taslar/bB.svg" alt=""></div></div><div class="kr a"></div><div class="kr k"></div><div class="kr a"></div><div class="kr k"></div><div class="kr a"></div><div class="kr a q"></div><div class="kr k"></div><div class="kr a"></div><div class="kr k"><div class="tas"><img src="../gorseller/taslar/bP.svg" alt=""></div></div><div class="kr a"></div><div class="kr k q"></div><div class="kr a"></div><div class="kr k"></div><div class="kr k"></div><div class="kr a"></div><div class="kr k"></div><div class="kr a"></div><div class="kr k"><div class="tas"><img src="../gorseller/taslar/wP.svg" alt=""></div></div><div class="kr a"></div><div class="kr k q"></div><div class="kr a"></div><div class="kr a"></div><div class="kr k"></div><div class="kr a q"></div><div class="kr k"></div><div class="kr a"></div><div class="kr k"></div><div class="kr a"></div><div class="kr k q"></div><div class="kr k"></div><div class="kr a"></div><div class="kr k"></div><div class="kr a q"></div><div class="kr k"></div><div class="kr a"></div><div class="kr k"></div><div class="kr a"></div><div class="kr a"><div class="tas"><img src="../gorseller/taslar/wR.svg" alt=""></div><div class="mini"></div></div><div class="kr k"></div><div class="kr a"></div><div class="kr k"><div class="tas"><img src="../gorseller/taslar/wQ.svg" alt=""></div></div><div class="kr a"><div class="tas"><img src="../gorseller/taslar/wK.svg" alt=""></div></div><div class="kr k"></div><div class="kr a"><div class="tas"><img src="../gorseller/taslar/wN.svg" alt=""></div><div class="mini"></div></div><div class="kr k"></div></div></div>
+</section>
 <section class="bolum" id="paneller">
   <h2>Ne yapmak istersin?</h2>
   <p class="ust">Bir panele dokun, hemen başla.</p>
@@ -178,6 +226,16 @@ footer a{color:var(--sari)}
   </div>
 </section>
 
+<section class="qr-bolum" aria-labelledby="qrb">
+  <div class="ic">
+    <img src="../gorseller/qr-kupler.webp" alt="Ahşap satranç tahtasında şah, vezir, kale ve at; taşların üstünde ve tahtanın karelerinde karekodlu küpler duruyor.">
+    <div>
+      <h2 id="qrb">Kitaptaki her konu bir karekod</h2>
+      <p>Ansiklopedinin sayfalarındaki karekodu telefonla okut, konu ekranda canlansın.</p>
+      <ol><li>Sayfadaki karekodu okut.</li><li>Elif ile Can o konuyu çizgi filmle anlatsın.</li><li>Sitede alıştırmalarla pekiştir.</li></ol>
+    </div>
+  </div>
+</section>
 <footer>© 2026 MSG Satranç · <a href="../">Şu anki ana sayfaya dön</a></footer>
 </body>
 </html>
