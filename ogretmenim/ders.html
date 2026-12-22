@@ -418,7 +418,13 @@ $('yazForm').onsubmit = e => {
 };
 $('ogrSil').onclick = () => { const s = [...$('satirlar').querySelectorAll('.ogrenci')].pop(); if (s) s.remove(); };
 
+let baglaniyor = false;
 async function baslat() {
+  if (baglaniyor || sohbet) return; // çift tıklamada ikinci ses açılmasın
+  baglaniyor = true; $('bas').disabled = true;
+  try { await baslatIc(); } finally { baglaniyor = false; $('bas').disabled = false; }
+}
+async function baslatIc() {
   const dk = Math.min(oturumDk, kalanDk());
   if (dk <= 0.5) { durum('Bu kodun deneme süresi doldu. Teşekkür ederiz.'); return; }
   durum('Bağlanıyor…');
@@ -429,6 +435,7 @@ async function baslat() {
       agentId: AJAN, connectionType: 'webrtc', clientTools: araclar,
       onConnect: () => {
         basladi = Date.now();
+        try { kanal && kanal.postMessage('basladi'); } catch (e) {}
         $('bas').setAttribute('aria-pressed', 'true'); $('bas').textContent = 'Dersi bitir';
         durum('Bağlandı. Öğretmen konuşuyor, sonra siz konuşabilirsiniz.'); kullaniciBitirdi = false;
         const istenenKonu = new URLSearchParams(location.search).get('konu');
@@ -520,6 +527,9 @@ $('sesTestBtn').onclick = async () => {
   } catch (e) { $('sesSonuc').textContent = '✗ Mikrofon izni verilmedi. Adres çubuğundaki kilit simgesinden mikrofona izin verin.'; }
 };
 $('bas').onclick = () => sohbet ? bitir() : baslat();
+// Başka sekmede ders açılırsa bu sekmedeki ders kapansın (iki öğretmen sesi üst üste binmesin)
+let kanal = null; try { kanal = new BroadcastChannel('ogretmenim-ders'); kanal.onmessage = e => { if (e.data === 'basladi' && sohbet) bitir().then(() => durum('Ders başka bir sekmede açıldığı için burada kapatıldı.')); }; } catch (e) {}
+window.addEventListener('pagehide', () => { try { sohbet && sohbet.endSession(); } catch (e) {} });
 window.addEventListener('pagehide', kaydet);
 try { const k = sessionStorage.getItem('ogretmenim.kod'); if (k) { $('kod').value = k; } } catch (e) {}
 </script>
