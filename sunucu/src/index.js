@@ -35,6 +35,7 @@ const DAVET = {
   '3444750166d899726decac784e4f20961d5222fc4a3ab25a5cdfe1e3f3aa297d': { ajan: 'misafir', toplam: 2 }, // Kuzey Makedonya
   '21789f88ca07b1ad202a12fc7e9f062a9a637bde18afb837183d5f88dd3a37a8': { ajan: 'misafir', toplam: 2 }, // Güney Afrika
   'f7ec70080cc8ece4af46aa8eacec68ea41234b5bd3f4b596736a426c78ca6c1d': { ajan: 'misafir', toplam: 2 }, // Bangladeş
+  '69229d77ebf32a3b1eaf10f0d50e7799cb19026cd2ebd115f8917ae16b075d28': { ajan: 'misafir', toplam: 2 }, // Jimnastik Fed. Başkanı
   'f842a7c5a95ff4791200553d77b7b4bacf587178adc5a3787d48ae93ffe1a615': { ajan: 'ana', toplam: 0 }, // Türkiye (genel)
 };
 
