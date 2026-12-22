@@ -33,13 +33,14 @@ fieldset input{width:26px;height:26px;accent-color:#FFD43B}
 <body>
 <main>
 <fieldset id="diller">
-<legend>Dil · Language · Idioma · Sprache · اللغة · Langue</legend>
+<legend>Dil · Language · Idioma · Sprache · اللغة · Langue · भाषा</legend>
 <label lang="tr"><input type="radio" name="dil" value="tr" checked> Türkçe</label>
 <label lang="en"><input type="radio" name="dil" value="en"> English</label>
 <label lang="es"><input type="radio" name="dil" value="es"> Español</label>
 <label lang="de"><input type="radio" name="dil" value="de"> Deutsch</label>
 <label lang="ar" dir="rtl"><input type="radio" name="dil" value="ar"> العربية</label>
 <label lang="fr"><input type="radio" name="dil" value="fr"> Français</label>
+<label lang="hi"><input type="radio" name="dil" value="hi"> हिन्दी</label>
 </fieldset>
 
 <h1 data-m="baslik">Altı Nokta</h1>
@@ -337,9 +338,49 @@ const METIN = {
 "kodTarayici": "Ce navigateur ne peut pas recevoir le code à la voix. Tape-le, s'il te plaît.",
 "sureDoldu": "Le temps d'essai est terminé. Merci de ton intérêt, à bientôt.",
 "kodBitti": "Le temps d'essai de ce code d'invitation est épuisé. Merci de ton intérêt."
+},
+"hi": {
+"baslik": "छह बिंदु",
+"sayfa": "छह बिंदु · आवाज़ से शतरंज शिक्षक",
+"aciklama": "आपका आवाज़ वाला शतरंज शिक्षक। बटन या स्पेस बार एक बार दबाएँ, फिर बस बोलें। समाप्त करने के लिए फिर से दबाएँ।",
+"braille": "हमारा नाम ब्रेल लिपि से आया है, जिसमें हर अक्षर छह बिंदुओं से लिखा जाता है। छह बिंदु इसलिए बनाया गया है कि दृष्टिबाधित और कम दृष्टि वाले लोग आवाज़ से आसानी से शतरंज सीख सकें।",
+"sesEtiket": "कथावाचक की आवाज़",
+"anlatici": "कथावाचक: प्रशांत, शांत और साफ़ आवाज़।",
+"basla": "शुरू करें",
+"bitir": "समाप्त करें",
+"hazir": "तैयार।",
+"baglaniyor": "जुड़ रहा है…",
+"dinliyorum": "मैं सुन रहा हूँ। आप बोल सकते हैं।",
+"dinliyorumKisa": "सुन रहा हूँ।",
+"konusuyor": "छह बिंदु बोल रहा है…",
+"bitti": "बातचीत समाप्त हो गई।",
+"sorun": "कोई समस्या हुई। फिर से कोशिश करें।",
+"baglanamadi": "जुड़ नहीं सका। अपना इंटरनेट कनेक्शन जाँचें और फिर से कोशिश करें।",
+"mikIzin": "माइक्रोफ़ोन की अनुमति नहीं मिली। ब्राउज़र की सेटिंग में इसकी अनुमति दें।",
+"konusma": "बातचीत",
+"kayit": "बातचीत का रिकॉर्ड",
+"sen": "आप",
+"asistan": "छह बिंदु",
+"not_": "सूचना",
+"sonDers": "यह आज का आपका आख़िरी पाठ है।",
+"yaziLink": "लिखकर या स्क्रीन रीडर से इस्तेमाल करने के लिए यहाँ क्लिक करें (अभी केवल तुर्की भाषा में)।",
+"kodBaslik": "आमंत्रण कोड",
+"kodAcik": "छह बिंदु इस्तेमाल करने के लिए आपको अपनी संस्था से मिला छह अंकों का आमंत्रण कोड चाहिए। इसे केवल एक बार डालना होता है, यह डिवाइस इसे याद रखता है।",
+"kodSesle": "कोड बोलें",
+"kodYaz": "या टाइप करें",
+"kodGir": "कोड से प्रवेश करें",
+"kodIste": "अपना आमंत्रण कोड बोलने के लिए 'कोड बोलें' बटन दबाएँ, या कोड टाइप करें।",
+"kodAlti": "मुझे छह अंक सुनाई नहीं दिए। क्या आप फिर से कोशिश करेंगे? अंक एक-एक करके बोलें।",
+"kodGecersiz": "यह आमंत्रण कोड मान्य नहीं है। क्या आप इसे फिर से बोलेंगे?",
+"kodTesekkur": "धन्यवाद। जोड़ा जा रहा है।",
+"kodDinle": "मैं सुन रहा हूँ, अपना कोड बोलें।",
+"kodDuymadim": "मुझे आपकी आवाज़ नहीं सुनाई दी। क्या आप फिर से कोशिश करेंगे?",
+"kodTarayici": "यह ब्राउज़र आवाज़ से कोड नहीं ले सकता। कृपया इसे टाइप करें।",
+"sureDoldu": "परीक्षण का समय समाप्त हो गया। आपकी रुचि के लिए धन्यवाद, फिर मिलेंगे।",
+"kodBitti": "इस आमंत्रण कोड का परीक्षण समय पूरा हो गया है। आपकी रुचि के लिए धन्यवाद।"
 }
 };
-const KONUSMA_DILI = { tr: 'tr-TR', en: 'en-US', es: 'es-ES', de: 'de-DE', ar: 'ar-SA', fr: 'fr-FR' };
+const KONUSMA_DILI = { tr: 'tr-TR', en: 'en-US', es: 'es-ES', de: 'de-DE', ar: 'ar-SA', fr: 'fr-FR', hi: 'hi-IN' };
 let dil = 'tr';
 try { const k = localStorage.getItem('ucnokta.dil'); if (METIN[k]) dil = k; } catch (e) {}
 // Bağlantıdaki dil (?dil=en veya ?lang=en) her şeyden önce gelir
