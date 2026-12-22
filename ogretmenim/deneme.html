@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Deneme optik formu · MSG Benim Öğretmenim</title>
+<script src="boyut.js"></script>
+<style>
+  :root { --yesil:#1F3D33; --turuncu:#D9822B; --sari:#F2B35B; --yazi:#1B1F1D; --r:#2FB37A; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--yazi);
+    background: radial-gradient(rgba(31,61,51,.07) 1.5px, transparent 1.6px) 0 0/22px 22px, linear-gradient(180deg,#FFF8EC,#F1F7FF);
+    background-attachment: fixed; min-height:100vh; }
+  header { background:linear-gradient(120deg,#1F3D33 0%,#2D6A54 55%,#2FB37A 140%); color:#F4F1E8; padding:18px 20px 22px; }
+  header .ic { max-width:920px; margin:0 auto; }
+  header h1 { margin:0; font-size:25px; }
+  header p { margin:6px 0 0; color:#E3EEE8; font-size:16px; }
+  header a { color:#FFE2B8; font-weight:700; }
+  main { max-width:920px; margin:0 auto; padding:18px 14px 96px; }
+  h2 { font-size:20px; margin:22px 0 10px; display:flex; align-items:center; gap:8px; }
+  h2::before { content:""; width:8px; height:22px; border-radius:4px; background:var(--r); }
+  .izgara { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:12px; }
+  .secim { --r:#2FB37A; display:flex; flex-direction:column; gap:4px; text-align:left; cursor:pointer; font:inherit; color:var(--yazi);
+    background:linear-gradient(160deg, color-mix(in srgb, var(--r) 22%, #fff) 0%, #fff 70%);
+    border:2px solid color-mix(in srgb, var(--r) 45%, #fff); border-radius:18px; padding:14px; min-height:96px;
+    box-shadow:0 4px 0 color-mix(in srgb, var(--r) 55%, #fff); transition:transform .12s; }
+  .secim:hover, .secim:focus-visible { transform:translateY(-2px); outline:3px solid color-mix(in srgb, var(--r) 70%, #fff); }
+  .secim[aria-pressed="true"] { background:var(--r); color:#fff; border-color:var(--r); }
+  .secim[aria-pressed="true"] span { color:#fff; }
+  .secim b { font-size:19px; }
+  .secim span { font-size:14px; color:#3F4844; line-height:1.35; }
+  .dugme { min-height:52px; padding:10px 20px; border:0; border-radius:14px; font:700 18px system-ui,sans-serif; cursor:pointer;
+    background:var(--turuncu); color:#1B1F1D; box-shadow:0 4px 0 #A85F17; }
+  .dugme.ikincil { background:#fff; border:2px solid #E4DED1; box-shadow:0 3px 0 #E4DED1; }
+  .dugme.yesil { background:#2FB37A; color:#fff; box-shadow:0 4px 0 #1E7F55; }
+  .dugme:active { transform:translateY(2px); box-shadow:none; }
+  .dugme:disabled { opacity:.5; cursor:default; }
+  .satir { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:12px 0; }
+  .bilgi { background:#FFF4E0; border:2px solid #E8C17A; border-radius:16px; padding:12px 14px; font-size:16px; line-height:1.5; margin:10px 0; }
+  .bilgi.yesil { background:#E8F7EF; border-color:#8FD3B0; }
+  .bilgi.kirmizi { background:#FDECEC; border-color:#E8A0A0; }
+  label.alan { display:flex; flex-direction:column; gap:6px; font-weight:700; font-size:16px; }
+  input[type=number], textarea { font:inherit; font-size:18px; padding:10px; border:2px solid #C9C2B4; border-radius:12px; background:#fff; }
+  textarea { width:100%; min-height:90px; font-family:ui-monospace,Consolas,monospace; letter-spacing:2px; text-transform:uppercase; }
+  /* Optik form */
+  .bolum { background:#fff; border:2px solid #E4DED1; border-radius:18px; padding:12px; margin:14px 0; }
+  .bolum h3 { margin:0 0 4px; font-size:18px; }
+  .bolum .alt { font-size:14px; color:#4A524E; margin-bottom:8px; }
+  .sorular { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:4px 18px; }
+  .soru { display:flex; align-items:center; gap:6px; padding:3px 0; border-bottom:1px dashed #EEE7DA; }
+  .soru .no { width:30px; text-align:right; font-weight:800; font-size:15px; color:#4A524E; flex:none; }
+  .balon { width:40px; height:40px; border-radius:50%; border:2px solid #9AA39F; background:#fff; font:700 15px system-ui,sans-serif; color:#4A524E; cursor:pointer; flex:none; padding:0; }
+  .balon[aria-pressed="true"] { background:#1F3D33; border-color:#1F3D33; color:#fff; }
+  .anahtar .balon[aria-pressed="true"] { background:#D9822B; border-color:#A85F17; }
+  .soru.dogru .no { color:#1E7F55; } .soru.yanlis .no { color:#B42318; }
+  .soru.yanlis .balon.dogruCevap { border:3px solid #1E7F55; color:#1E7F55; }
+  .soru.yanlis .balon[aria-pressed="true"] { background:#B42318; border-color:#B42318; }
+  .soru.dogru .balon[aria-pressed="true"] { background:#1E7F55; border-color:#1E7F55; }
+  .ders-ayrac { grid-column:1/-1; font-size:14px; font-weight:800; color:#8A4B0F; margin-top:6px; }
+  .ust-cubuk { position:sticky; top:0; z-index:5; background:rgba(255,248,236,.96); backdrop-filter:blur(4px); border-bottom:2px solid #E4DED1; margin:0 -14px; padding:8px 14px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; }
+  .ust-cubuk .sayac { font:800 22px ui-monospace,Consolas,monospace; color:#1F3D33; }
+  .ust-cubuk .dolu { font-size:15px; color:#4A524E; }
+  table { width:100%; border-collapse:collapse; background:#fff; border-radius:14px; overflow:hidden; font-size:16px; }
+  th, td { padding:9px 8px; text-align:center; border-bottom:1px solid #EEE7DA; }
+  th:first-child, td:first-child { text-align:left; }
+  thead th { background:#1F3D33; color:#F4F1E8; }
+  tr.toplam td { font-weight:800; background:#FFF4E0; }
+  tr.bolumSatir td { font-weight:800; background:#F4F7F5; }
+  .buyuk-net { font-size:40px; font-weight:900; color:#1F3D33; }
+  .yanlis-liste { display:flex; flex-wrap:wrap; gap:6px; }
+  .yanlis-liste span { background:#FDECEC; border:1px solid #E8A0A0; border-radius:10px; padding:4px 8px; font-size:15px; }
+  .gecmis li { margin:6px 0; font-size:16px; }
+  .baglanti { width:100%; font:15px ui-monospace,Consolas,monospace; padding:10px; border:2px solid #C9C2B4; border-radius:12px; background:#fff; word-break:break-all; }
+  .gizli { display:none !important; }
+  .not { font-size:14px; color:#4A524E; line-height:1.5; margin-top:26px; background:rgba(255,255,255,.7); border-radius:12px; padding:10px 12px; }
+  @media (max-width:420px) { .balon { width:36px; height:36px; } .sorular { grid-template-columns:1fr; } }
+  @media print {
+    header, .ust-cubuk, .satir, .yazdirma-yok, .not { display:none !important; }
+    body { background:#fff; }
+    main { padding:0; max-width:none; }
+    .bolum, table { break-inside:avoid; }
+    .balon { width:24px; height:24px; font-size:11px; }
+  }
+</style>
+</head>
+<body>
+<header><div class="ic">
+  <h1>📝 Deneme optik formu</h1>
+  <p>Sınavını seç, cevaplarını işaretle, netini hemen gör. <a href="./">← Ana sayfa</a></p>
+</div></header>
+<main id="ekran" aria-live="polite"></main>
+<script>
+// ---------------- Sınav tanımları ----------------
+// Soru sayıları: LGS (MEB) ve ÖSYM'nin YKS/KPSS dağılımları. kural: kaç yanlış bir doğruyu götürür.
+const SINAVLAR = {
+  lgs_sozel: { ad:'LGS Sözel', alt:'Türkçe, İnkılap, Din, İngilizce · 50 soru', secenek:4, kural:3, sure:75, renk:'#4C9BE8',
+    bolumler:[{ ad:'Sözel bölüm', dersler:[['Türkçe',20],['T.C. İnkılap Tarihi ve Atatürkçülük',10],['Din Kültürü ve Ahlak Bilgisi',10],['İngilizce',10]] }] },
+  lgs_sayisal: { ad:'LGS Sayısal', alt:'Matematik ve Fen · 40 soru', secenek:4, kural:3, sure:80, renk:'#4C9BE8',
+    bolumler:[{ ad:'Sayısal bölüm', dersler:[['Matematik',20],['Fen Bilimleri',20]] }] },
+  tyt: { ad:'TYT', alt:'4 test · 120 soru · 165 dk', secenek:5, kural:4, sure:165, renk:'#8E6CE0',
+    bolumler:[
+      { ad:'Türkçe Testi', dersler:[['Türkçe',40]] },
+      { ad:'Sosyal Bilimler Testi', dersler:[['Tarih',5],['Coğrafya',5],['Felsefe',5],['Din Kültürü ve Ahlak Bilgisi',5]] },
+      { ad:'Temel Matematik Testi', dersler:[['Temel Matematik',40]] },
+      { ad:'Fen Bilimleri Testi', dersler:[['Fizik',7],['Kimya',7],['Biyoloji',6]] } ] },
+  ayt_say: { ad:'AYT Sayısal', alt:'Matematik ve Fen · 80 soru', secenek:5, kural:4, sure:180, renk:'#E05D5D', bolumler:['mat','fen'] },
+  ayt_ea: { ad:'AYT Eşit Ağırlık', alt:'Matematik ve Edebiyat-Sosyal 1 · 80 soru', secenek:5, kural:4, sure:180, renk:'#F28C38', bolumler:['eds1','mat'] },
+  ayt_soz: { ad:'AYT Sözel', alt:'Edebiyat-Sosyal 1 ve Sosyal 2 · 80 soru', secenek:5, kural:4, sure:180, renk:'#1DB5C4', bolumler:['eds1','sos2'] },
+  kpss: { ad:'KPSS GY-GK', alt:'Genel Yetenek ve Genel Kültür · 120 soru · 130 dk', secenek:5, kural:4, sure:130, renk:'#E05D5D',
+    bolumler:[
+      { ad:'Genel Yetenek', dersler:[['Türkçe',30],['Matematik',30]] },
+      { ad:'Genel Kültür', dersler:[['Tarih',27],['Coğrafya',18],['Vatandaşlık',9],['Güncel Bilgiler',6]] } ] },
+  serbest: { ad:'Serbest test', alt:'Soru ve seçenek sayısını sen seç', secenek:5, kural:4, sure:0, renk:'#2FB37A', bolumler:[] }
+};
+const AYT_TESTLERI = {
+  eds1: { ad:'Türk Dili ve Edebiyatı-Sosyal Bilimler-1 Testi', dersler:[['Türk Dili ve Edebiyatı',24],['Tarih-1',10],['Coğrafya-1',6]] },
+  sos2: { ad:'Sosyal Bilimler-2 Testi', dersler:[['Tarih-2',11],['Coğrafya-2',11],['Felsefe Grubu',12],['Din Kültürü ve Ahlak Bilgisi',6]] },
+  mat:  { ad:'Matematik Testi', dersler:[['Matematik',40]] },
+  fen:  { ad:'Fen Bilimleri Testi', dersler:[['Fizik',14],['Kimya',13],['Biyoloji',13]] }
+};
+for (const k in SINAVLAR) SINAVLAR[k].bolumler = SINAVLAR[k].bolumler.map(b => typeof b === 'string' ? AYT_TESTLERI[b] : b);
+
+const HARF = 'ABCDE';
+const $ = id => document.getElementById(id);
+const kacis = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+const depo = {
+  al(k, v) { try { const x = localStorage.getItem('deneme.' + k); return x ? JSON.parse(x) : v; } catch (e) { return v; } },
+  koy(k, v) { try { localStorage.setItem('deneme.' + k, JSON.stringify(v)); } catch (e) {} }
+};
+
+// ---------------- Durum ----------------
+let D = { sinav:null, n:0, secenek:5, cevap:[], anahtar:null, rol:'ogrenci', basla:0, sureDk:0, sayacId:null, sonuc:null };
+
+function sinavKur(kod, n, secenek) {
+  const s = SINAVLAR[kod];
+  let bolumler = s.bolumler;
+  if (kod === 'serbest') bolumler = [{ ad:'Test', dersler:[['Sorular', n]] }];
+  const toplam = bolumler.reduce((t, b) => t + b.dersler.reduce((u, d) => u + d[1], 0), 0);
+  D.sinav = { kod, ad:s.ad, secenek: kod === 'serbest' ? secenek : s.secenek, kural: kod === 'serbest' ? (secenek === 4 ? 3 : 4) : s.kural, sure:s.sure, bolumler };
+  D.n = toplam; D.secenek = D.sinav.secenek;
+  D.cevap = Array(toplam).fill('');
+  // Yarım kalan form varsa geri yükle
+  const t = depo.al('taslak', null);
+  if (t && t.kod === kod && t.n === toplam && t.k === D.secenek && Array.isArray(t.cevap)) D.cevap = t.cevap;
+  D.gecen = 0; D.basla = 0;
+}
+
+// ---------------- Anahtar paylaşım kodu (adres sonundaki # kısmı) ----------------
+// Anahtar göz ucuyla okunmasın diye basitçe karıştırılır; gerçek bir şifre değildir.
+function anahtarKodla(dizi) {
+  const ham = dizi.map(h => h || '-').join('');
+  let k = '';
+  for (let i = 0; i < ham.length; i++) k += String.fromCharCode(ham.charCodeAt(i) ^ ((i * 7 + 3) % 16));
+  return btoa(k).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function anahtarCoz(kod, n) {
+  try {
+    const k = atob(kod.replace(/-/g, '+').replace(/_/g, '/'));
+    let ham = '';
+    for (let i = 0; i < k.length; i++) ham += String.fromCharCode(k.charCodeAt(i) ^ ((i * 7 + 3) % 16));
+    if (ham.length !== n || !/^[A-E-]+$/.test(ham)) return null;
+    return [...ham].map(h => h === '-' ? '' : h);
+  } catch (e) { return null; }
+}
+function paylasimAdresi() {
+  const p = new URLSearchParams({ s: D.sinav.kod, a: anahtarKodla(D.anahtar) });
+  if (D.sinav.kod === 'serbest') { p.set('n', D.n); p.set('k', D.secenek); }
+  return location.origin + location.pathname + '#' + p.toString();
+}
+// Yapıştırılan metni anahtara çevir: harfler A–E, boş için - . _ veya *; rakam, boşluk ve satır sonu yok sayılır.
+function metniAnahtaraCevir(metin, n, secenek) {
+  const izinli = HARF.slice(0, secenek);
+  const harfler = [...metin.toLocaleUpperCase('tr').replace(/İ/g, 'I')].filter(c => izinli.includes(c) || '-._*'.includes(c));
+  return { dizi: harfler.map(c => izinli.includes(c) ? c : ''), sayi: harfler.length };
+}
+
+// ---------------- Puanlama ----------------
+function puanla(cevap, anahtar, sinav) {
+  let i = 0;
+  const sonuc = { bolumler: [], d:0, y:0, b:0, yanlislar: [], kural: sinav.kural };
+  for (const b of sinav.bolumler) {
+    const bs = { ad:b.ad, d:0, y:0, b:0, dersler:[] };
+    let no = 1;
+    for (const [dad, adet] of b.dersler) {
+      const ds = { ad:dad, d:0, y:0, b:0 };
+      for (let j = 0; j < adet; j++, i++, no++) {
+        const a = anahtar[i], c = cevap[i];
+        if (!a) continue; // iptal edilen soru: sayılmaz
+        if (!c) ds.b++;
+        else if (c === a) ds.d++;
+        else { ds.y++; sonuc.yanlislar.push({ bolum:b.ad, no, senin:c, dogru:a }); }
+      }
+      ds.net = ds.d - ds.y / sinav.kural;
+      bs.d += ds.d; bs.y += ds.y; bs.b += ds.b;
+      bs.dersler.push(ds);
+    }
+    bs.net = bs.d - bs.y / sinav.kural;
+    sonuc.d += bs.d; sonuc.y += bs.y; sonuc.b += bs.b;
+    sonuc.bolumler.push(bs);
+  }
+  sonuc.net = sonuc.d - sonuc.y / sinav.kural;
+  return sonuc;
+}
+const netYaz = x => (Math.round(x * 100) / 100).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+// ---------------- Ekranlar ----------------
+function ilkEkran() {
+  durdur();
+  const gecmis = depo.al('gecmis', []);
+  $('ekran').innerHTML =
+    '<h2 style="margin-top:0">Ne yapmak istiyorsun?</h2><div class="izgara" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))">' +
+      '<button type="button" class="secim" data-rol="ogrenci" aria-pressed="' + (D.rol === 'ogrenci') + '" style="--r:#2FB37A"><b>✏️ Cevaplarımı işaretleyeceğim</b><span>Öğrenci: optik formu doldur, netini gör</span></button>' +
+      '<button type="button" class="secim" data-rol="ogretmen" aria-pressed="' + (D.rol === 'ogretmen') + '" style="--r:#D9822B"><b>🔑 Cevap anahtarı hazırlayacağım</b><span>Öğretmen: anahtarı gir, öğrencilere bağlantı gönder</span></button>' +
+    '</div><h2>Sınavını seç</h2><div class="izgara">' +
+      Object.entries(SINAVLAR).map(([k, s]) => '<button type="button" class="secim" data-sinav="' + k + '" style="--r:' + s.renk + '"><b>' + s.ad + '</b><span>' + s.alt + '</span></button>').join('') +
+    '</div><div id="serbestAyar" class="bolum gizli"><h3>Serbest test</h3><div class="satir">' +
+      '<label class="alan">Soru sayısı <input id="serbestN" type="number" min="1" max="200" value="20" style="width:120px"></label>' +
+      '<label class="alan">Seçenek <span class="satir" style="margin:0"><button type="button" class="dugme ikincil" data-k="4">4 (A–D)</button><button type="button" class="dugme ikincil" data-k="5" aria-pressed="true">5 (A–E)</button></span></label>' +
+      '</div><button type="button" class="dugme yesil" id="serbestBasla">Başla</button></div>' +
+    (gecmis.length ? '<h2>Önceki denemelerin</h2><ul class="gecmis">' + gecmis.slice(-10).reverse().map(g => '<li><b>' + kacis(g.ad) + '</b> · ' + new Date(g.tarih).toLocaleDateString('tr-TR') + ' · ' + g.d + ' doğru, ' + g.y + ' yanlış, ' + g.b + ' boş · <b>' + netYaz(g.net) + ' net</b></li>').join('') + '</ul>' : '') +
+    '<p class="not">Cevapların ve sonuçların yalnızca bu cihazda saklanır. LGS\'de 3 yanlış, TYT, AYT ve KPSS\'de 4 yanlış 1 doğruyu götürür.</p>';
+  let serbestK = 5;
+  $('ekran').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.rol) { D.rol = b.dataset.rol; document.querySelectorAll('[data-rol]').forEach(x => x.setAttribute('aria-pressed', x === b)); }
+    else if (b.dataset.sinav === 'serbest') { $('serbestAyar').classList.remove('gizli'); $('serbestN').focus(); }
+    else if (b.dataset.sinav) { D.anahtar = null; sinavKur(b.dataset.sinav); formEkrani(); }
+    else if (b.dataset.k) { serbestK = +b.dataset.k; document.querySelectorAll('[data-k]').forEach(x => x.setAttribute('aria-pressed', x === b)); document.querySelectorAll('[data-k]').forEach(x => x.style.background = x === b ? '#1F3D33' : ''); document.querySelectorAll('[data-k]').forEach(x => x.style.color = x === b ? '#fff' : ''); }
+    else if (b.id === 'serbestBasla') {
+      const n = Math.max(1, Math.min(200, parseInt($('serbestN').value, 10) || 0));
+      D.anahtar = null; sinavKur('serbest', n, serbestK); formEkrani();
+    }
+  };
+  const k5 = document.querySelector('[data-k="5"]'); k5.style.background = '#1F3D33'; k5.style.color = '#fff';
+  window.scrollTo(0, 0);
+}
+
+function formHtml(dizi, sinif) {
+  let i = 0, html = '';
+  for (const b of D.sinav.bolumler) {
+    const adet = b.dersler.reduce((t, d) => t + d[1], 0);
+    html += '<section class="bolum ' + (sinif || '') + '"><h3>' + b.ad + '</h3><div class="alt">' + adet + ' soru · ' + b.dersler.map(d => d[0] + ' ' + d[1]).join(', ') + '</div><div class="sorular">';
+    let no = 1;
+    for (const [dad, n] of b.dersler) {
+      if (b.dersler.length > 1) html += '<div class="ders-ayrac">' + dad + ' (' + no + '–' + (no + n - 1) + ')</div>';
+      for (let j = 0; j < n; j++, i++, no++) {
+        html += '<div class="soru" data-i="' + i + '"><span class="no">' + no + '</span>' +
+          [...HARF.slice(0, D.secenek)].map(h => '<button type="button" class="balon" data-i="' + i + '" data-h="' + h + '" aria-label="' + b.ad + ' ' + no + '. soru ' + h + '" aria-pressed="' + (dizi[i] === h) + '">' + h + '</button>').join('') + '</div>';
+      }
+    }
+    html += '</div></section>';
+  }
+  return html;
+}
+
+function formEkrani() {
+  const ogretmen = D.rol === 'ogretmen' && !D.anahtarHazir;
+  const dizi = ogretmen ? (D.anahtar || Array(D.n).fill('')) : D.cevap;
+  if (ogretmen) D.anahtar = dizi;
+  $('ekran').innerHTML =
+    '<div class="ust-cubuk"><div><b>' + D.sinav.ad + '</b> · ' + (ogretmen ? 'Cevap anahtarı' : 'Optik form') + ' · <span class="dolu" id="dolu"></span></div>' +
+      (ogretmen ? '' : '<div class="satir" style="margin:0"><span class="sayac" id="sayac">' + (D.sinav.sure ? D.sinav.sure + ':00' : '') + '</span>' +
+        '<button type="button" class="dugme ikincil" id="sureDugme">' + (D.basla ? 'Süreyi durdur' : '⏱ Süreyi başlat') + '</button></div>') +
+    '</div>' +
+    (ogretmen
+      ? '<div class="bilgi">Doğru cevapları işaretle ya da aşağıya yapıştır. Boş bıraktığın soru <b>iptal</b> sayılır, puanlamaya girmez.</div>' +
+        '<label class="alan">Cevap anahtarını yapıştır (sırayla, ' + D.n + ' harf; boş için -)<textarea id="yapistir" placeholder="ABCDA BCDAE …"></textarea></label>' +
+        '<div class="satir"><button type="button" class="dugme ikincil" id="yapistirDugme">Yapıştırılanı forma aktar</button><span id="yapistirBilgi"></span></div>'
+      : (D.anahtar ? '<div class="bilgi yesil">✅ Öğretmeninin cevap anahtarı yüklendi. Bitirince netin otomatik hesaplanır.</div>' : '')) +
+    formHtml(dizi, ogretmen ? 'anahtar' : '') +
+    '<div class="satir"><button type="button" class="dugme ikincil" id="geri">← Sınav seçimine dön</button>' +
+      (ogretmen ? '<button type="button" class="dugme yesil" id="anahtarBitti">Anahtar hazır, bağlantı oluştur</button>'
+                : '<button type="button" class="dugme yesil" id="bitir">Bitir ve netimi hesapla</button>') + '</div>';
+  doluYaz(dizi);
+  $('ekran').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.classList.contains('balon')) {
+      const i = +b.dataset.i, h = b.dataset.h;
+      dizi[i] = dizi[i] === h ? '' : h;
+      b.parentElement.querySelectorAll('.balon').forEach(x => x.setAttribute('aria-pressed', dizi[i] === x.dataset.h));
+      doluYaz(dizi);
+      if (!ogretmen) depo.koy('taslak', { kod:D.sinav.kod, n:D.n, k:D.secenek, cevap:D.cevap });
+    }
+    else if (b.id === 'geri') { D.anahtarHazir = false; ilkEkran(); }
+    else if (b.id === 'sureDugme') { D.basla ? durdur() : baslat(); b.textContent = D.basla ? 'Süreyi durdur' : '⏱ Süreyi başlat'; }
+    else if (b.id === 'yapistirDugme') {
+      const { dizi: yeni, sayi } = metniAnahtaraCevir($('yapistir').value, D.n, D.secenek);
+      for (let i = 0; i < D.n; i++) dizi[i] = yeni[i] || '';
+      document.querySelectorAll('.balon').forEach(x => x.setAttribute('aria-pressed', dizi[+x.dataset.i] === x.dataset.h));
+      doluYaz(dizi);
+      $('yapistirBilgi').textContent = sayi === D.n ? '✅ ' + sayi + ' cevap aktarıldı.' : '⚠️ ' + sayi + ' harf bulundu, ' + D.n + ' olmalı. Eksik kalan sorular boş (iptal) sayılır.';
+    }
+    else if (b.id === 'anahtarBitti') paylasimEkrani();
+    else if (b.id === 'bitir') bitir();
+  };
+  window.scrollTo(0, 0);
+}
+function doluYaz(dizi) { const d = dizi.filter(Boolean).length; if ($('dolu')) $('dolu').textContent = d + ' / ' + D.n + ' işaretli'; }
+
+function baslat() {
+  D.basla = Date.now() - (D.gecen || 0);
+  D.sayacId = setInterval(sayacYaz, 1000); sayacYaz();
+}
+function durdur() { if (D.sayacId) clearInterval(D.sayacId); D.sayacId = null; if (D.basla) D.gecen = Date.now() - D.basla; D.basla = 0; }
+function sayacYaz() {
+  const el = $('sayac'); if (!el) return;
+  const gecen = Math.floor((Date.now() - D.basla) / 1000);
+  const kalan = D.sinav.sure ? D.sinav.sure * 60 - gecen : gecen;
+  const t = Math.abs(kalan), m = Math.floor(t / 60), s = t % 60;
+  el.textContent = (kalan < 0 ? '+' : '') + m + ':' + String(s).padStart(2, '0');
+  el.style.color = D.sinav.sure && kalan < 300 ? '#B42318' : '';
+}
+
+function paylasimEkrani() {
+  const adres = paylasimAdresi();
+  const dolu = D.anahtar.filter(Boolean).length;
+  $('ekran').innerHTML = '<h2 style="margin-top:0">🔑 ' + D.sinav.ad + ' cevap anahtarı hazır</h2>' +
+    (dolu < D.n ? '<div class="bilgi">' + (D.n - dolu) + ' soru boş bırakıldı. Bu sorular iptal sayılır ve puanlanmaz.</div>' : '') +
+    '<p style="font-size:17px">Bu bağlantıyı öğrencilerine gönder. Bağlantıyı açan öğrenci doğrudan bu sınavın optik formunu görür, bitirince neti kendiliğinden hesaplanır.</p>' +
+    '<div class="baglanti" id="adres">' + kacis(adres) + '</div>' +
+    '<div class="satir"><button type="button" class="dugme yesil" id="kopyala">📋 Bağlantıyı kopyala</button><span id="kopyaBilgi"></span></div>' +
+    '<div class="bilgi">Bağlantıyı açmak için öğrencinin de siteye giriş kodu olmalı. Anahtar bağlantının içinde saklıdır; bağlantıyı yalnızca öğrencilerinle paylaş.</div>' +
+    '<div class="satir"><button type="button" class="dugme ikincil" id="duzenle">← Anahtarı düzenle</button><button type="button" class="dugme ikincil" id="dene">Formu öğrenci gibi dene</button><button type="button" class="dugme ikincil" id="basa">Başka sınav</button></div>';
+  $('ekran').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.id === 'kopyala') {
+      const bitti = () => $('kopyaBilgi').textContent = '✅ Kopyalandı';
+      if (navigator.clipboard) navigator.clipboard.writeText(adres).then(bitti, () => secVeKopyala());
+      else secVeKopyala();
+    }
+    else if (b.id === 'duzenle') formEkrani();
+    else if (b.id === 'dene') { D.anahtarHazir = true; D.cevap = Array(D.n).fill(''); formEkrani(); }
+    else if (b.id === 'basa') { D.anahtarHazir = false; ilkEkran(); }
+  };
+  function secVeKopyala() {
+    const r = document.createRange(); r.selectNodeContents($('adres'));
+    const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+    $('kopyaBilgi').textContent = 'Bağlantı seçildi, Kopyala ile alabilirsin.';
+  }
+  window.scrollTo(0, 0);
+}
+
+function bitir() {
+  if (!D.anahtar) { anahtarIsteEkrani(); return; }
+  durdur();
+  const s = puanla(D.cevap, D.anahtar, D.sinav);
+  D.sonuc = s;
+  const gecmis = depo.al('gecmis', []);
+  gecmis.push({ ad:D.sinav.ad, tarih:Date.now(), d:s.d, y:s.y, b:s.b, net:s.net, sure:D.gecen ? Math.round(D.gecen / 60000) : null });
+  depo.koy('gecmis', gecmis.slice(-50));
+  depo.koy('taslak', null);
+  sonucEkrani();
+}
+
+function anahtarIsteEkrani() {
+  $('ekran').innerHTML = '<h2 style="margin-top:0">Cevap anahtarı gerekli</h2>' +
+    '<div class="bilgi">Netini hesaplamak için doğru cevapları gir. Kitapçığın arkasındaki anahtarı sırayla yazabilir ya da yapıştırabilirsin (' + D.n + ' harf, boş/iptal için -).</div>' +
+    '<textarea id="yapistir" placeholder="ABCDA BCDAE …"></textarea>' +
+    '<div class="satir"><button type="button" class="dugme yesil" id="hesapla">Netimi hesapla</button><button type="button" class="dugme ikincil" id="formaDon">← Forma dön</button><span id="yapistirBilgi"></span></div>';
+  $('ekran').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.id === 'formaDon') formEkrani();
+    if (b.id === 'hesapla') {
+      const { dizi, sayi } = metniAnahtaraCevir($('yapistir').value, D.n, D.secenek);
+      if (sayi !== D.n) { $('yapistirBilgi').textContent = '⚠️ ' + sayi + ' harf bulundu, ' + D.n + ' olmalı.'; return; }
+      D.anahtar = dizi; bitir();
+    }
+  };
+  $('yapistir').focus();
+}
+
+function sonucEkrani() {
+  const s = D.sonuc;
+  let satirlar = '';
+  for (const b of s.bolumler) {
+    if (s.bolumler.length > 1 || b.dersler.length > 1) satirlar += '<tr class="bolumSatir"><td>' + b.ad + '</td><td>' + b.d + '</td><td>' + b.y + '</td><td>' + b.b + '</td><td>' + netYaz(b.net) + '</td></tr>';
+    if (b.dersler.length > 1) for (const d of b.dersler) satirlar += '<tr><td style="padding-left:20px">' + d.ad + '</td><td>' + d.d + '</td><td>' + d.y + '</td><td>' + d.b + '</td><td>' + netYaz(d.net) + '</td></tr>';
+  }
+  satirlar += '<tr class="toplam"><td>Toplam</td><td>' + s.d + '</td><td>' + s.y + '</td><td>' + s.b + '</td><td>' + netYaz(s.net) + '</td></tr>';
+  $('ekran').innerHTML = '<h2 style="margin-top:0">📊 ' + D.sinav.ad + ' sonucun</h2>' +
+    '<div class="bolum" style="text-align:center"><div class="buyuk-net">' + netYaz(s.net) + ' net</div><div style="font-size:17px">' + s.d + ' doğru · ' + s.y + ' yanlış · ' + s.b + ' boş · ' + new Date().toLocaleDateString('tr-TR') + (D.gecen ? ' · ' + Math.round(D.gecen / 60000) + ' dk' : '') + '</div>' +
+      '<div style="font-size:14px;color:#4A524E;margin-top:4px">' + s.kural + ' yanlış 1 doğruyu götürür.</div></div>' +
+    '<table><thead><tr><th>Bölüm / ders</th><th>Doğru</th><th>Yanlış</th><th>Boş</th><th>Net</th></tr></thead><tbody>' + satirlar + '</tbody></table>' +
+    (s.yanlislar.length ? '<h2>Yanlış yaptığın sorular</h2><div class="yanlis-liste">' + s.yanlislar.map(y => '<span>' + (s.bolumler.length > 1 ? y.bolum.replace(/ Testi$/, '') + ' ' : '') + '<b>' + y.no + '</b>: sen ' + y.senin + ', doğru ' + y.dogru + '</span>').join('') + '</div>' : '<div class="bilgi yesil">Hiç yanlışın yok, harika! 🎉</div>') +
+    '<h2>Formun</h2>' + formHtml(D.cevap, 'sonucForm') +
+    '<div class="satir"><button type="button" class="dugme yesil" id="yazdir">🖨 Yazdır</button><button type="button" class="dugme ikincil" id="yeni">Yeni deneme</button><a class="dugme ikincil" href="kocluk.html" style="text-decoration:none;display:inline-flex;align-items:center">📈 Koçluk paneline git</a></div>';
+  // Formu doğru/yanlış renklendir
+  document.querySelectorAll('.sonucForm .soru').forEach(el => {
+    const i = +el.dataset.i, a = D.anahtar[i], c = D.cevap[i];
+    if (a && c) el.classList.add(c === a ? 'dogru' : 'yanlis');
+    if (a && c !== a) el.querySelectorAll('.balon').forEach(x => { if (x.dataset.h === a) x.classList.add('dogruCevap'); });
+    el.querySelectorAll('.balon').forEach(x => x.disabled = true);
+  });
+  $('ekran').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.id === 'yazdir') print();
+    if (b.id === 'yeni') { D.cevap = Array(D.n).fill(''); D.gecen = 0; formEkrani(); }
+  };
+  window.scrollTo(0, 0);
+}
+
+// ---------------- Açılış: bağlantıdan anahtar geldiyse ----------------
+(function ac() {
+  const p = new URLSearchParams(location.hash.slice(1));
+  const kod = p.get('s');
+  if (kod && SINAVLAR[kod]) {
+    const n = Math.max(1, Math.min(200, parseInt(p.get('n'), 10) || 20)), k = p.get('k') === '4' ? 4 : 5;
+    sinavKur(kod, n, k);
+    const a = p.get('a') && anahtarCoz(p.get('a'), D.n);
+    if (a) { D.anahtar = a; D.rol = 'ogrenci'; D.anahtarHazir = true; formEkrani(); return; }
+  }
+  ilkEkran();
+})();
+</script>
+</body>
+</html>
