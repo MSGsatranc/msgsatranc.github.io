@@ -29,6 +29,9 @@
   button { margin-top:16px; width:100%; min-height:56px; font-size:19px; font-weight:800; border:0; border-radius:14px; background:#25D366; color:#073B1E; cursor:pointer; }
   .toplam { margin-top:12px; font-size:17px; font-weight:700; }
   .not { font-size:13px; color:#4A524E; line-height:1.5; margin-top:12px; }
+  .siparisno { margin-top:10px; padding:12px 14px; border-radius:12px; background:#EAF7EF; border:2px solid #8FC5A8; font-size:16px; line-height:1.45; }
+  .siparisno b { font-size:20px; letter-spacing:.5px; }
+  button:disabled { opacity:.7; cursor:wait; }
   .hata { color:#9B1C1C; font-weight:700; margin-top:8px; min-height:1em; }
   .odeme { border-color:#8FC5A8; background:#F4FBF7; }
   .odeme dl { display:grid; grid-template-columns:auto 1fr; gap:6px 12px; margin:8px 0 0; font-size:16px; }
@@ -100,8 +103,9 @@
     <label class="onay"><input type="checkbox" id="kvkk"> Bilgilerimin yalnızca bu siparişin hazırlanması ve gönderilmesi için Mehmet Selahaddin Güleş'e iletilmesini kabul ediyorum.</label>
     <div class="toplam" id="toplam"></div>
     <div class="hata" id="hata" role="alert"></div>
+    <div class="siparisno" id="siparisNo" role="status" hidden></div>
     <button type="submit">WhatsApp ile siparişi gönder</button>
-    <p class="not">Butona basınca siparişiniz hazır bir mesaj olarak WhatsApp'ta açılır; göndermeniz yeterli. Ödemeyi yukarıdaki hesaba yapıp dekontu aynı yazışmaya ekleyebilirsiniz. Bilgileriniz bu sayfada saklanmaz.</p>
+    <p class="not">Butona basınca siparişiniz hazır bir mesaj olarak WhatsApp'ta açılır; göndermeniz yeterli. Ödemeyi yukarıdaki hesaba yapıp dekontu aynı yazışmaya ekleyebilirsiniz. Siparişiniz bir sipariş numarasıyla kaydedilir; bilgileriniz yalnızca siparişin hazırlanması ve kargolanması için kullanılır.</p>
   </form>
 
   <p class="not">İletişim: WhatsApp 0505 581 35 87 · mehmetselahaddin@gmail.com</p>
@@ -129,12 +133,34 @@ $('form').addEventListener('submit', e => {
   if (!$('kvkk').checked) { $('hata').textContent = 'Lütfen bilgi paylaşım onayını işaretleyin.'; return; }
   $('hata').textContent = '';
   const adet = +$('adet').value;
-  const mesaj = ['Merhaba, İnteraktif Satranç Ansiklopedisi ön sipariş vermek istiyorum.', '',
+  const btn = $('form').querySelector('button[type=submit]');
+  btn.disabled = true; btn.textContent = 'Gönderiliyor…';
+  kaydet({ ad: v('ad'), tel: v('tel'), eposta: v('eposta'), il: v('il'), ilce: v('ilce'), adres: v('adres'), adet, imza: v('imza'), notlar: v('notlar') })
+    .then(no => {
+      if (no) { $('siparisNo').hidden = false; $('siparisNo').innerHTML = 'Sipariş numaranız: <b></b><br>WhatsApp açılıyor, mesajı göndermeyi unutmayın.'; $('siparisNo').querySelector('b').textContent = no; }
+      setTimeout(() => whatsapp(no, adet), no ? 900 : 0);
+      setTimeout(() => { btn.disabled = false; btn.textContent = 'WhatsApp ile siparişi gönder'; }, 3000);
+    });
+});
+// Sipariş sunucusu: siparişi kaydeder ve numara verir. Ulaşılamazsa sipariş yine WhatsApp ile gider.
+const SIPARIS_SUNUCU = 'https://msgsiparis.mehmetselahaddin.workers.dev';
+async function kaydet(veri) {
+  if (!SIPARIS_SUNUCU) return null;
+  const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 5000);
+  try {
+    const r = await fetch(SIPARIS_SUNUCU + '/siparis', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(veri), signal: ctl.signal });
+    if (!r.ok) return null;
+    return (await r.json()).no || null;
+  } catch (e) { return null; } finally { clearTimeout(t); }
+}
+function whatsapp(no, adet) {
+  const v = id => $(id).value.trim();
+  const mesaj = ['Merhaba, İnteraktif Satranç Ansiklopedisi ön sipariş vermek istiyorum.', no ? 'Sipariş no: ' + no : '', '',
     'Ad soyad: ' + v('ad'), 'Telefon: ' + v('tel'), v('eposta') ? 'E-posta: ' + v('eposta') : '',
     'Adet: ' + adet + ' (toplam ' + tl(FIYAT * adet) + ', kargo dahil)', 'Adres: ' + v('adres') + ', ' + v('ilce') + ' / ' + v('il'),
     v('imza') ? 'İmza: ' + v('imza') : '', v('notlar') ? 'Not: ' + v('notlar') : ''].filter(s => s !== '').join('\n');
   location.href = 'https://wa.me/' + TEL + '?text=' + encodeURIComponent(mesaj);
-});
+}
 </script>
 </body>
 </html>

@@ -27,3 +27,20 @@ Cloudflare'deki `msgogretmenim` Worker'ı. Siteyi giriş koduyla açar, sayfalar
 3. Worker kodunu bu dosyadaki güncel `msgogretmenim-worker.js` ile değiştirip Deploy.
 
 Bu yapılmadan sayfa "Randevu sistemi henüz açılmadı" yazar, hiçbir şey bozulmaz.
+
+# Kitap ön sipariş sunucusu (siparis-worker.js)
+
+Ayrı bir Cloudflare Worker: `msgsiparis` (adres: `https://msgsiparis.mehmetselahaddin.workers.dev`).
+Altı Nokta sunucusuna (`ucnokta-giris`) dokunmaz; onun Cloudflare'deki kodu bu depodakinden farklı olabileceği için siparişler ayrı tutuldu.
+
+- `POST /siparis` — herkese açık. `{ ad, tel, eposta, il, ilce, adres, adet (1–10), imza, notlar }` → `{ no: "MSG-0001" }`. IP başına saatte en çok 5 sipariş.
+- `GET /siparis/liste`, `POST /siparis/durum` (`{ no, durum: yeni|odendi|kargolandi|iptal, kargo }`), `GET /siparis/csv` — yalnızca kurucu kodu ile (başlık `x-kod`). Kodun yalnızca özeti (tuz `siparis-2026:`) kodda durur. Saatte 20 yanlış deneme sınırı.
+- Sayfalar: `siparis/index.html` (form) ve `siparis/panel.html` (panel, arama motorlarına kapalı, hiçbir sayfadan bağlantı verilmez).
+
+**Açmak için (bir kez):**
+1. Cloudflare › Storage & Databases › KV › "Create namespace": adı `SIPARIS`.
+2. Workers & Pages › Create › "Hello World" Worker oluştur, adı `msgsiparis`.
+3. Kodunu `siparis-worker.js` ile değiştirip Deploy.
+4. `msgsiparis` › Settings › Bindings › KV namespace ekle: Variable name `SIPARIS`, namespace `SIPARIS`.
+
+Bu yapılmadan form eskisi gibi siparişi WhatsApp'a gönderir (numarasız), panel "Sipariş paneli henüz açılmadı" yazar.
