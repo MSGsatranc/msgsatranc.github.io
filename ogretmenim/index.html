@@ -65,6 +65,14 @@
 // Sitede hazır olan dersler (ders.html?ders=…)
 const LISE = [['matematik','Matematik','📐'],['fizik','Fizik','🧲'],['kimya','Kimya','🧪'],['biyoloji','Biyoloji','🧬'],['edebiyat','Edebiyat','📜'],['tarih','Tarih','🏛️'],['turkce','Türkçe','📖']];
 const LGS = [['om_matematik','Matematik','📐'],['om_fen','Fen Bilimleri','🔬'],['om_turkce','Türkçe','📖'],['om_inkilap','Sosyal ve İnkılap','🇹🇷'],['om_din','Din Kültürü','🕌'],['om_ingilizce','İngilizce','🇬🇧']];
+const ILKOKUL = {
+  1: [['ilk_turkce','Türkçe · İlk okuma yazma','✏️'],['ilk_matematik','Matematik','🔢'],['hayat','Hayat Bilgisi','🌱']],
+  2: [['ilk_turkce','Türkçe','✏️'],['ilk_matematik','Matematik','🔢'],['hayat','Hayat Bilgisi','🌱'],['ilk_ingilizce','İngilizce','🇬🇧']],
+  3: [['ilk_turkce','Türkçe','✏️'],['ilk_matematik','Matematik','🔢'],['hayat','Hayat Bilgisi','🌱'],['ilk_fen','Fen Bilimleri','🔬'],['ilk_ingilizce','İngilizce','🇬🇧']],
+  4: [['ilk_turkce','Türkçe','✏️'],['ilk_matematik','Matematik','🔢'],['ilk_fen','Fen Bilimleri','🔬'],['ilk_sosyal','Sosyal Bilgiler','🗺️'],['ilk_ingilizce','İngilizce','🇬🇧'],['ilk_din','Din Kültürü','🕌']]
+};
+const ORTAOKUL = [['om_matematik','Matematik','📐'],['om_fen','Fen Bilimleri','🔬'],['om_turkce','Türkçe','📖'],['sosyal','Sosyal Bilgiler','🗺️'],['om_din','Din Kültürü','🕌'],['om_ingilizce','İngilizce','🇬🇧']];
+const LISE_EK = [['cografya','Coğrafya','🌍'],['ingilizce','İngilizce','🇬🇧'],['din_lise','Din Kültürü','🕌']];
 const ODEV = ['odev','Ödev arkadaşım','📒','İpucuyla birlikte çözer, senin yerine yapmaz'];
 
 const KADEMELER = {
@@ -75,7 +83,7 @@ const KADEMELER = {
 const ARACLAR = [
   ['deneme.html','📝','Deneme optik formu','LGS, TYT, AYT, KPSS: işaretle, netini gör','#2FB37A'],
   ['randevu.html','📅','Randevu','Özel ders için uygun gün ve saati seç','#F07AA8'],
-  ['deneyler.html','🧪','Deney animasyonları','Kimya ve fen deneylerini adım adım izle','#1DB5C4'],
+  ['deneyler.html','🧪','Deney animasyonları','Fizik, kimya ve biyoloji deneylerini kendin yap','#1DB5C4'],
   ['kocluk.html','📈','Koçluk panelim','Hedef, haftalık program ve deneme netlerin','#F28C38'],
   ['destek.html','❓','Yardım','Sık sorulanlar ve iletişim','#7B8794']
 ];
@@ -84,13 +92,13 @@ const $ = id => document.getElementById(id);
 const panel = (href, ikon, baslik, aciklama, sinif, renk) =>
   '<a class="panel' + (sinif ? ' ' + sinif : '') + '" href="' + href + '"' + (renk ? ' style="--r:' + renk + '"' : '') + '><span class="ikon" aria-hidden="true">' + ikon + '</span><b>' + baslik + '</b>' + (aciklama ? '<span>' + aciklama + '</span>' : '') + '</a>';
 const RENKLER = ['#FFB547','#4C9BE8','#8E6CE0','#2FB37A','#F07AA8','#1DB5C4','#F28C38','#E05D5D','#6C8CF5'];
-const dersPanelleri = (liste, not) => liste.map(([k, ad, ikon], i) => panel('ders.html?ders=' + k, ikon, ad, not || '', '', RENKLER[i % RENKLER.length])).join('');
+const dersPanelleri = (liste, not, sinif) => liste.map(([k, ad, ikon], i) => panel('ders.html?ders=' + k + (sinif ? '&sinif=' + sinif : ''), ikon, ad, not || '', '', RENKLER[i % RENKLER.length])).join('');
 const odevPaneli = () => panel('ders.html?ders=' + ODEV[0], ODEV[2], ODEV[1], ODEV[3], 'koyu');
 
 function anaEkran() {
   return '<h2 style="margin-top:0">Sınıfını seç</h2><div class="izgara">' +
     Object.entries(KADEMELER).map(([k, d]) => panel('#' + k, d.ikon, d.ad, d.alt, '', d.renk)).join('') +
-    panel('ders.html?ders=kpss', '🏅', 'KPSS', 'Genel kültür', '', '#E05D5D') +
+    panel('ders.html?ders=kpss', '🏅', 'KPSS', 'Genel Yetenek · Genel Kültür', '', '#E05D5D') +
     '</div><h2>Araçlar</h2><div class="izgara">' + odevPaneli() +
     ARACLAR.map(a => panel(a[0], a[1], a[2], a[3], '', a[4])).join('') + '</div>';
 }
@@ -105,14 +113,15 @@ function sinifEkrani(k, s) {
   const d = KADEMELER[k];
   let govde;
   if (k === 'ilkokul') {
-    govde = '<div class="bilgi">İlkokul ' + s + '. sınıf dersleri hazırlanıyor. Okuma-yazma, matematik ve hayat bilgisi öğretmenleri yakında burada olacak.</div>';
+    govde = '<div class="izgara">' + dersPanelleri(ILKOKUL[s], s + '. sınıf konuları', s) + '</div>';
   } else if (k === 'ortaokul' && s === 8) {
-    govde = '<div class="izgara">' + dersPanelleri(LGS, 'LGS konuları') + odevPaneli() + '</div>';
+    govde = '<div class="izgara">' + dersPanelleri(LGS, '8. sınıf · LGS konuları', 8) + odevPaneli() + '</div>';
   } else if (k === 'ortaokul') {
-    govde = '<div class="bilgi" style="margin-bottom:12px">' + s + '. sınıfın ders öğretmenleri hazırlanıyor. Şimdilik ödevlerinde <b>Ödev arkadaşım</b> sana yardım eder.</div><div class="izgara">' + odevPaneli() + '</div>';
+    govde = '<div class="izgara">' + dersPanelleri(ORTAOKUL, s + '. sınıf konuları', s) + odevPaneli() + '</div>';
   } else {
-    const not = s >= 11 ? 'TYT–AYT konuları' : 'Lise konuları';
-    govde = '<div class="izgara">' + dersPanelleri(LISE, not) + odevPaneli() + '</div>';
+    const not = s >= 11 ? s + '. sınıf · TYT–AYT' : s + '. sınıf konuları';
+    const liste = LISE.map(d => d[0] === 'tarih' && s === 12 ? ['tarih', 'İnkılap Tarihi', '🇹🇷'] : d[0] === 'turkce' ? ['turkce', 'Türkçe (TYT)', '📖'] : d).concat(LISE_EK, s === 10 || s === 11 ? [['felsefe', 'Felsefe', '🤔']] : []);
+    govde = '<div class="izgara">' + liste.map(([kk, ad, ikon], i) => panel('ders.html?ders=' + kk + '&sinif=' + (kk === 'turkce' && s > 9 ? 'tyt' : s), ikon, ad, not, '', RENKLER[i % RENKLER.length])).join('') + odevPaneli() + '</div>';
   }
   return yol([[d.ad, '#' + k], [s + '. sınıf']]) + '<h2 style="margin-top:6px">' + s + '. sınıf: dersini seç</h2>' + govde +
     '<h2>Araçlar</h2><div class="izgara">' + ARACLAR.slice(0, 4).map(a => panel(a[0], a[1], a[2], a[3], '', a[4])).join('') + '</div>';

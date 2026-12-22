@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<script src="/ortak/kapi.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Deneyler ve görseller · MSG Benim Öğretmenim</title>
+<script src="boyut.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&display=swap" rel="stylesheet">
+<script src="cizim.js"></script>
+<style>
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; color:#1B1F1D; background:linear-gradient(180deg,#FFF8EC,#F1F7FF); min-height:100vh; }
+  header { background:linear-gradient(120deg,#1F3D33 0%,#2D6A54 55%,#1DB5C4 140%); color:#F4F1E8; padding:22px 20px 26px; }
+  header .ic, main { max-width:980px; margin:0 auto; }
+  header h1 { margin:0; font-size:26px; }
+  header p { margin:6px 0 0; color:#E3EEE8; font-size:16px; }
+  header a { color:#F2C46B; font-weight:700; }
+  main { padding:16px 12px 80px; }
+  .sekmeler { display:flex; flex-wrap:wrap; gap:8px; margin:6px 0 14px; position:sticky; top:0; background:rgba(255,248,236,.95); padding:8px 0; z-index:2; }
+  .sekmeler button { font-size:16px; font-weight:700; padding:10px 16px; min-height:44px; border-radius:999px; border:2px solid #C9D7CF; background:#fff; cursor:pointer; }
+  .sekmeler button[aria-pressed=true] { background:#1F3D33; color:#fff; border-color:#1F3D33; }
+  .izgara { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr)); gap:14px; }
+  .kart { background:#1F3D33; border:10px solid #7A5534; border-radius:16px; padding:12px 12px 16px; color:#F4F1E8; }
+  .kart h2 { margin:0 0 2px; font-size:19px; color:#F2C46B; }
+  .kart p.ac { margin:0 0 6px; font-size:14px; color:#C9DDD3; line-height:1.4; }
+  .kart .cizim { margin-top:4px; }
+  .not { font-size:14px; color:#4A524E; line-height:1.5; margin-top:22px; background:rgba(255,255,255,.75); border-radius:12px; padding:10px 12px; }
+</style>
+</head>
+<body>
+<header><div class="ic">
+  <h1>🧪 Deneyler ve görseller</h1>
+  <p>Kaydırıcıları oynat, deneyi kendin yap. Derste öğretmen de aynı çizimleri tahtaya çizer. <a href="./">← Ana sayfa</a></p>
+</div></header>
+<main>
+  <nav class="sekmeler" aria-label="Bölümler" id="sekmeler"></nav>
+  <div class="izgara" id="izgara" aria-live="polite"></div>
+  <p class="not">Deneyler öğretim amaçlı basitleştirilmiş modellerdir (örneğin hava direnci yok sayılır, çözünürlük eğrileri yaklaşıktır). Çizimler bu site için özgün olarak hazırlanmıştır. İçerik ders öğretmenlerimizce kontrol edilmektedir; hata görürseniz lütfen bildirin.</p>
+</main>
+<script>
+const BOLUMLER = {
+  'Fizik': [
+    ['Serbest düşme', 'Yükseklik değişince düşme süresi ve çarpma hızı nasıl değişir?', { tur: 'deney', deney: 'serbest_dusme' }],
+    ['Eğik atış', 'Açıyı değiştir: menzil hangi açıda en büyük?', { tur: 'deney', deney: 'atis' }],
+    ['Basit sarkaç', 'İp boyu periyodu nasıl etkiler?', { tur: 'deney', deney: 'sarkac' }],
+    ['Yay–kütle sistemi', 'Yay sabiti ve kütleyle salınım', { tur: 'deney', deney: 'yay' }],
+    ['Ohm yasası', 'Gerilim ve direnç değişince akım', { tur: 'deney', deney: 'ohm' }],
+    ['Hız–zaman grafiği', 'Grafiğin altındaki alan yer değiştirmeyi verir', { tur: 'hareket', grafik: 'v-t', noktalar: [[0, 0], [2, 6], [6, 6], [8, 0]] }],
+    ['Eğik düzlemde kuvvetler', 'Ağırlık, tepki ve sürtünme kuvveti', { tur: 'kuvvet', egim: 30 }],
+    ['Paralel devre', 'İki ampul paralel bağlı', { tur: 'devre', elemanlar: ['pil', 'anahtar', 'ampul', 'ampul'], baglanti: 'paralel' }],
+    ['İnce kenarlı mercek', 'Cisim 2F ile F arasında', { tur: 'mercek', alet: 'ince kenarlı mercek', f: 2, d: 3 }],
+    ['Dalga', 'Genlik ve dalga boyu', { tur: 'dalga', genlik: 1.2, dalga_boyu: 4 }]
+  ],
+  'Kimya': [
+    ['Asit–baz titrasyonu', 'NaOH ekledikçe pH nasıl değişir?', { tur: 'deney', deney: 'titrasyon' }],
+    ['Gaz yasaları', 'Sıcaklık ve hacimle basınç', { tur: 'deney', deney: 'gaz' }],
+    ['Tepkime hızı', 'Sıcaklık hızı nasıl etkiler?', { tur: 'deney', deney: 'tepkime_hizi' }],
+    ['Çözünürlük', 'Sıcaklık ve çözünen madde miktarı', { tur: 'deney', deney: 'cozunurluk' }],
+    ['Maddenin halleri', 'Sıcaklığı değiştir, tanecikleri izle', { tur: 'deney', deney: 'durumlar' }],
+    ['Bohr atom modeli', 'Sodyum atomu', { tur: 'bohr', element: 'Na' }],
+    ['Periyodik sistem', 'İlk 36 element', { tur: 'periyodik', vurgula: 'Na;Cl' }],
+    ['Su molekülü', 'Lewis yapısı', { tur: 'molekul', formul: 'H2O' }],
+    ['pH çizelgesi', 'Limon suyu asidiktir', { tur: 'ph', ph: 2.4, madde: 'limon suyu' }],
+    ['Laboratuvar araçları', '', { tur: 'lab', aletler: 'beher;erlen;deney tüpü;büret;dereceli silindir;ispirto ocağı' }]
+  ],
+  'Biyoloji': [
+    ['Enzim aktivitesi', 'Sıcaklık ve pH etkisi', { tur: 'deney', deney: 'enzim' }],
+    ['Popülasyon büyümesi', 'J ve S biçimli büyüme', { tur: 'deney', deney: 'populasyon' }],
+    ['Fotosentez hızı', 'Işık ve CO₂ etkisi', { tur: 'deney', deney: 'fotosentez' }],
+    ['Hayvan hücresi', '', { tur: 'hucre', cesit: 'hayvan' }],
+    ['Bitki hücresi', '', { tur: 'hucre', cesit: 'bitki' }],
+    ['Mitoz bölünme', '', { tur: 'bolunme', tip: 'mitoz' }],
+    ['DNA', 'Baz eşleşmesi', { tur: 'dna', dizi: 'ATGCGTAC' }],
+    ['Punnett karesi', 'Aa × Aa çaprazlaması', { tur: 'punnett', ebeveyn1: 'Aa', ebeveyn2: 'Aa' }],
+    ['Besin zinciri', '', { tur: 'besin_zinciri', canlilar: 'Güneş;Ot;Çekirge;Kurbağa;Yılan;Şahin' }],
+    ['Kalp', 'Kanın kalpteki yolu', { tur: 'organ', organ: 'kalp' }]
+  ],
+  'Matematik': [
+    ['Parabol', 'y = x² − 2x − 3: kökler ve tepe noktası', { tur: 'grafik', fonksiyonlar: ['x^2-2x-3'], tepe: true }],
+    ['Denklem sistemi', 'İki doğrunun kesişimi', { tur: 'grafik', fonksiyonlar: ['y=2x-1', 'y=-x+5'] }],
+    ['Dik üçgen ve Pisagor', '', { tur: 'ucgen', cesit: 'dik', kenarlar: '3;4;5', pisagor: true }],
+    ['Yamuk', 'Yüksekliği ile', { tur: 'yamuk', alt: 8, ust: 4, yukseklik: 3, kenar_yazilari: '8 cm;;4 cm;' }],
+    ['Çemberin öğeleri', '', { tur: 'cember', parcalar: 'yaricap;kiris;teget:70;dilim:200-260' }],
+    ['Dönüşüm: yansıma', 'y eksenine göre yansıma', { tur: 'koordinat', ogeler: [{ tip: 'cokgen', noktalar: [[1, 1], [4, 1], [2, 3]], etiketler: 'A;B;C' }, { tip: 'donusum', islem: 'yansima', eksen: 'y' }] }],
+    ['Kesir modeli', '3/4 ve 2/3', { tur: 'kesir', kesirler: [{ pay: 3, payda: 4 }, { pay: 2, payda: 3 }] }],
+    ['Venn şeması', '', { tur: 'venn', kumeler: 'A;B', bolgeler: { A: '1, 2', AB: '3', B: '4, 5' } }],
+    ['Silindir', 'r = 2, h = 5', { tur: 'silindir', r: 2, h: 5 }],
+    ['Sütun grafiği', 'Sınıfın en sevdiği meyveler', { tur: 'sutun', etiketler: 'Elma;Muz;Çilek;Kiraz', degerler: '8;5;10;4' }]
+  ],
+  'Sözel dersler': [
+    ['Millî Mücadele zaman çizelgesi', '', { tur: 'zaman_cizelgesi', olaylar: [{ yil: 1919, ad: 'Samsun\'a çıkış (19 Mayıs)' }, { yil: 1919, ad: 'Erzurum ve Sivas kongreleri' }, { yil: 1920, ad: 'TBMM\'nin açılması' }, { yil: 1921, ad: 'Sakarya Meydan Muharebesi' }, { yil: 1922, ad: 'Büyük Taarruz' }, { yil: 1923, ad: 'Lozan ve Cumhuriyet' }] }],
+    ['Söz sanatları', '', { tur: 'kavram', merkez: 'Söz sanatları', dallar: 'Teşbih;İstiare;Teşhis;Mübalağa;Tezat;Kinaye' }],
+    ['Cümlenin ögeleri', '', { tur: 'cumle', parcalar: [{ metin: 'Ali', ad: 'özne' }, { metin: 'sabah', ad: 'zarf tümleci' }, { metin: 'okula', ad: 'dolaylı tümleç' }, { metin: 'gitti', ad: 'yüklem' }] }],
+    ['İngilizce kelimeler', 'Friendship', { tur: 'kelime', kelimeler: [{ kelime: 'honest', anlam: 'dürüst' }, { kelime: 'reliable', anlam: 'güvenilir' }, { kelime: 'supportive', anlam: 'destekleyici' }, { kelime: 'generous', anlam: 'cömert' }] }],
+    ['İngilizce diyalog', 'Davet etme', { tur: 'diyalog', satirlar: [{ kisi: 'Ali', metin: 'Would you like to come to my party?' }, { kisi: 'Ece', metin: 'I\'d love to! What time?' }, { kisi: 'Ali', metin: 'At 5 p.m. on Saturday.' }] }],
+    ['Edebî dönemler', '', { tur: 'tablo', satirlar: [['Dönem', 'Temsilci', 'Eser'], ['Tanzimat', 'Namık Kemal', 'İntibah'], ['Servetifünun', 'Halit Ziya', 'Aşk-ı Memnu'], ['Millî Edebiyat', 'Ömer Seyfettin', 'Kaşağı']] }]
+  ]
+};
+const $ = id => document.getElementById(id);
+function goster(ad) {
+  document.querySelectorAll('#sekmeler button').forEach(b => b.setAttribute('aria-pressed', String(b.textContent === ad)));
+  const iz = $('izgara'); iz.innerHTML = '';
+  BOLUMLER[ad].forEach(([baslik, aciklama, tanim]) => {
+    const k = document.createElement('section'); k.className = 'kart';
+    k.innerHTML = '<h2></h2>' + (aciklama ? '<p class="ac"></p>' : '');
+    k.querySelector('h2').textContent = baslik; if (aciklama) k.querySelector('.ac').textContent = aciklama;
+    const r = window.Cizim ? Cizim.ciz(tanim) : { hata: 'Çizim modülü yüklenemedi.' };
+    if (r.dom) k.append(r.dom); else { const p = document.createElement('p'); p.textContent = r.hata; k.append(p); }
+    iz.append(k);
+  });
+  try { history.replaceState(null, '', '#' + encodeURIComponent(ad)); } catch (e) {}
+}
+Object.keys(BOLUMLER).forEach(ad => { const b = document.createElement('button'); b.type = 'button'; b.textContent = ad; b.onclick = () => goster(ad); $('sekmeler').append(b); });
+const ilk = decodeURIComponent(location.hash.slice(1));
+goster(BOLUMLER[ilk] ? ilk : 'Fizik');
+addEventListener('hashchange', () => { const a = decodeURIComponent(location.hash.slice(1)); if (BOLUMLER[a] && document.querySelector('#sekmeler button[aria-pressed=true]').textContent !== a) goster(a); });
+</script>
+</body>
+</html>

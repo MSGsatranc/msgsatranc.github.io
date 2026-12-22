@@ -136,8 +136,22 @@ async function yukle() {
 }
 
 function kapaliEkran() {
-  $('ekran').innerHTML = '<div class="bilgi kirmizi"><b>Randevu sistemi henüz açılmadı.</b><br>Çok yakında buradan uygun saati seçip randevu alabileceksin. Şimdilik öğretmeninle doğrudan iletişime geç.</div>' +
-    '<div class="satir"><button type="button" class="dugme ikincil" onclick="basla()">Tekrar dene</button></div>';
+  // Çevrim içi takvime ulaşılamazsa boş ekran yerine randevu isteği formu gösterilir (e-postayla iletilir).
+  const gl = gunler();
+  $('ekran').innerHTML = '<div class="bilgi">Çevrim içi takvim şu an yüklenemedi. Aşağıdaki formu doldurun; isteğiniz e-postayla öğretmene iletilir, size dönüş yapılır.</div>' +
+    '<form id="istekForm" style="display:grid;gap:10px;max-width:520px">' +
+    '<label>Adınız<br><input id="iAd" required autocomplete="name" style="width:100%"></label>' +
+    '<label>Ders<br><input id="iDers" placeholder="örnek: 8. sınıf matematik" required style="width:100%"></label>' +
+    '<label>İstediğiniz gün<br><select id="iGun" style="width:100%">' + gl.map(g => '<option value="' + g + '">' + gunYazisi(g, true) + '</option>').join('') + '</select></label>' +
+    '<label>Saat aralığı<br><select id="iSaat" style="width:100%"><option>Sabah (09–12)</option><option>Öğle (12–15)</option><option>Akşamüstü (15–18)</option><option>Akşam (18–21)</option></select></label>' +
+    '<label>Not (isteğe bağlı)<br><textarea id="iNot" rows="2" style="width:100%"></textarea></label>' +
+    '<div class="satir"><button type="submit" class="dugme">Randevu iste</button><button type="button" class="dugme ikincil" onclick="basla()">Takvimi yeniden dene</button></div></form>';
+  $('istekForm').onsubmit = e => {
+    e.preventDefault();
+    const konu = 'Randevu isteği: ' + $('iDers').value;
+    const govde = 'Ad: ' + $('iAd').value + '\nDers: ' + $('iDers').value + '\nGün: ' + gunYazisi($('iGun').value, true) + '\nSaat: ' + $('iSaat').value + '\nNot: ' + $('iNot').value;
+    location.href = 'mailto:mehmetselahaddin@gmail.com?subject=' + encodeURIComponent(konu) + '&body=' + encodeURIComponent(govde);
+  };
 }
 
 // ---------------- Öğrenci görünümü ----------------
