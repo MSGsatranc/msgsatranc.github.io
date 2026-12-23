@@ -23,6 +23,19 @@ function stilEkle() {
   if (document.getElementById('cizimStil')) return;
   const s = document.createElement('style'); s.id = 'cizimStil';
   s.textContent = `
+.etk{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:12px;color:#F4F1E8;font-size:16px;line-height:1.45}
+.etk .yon{font-size:14px;color:#cfe3d8;margin:0 0 8px}
+.etk button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#F4F1E8;padding:8px 10px;margin:4px}
+.etk button:hover{background:rgba(255,255,255,.16)}
+.etk .ok{background:#2f7d4f!important;border-color:#5fd18b!important}.etk .no{background:#8a3a2e!important;border-color:#ff9a85!important}
+.etk .sec{outline:3px solid #F2C46B}
+.etk .ana{background:#c8962e;color:#fff;border:0;font-weight:700}
+.etk .kutu{display:inline-block;background:rgba(242,196,107,.15);border:1px solid #F2C46B;border-radius:10px;padding:8px 10px;margin:4px}
+.etk .sonuc{margin-top:8px;font-weight:700;color:#F2C46B}
+.etk table{width:100%;border-collapse:collapse}.etk td,.etk th{border:1px solid rgba(255,255,255,.2);padding:6px;vertical-align:top}.etk th{color:#F2C46B}
+.etk input{font:inherit;width:100%;box-sizing:border-box;border-radius:8px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.25);color:#fff;padding:5px}
+.etk .kart{min-height:120px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:20px;background:rgba(242,196,107,.12);border:2px solid #F2C46B;border-radius:14px;padding:16px;cursor:pointer;margin:6px 0}
+.etk .sutunlar{display:flex;gap:8px;flex-wrap:wrap}.etk .sutunlar>div{flex:1;min-width:140px;border:1px dashed rgba(255,255,255,.3);border-radius:10px;padding:6px;min-height:60px}
 .cizim{margin:10px auto 14px;max-width:560px;width:100%;font-family:system-ui,sans-serif;white-space:normal}
 .cizim svg{display:block;width:100%;height:auto;overflow:visible}
 .cizim .bas{font-family:"Caveat","Comic Sans MS",cursive;font-size:26px;color:#F2C46B;text-align:center;margin:0 0 4px}
@@ -964,6 +977,72 @@ function yerSekli(o) { const tip = NORM(o.sekil || o.tip || o.tur || ''); const 
   else ciz('M10 190 L120 90 L180 120 L240 40 L310 110 L390 190Z', 'Dağ', 'Çevresine göre yüksek ve engebeli yer şekli');
   return S; }
 
+
+// ---------- Etkinlikler (tarih ve sözel dersler) ----------
+const karistir = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const ESIT = (a, b) => NORM(String(a)).replace(/[^a-z0-9]/g, '') === NORM(String(b)).replace(/[^a-z0-9]/g, '');
+function bildir(m) { try { G.etkinlikSonucu && G.etkinlikSonucu(m); } catch (e) {} }
+function etkKutu(baslik, yon) { const d = document.createElement('div'); d.className = 'cizim etk'; d.innerHTML = (yon ? `<p class="yon">${esc(yon)}</p>` : ''); return d; }
+function siralama(o) { const L = dizi(o.olaylar).map(v => typeof v === 'object' ? v : { ad: v }); if (L.length < 3) throw new Error('en az 3 olay ver: {"olaylar":[{"yil":1071,"ad":"Malazgirt"},...]}');
+  const dogru = L.slice().sort((a, b) => (+a.yil) - (+b.yil)); const d = etkKutu('', o.yonerge || 'Olayları eskiden yeniye doğru sırayla dokun.'); const sira = [];
+  const alan = document.createElement('div'), sec = document.createElement('div'), son = document.createElement('div'); son.className = 'sonuc'; sec.innerHTML = '<b>Senin sıran:</b> ';
+  karistir(L).forEach(v => { const b = document.createElement('button'); b.textContent = v.ad; b.onclick = () => { if (b.disabled) return; b.disabled = true; b.classList.add('sec'); sira.push(v); sec.insertAdjacentHTML('beforeend', `<span class="kutu">${sira.length}. ${esc(v.ad)}</span>`);
+    if (sira.length === L.length) { let n = 0; sira.forEach((x, i) => { if (x === dogru[i]) n++; }); son.innerHTML = `${n}/${L.length} doğru yerde.<br>Doğru sıra: ` + dogru.map(x => `${esc(x.ad)} (${esc(String(x.yil))})`).join(' → '); bildir(`Kronolojik sıralama: ${n}/${L.length} doğru. Öğrencinin sırası: ${sira.map(x => x.ad).join(' → ')}`); } }; alan.appendChild(b); });
+  const yeni = document.createElement('button'); yeni.textContent = 'Baştan'; yeni.onclick = () => { sira.length = 0; sec.innerHTML = '<b>Senin sıran:</b> '; son.textContent = ''; alan.querySelectorAll('button').forEach(b => { b.disabled = false; b.classList.remove('sec'); }); };
+  d.append(alan, sec, yeni, son); return { dom: d }; }
+function nedenSonuc(o) { const N = dizi(o.nedenler), S = dizi(o.sonuclar); if (!o.olay || !(N.length + S.length)) throw new Error('{"olay":"...","nedenler":["..."],"sonuclar":["..."]} ver');
+  const d = etkKutu('', o.yonerge || 'Her kartı seç, sonra "Neden" ya da "Sonuç" kutusuna dokun.'); d.insertAdjacentHTML('beforeend', `<p style="text-align:center"><span class="kutu" style="font-weight:700">${esc(o.olay)}</span></p>`);
+  const kartlar = karistir(N.map(t => ({ t, k: 'n' })).concat(S.map(t => ({ t, k: 's' })))); let secili = null, yer = 0, puan = 0;
+  const havuz = document.createElement('div'), sut = document.createElement('div'); sut.className = 'sutunlar'; sut.innerHTML = '<div data-k="n"><b>⬅ Nedenler</b><br></div><div data-k="s"><b>Sonuçlar ➡</b><br></div>'; const son = document.createElement('div'); son.className = 'sonuc';
+  kartlar.forEach(c => { const b = document.createElement('button'); b.textContent = c.t; b.onclick = () => { havuz.querySelectorAll('button').forEach(x => x.classList.remove('sec')); b.classList.add('sec'); secili = { b, c }; }; havuz.appendChild(b); });
+  sut.querySelectorAll('div').forEach(col => col.onclick = () => { if (!secili) return; const ok = secili.c.k === col.dataset.k; secili.b.classList.remove('sec'); secili.b.classList.add(ok ? 'ok' : 'no'); secili.b.disabled = true; col.appendChild(secili.b); if (ok) puan++; yer++; secili = null;
+    if (yer === kartlar.length) { son.textContent = `${puan}/${kartlar.length} doğru.`; bildir(`Neden-sonuç etkinliği (${o.olay}): ${puan}/${kartlar.length} doğru.`); } });
+  d.append(havuz, sut, son); return { dom: d }; }
+function karsilastirma(o) { const B = dizi(o.basliklar), R = Array.isArray(o.satirlar) ? o.satirlar : []; if (B.length < 2 || !R.length) throw new Error('{"basliklar":["Tanzimat","Islahat"],"satirlar":[{"ozellik":"Yıl","degerler":["1839","1856"],"bos":[1]}]} ver');
+  const d = etkKutu('', o.yonerge || 'Boş hücreleri doldur, sonra "Kontrol et"e bas.'); const t = document.createElement('table'); t.innerHTML = '<tr><th></th>' + B.map(b => `<th>${esc(b)}</th>`).join('') + '</tr>'; const girdiler = [];
+  R.forEach(r => { const tr = document.createElement('tr'); tr.innerHTML = `<th>${esc(r.ozellik || '')}</th>`; const bos = dizi(r.bos).map(Number); (r.degerler || []).forEach((v, i) => { const td = document.createElement('td'); if (bos.includes(i)) { const inp = document.createElement('input'); girdiler.push({ inp, v, td }); td.appendChild(inp); } else td.textContent = v; tr.appendChild(td); }); t.appendChild(tr); });
+  const k = document.createElement('button'); k.className = 'ana'; k.textContent = 'Kontrol et'; const son = document.createElement('div'); son.className = 'sonuc';
+  k.onclick = () => { let n = 0; girdiler.forEach(g => { const ok = ESIT(g.inp.value, g.v) || (NORM(g.v).length > 4 && NORM(g.inp.value).length > 3 && NORM(g.v).includes(NORM(g.inp.value))); g.td.className = ok ? 'ok' : 'no'; if (!ok) g.td.title = 'Doğrusu: ' + g.v; if (ok) n++; }); son.innerHTML = `${n}/${girdiler.length} doğru.` + (n < girdiler.length ? '<br>Doğrular: ' + girdiler.filter(g => g.td.className === 'no').map(g => esc(g.v)).join(', ') : ''); bildir(`Karşılaştırma tablosu: ${n}/${girdiler.length} doğru.`); };
+  d.append(t, k, son); return { dom: d }; }
+function dogruYanlis(o) { const L = Array.isArray(o.ifadeler) ? o.ifadeler : []; if (!L.length) throw new Error('{"ifadeler":[{"metin":"...","dogru":true,"aciklama":"..."}]} ver');
+  const d = etkKutu('', o.yonerge || 'Her ifade için Doğru ya da Yanlış seç.'); let n = 0, c = 0; const son = document.createElement('div'); son.className = 'sonuc';
+  L.forEach((f, i) => { const r = document.createElement('div'); r.style.margin = '6px 0'; r.innerHTML = `<div>${i + 1}. ${esc(f.metin)}</div>`; const ac = document.createElement('div'); ac.style.cssText = 'font-size:14px;color:#cfe3d8';
+    ['Doğru', 'Yanlış'].forEach((t, j) => { const b = document.createElement('button'); b.textContent = t; b.onclick = () => { if (r.dataset.ok) return; const ok = (j === 0) === !!f.dogru; b.classList.add(ok ? 'ok' : 'no'); r.dataset.ok = 1; c++; if (ok) n++; ac.textContent = (ok ? 'Doğru! ' : 'Olmadı. ') + (f.aciklama || ''); if (c === L.length) { son.textContent = `${n}/${L.length} doğru.`; bildir(`Doğru-yanlış: ${n}/${L.length}.`); } }; r.appendChild(b); }); r.appendChild(ac); d.appendChild(r); });
+  d.appendChild(son); return { dom: d }; }
+function boslukDoldurma(o) { const C = Array.isArray(o.cumleler) ? o.cumleler : (o.metin ? [{ metin: o.metin, cevaplar: dizi(o.cevaplar) }] : []); if (!C.length) throw new Error('{"cumleler":[{"metin":"Malazgirt Savaşı ___ yılında yapıldı.","cevaplar":["1071"]}]} ver');
+  const d = etkKutu('', o.yonerge || 'Boşlukları doldur.' + (o.secenekler ? ' Kelimeler: ' + dizi(o.secenekler).join(', ') : '')); const G2 = [];
+  C.forEach(c => { const p = document.createElement('p'); const par = String(c.metin).split('___'); const cv = dizi(c.cevaplar); par.forEach((t, i) => { p.appendChild(document.createTextNode(t)); if (i < par.length - 1) { const inp = document.createElement('input'); inp.style.cssText = 'width:9em;display:inline-block;margin:0 4px'; G2.push({ inp, v: cv[i] || '' }); p.appendChild(inp); } }); d.appendChild(p); });
+  const k = document.createElement('button'); k.className = 'ana'; k.textContent = 'Kontrol et'; const son = document.createElement('div'); son.className = 'sonuc';
+  k.onclick = () => { let n = 0; G2.forEach(g => { const ok = ESIT(g.inp.value, g.v); g.inp.className = ok ? 'ok' : 'no'; if (ok) n++; else g.inp.title = 'Doğrusu: ' + g.v; }); son.innerHTML = `${n}/${G2.length} doğru.` + (n < G2.length ? '<br>Doğrular: ' + G2.map(g => esc(g.v)).join(', ') : ''); bildir(`Boşluk doldurma: ${n}/${G2.length}.`); };
+  d.append(k, son); return { dom: d }; }
+function test(o) { const Q = Array.isArray(o.sorular) ? o.sorular : []; if (!Q.length) throw new Error('{"sorular":[{"soru":"...","secenekler":["A","B","C","D"],"dogru":0,"aciklama":"..."}]} ver');
+  const d = etkKutu('', o.yonerge || 'Kısa test: her soruda bir seçenek seç.'); let n = 0, c = 0; const son = document.createElement('div'); son.className = 'sonuc'; const H = 'ABCDE';
+  Q.forEach((q, i) => { const r = document.createElement('div'); r.style.margin = '8px 0'; r.innerHTML = `<div><b>${i + 1}.</b> ${esc(q.soru)}</div>`; const ac = document.createElement('div'); ac.style.cssText = 'font-size:14px;color:#cfe3d8'; const dg = typeof q.dogru === 'number' ? q.dogru : H.indexOf(String(q.dogru).toUpperCase());
+    (q.secenekler || []).forEach((t, j) => { const b = document.createElement('button'); b.textContent = H[j] + ') ' + t; b.style.display = 'block'; b.onclick = () => { if (r.dataset.ok) return; r.dataset.ok = 1; c++; const ok = j === dg; b.classList.add(ok ? 'ok' : 'no'); if (!ok) r.querySelectorAll('button')[dg] && r.querySelectorAll('button')[dg].classList.add('ok'); if (ok) n++; ac.textContent = q.aciklama || ''; if (c === Q.length) { son.textContent = `Sonuç: ${n}/${Q.length}`; bildir(`Konu sonu testi: ${n}/${Q.length} doğru.`); } }; r.appendChild(b); }); r.appendChild(ac); d.appendChild(r); });
+  d.appendChild(son); return { dom: d }; }
+function kavramKartlari(o) { const K = (Array.isArray(o.kartlar) ? o.kartlar : []).map(k => ({ on: k.on || k.kavram || k.soru, arka: k.arka || k.anlam || k.cevap })).filter(k => k.on); if (!K.length) throw new Error('{"kartlar":[{"on":"Misak-ı Millî","arka":"..."}]} ver');
+  const A = 'ogr-kartlar', oku = () => { try { return JSON.parse(localStorage.getItem(A) || '{}'); } catch (e) { return {}; } }, yaz = v => { try { localStorage.setItem(A, JSON.stringify(v)); } catch (e) {} };
+  const kayit = oku(), simdi = Date.now(), GUN = 864e5; const sira = K.slice().sort((a, b) => ((kayit[a.on] || {}).t || 0) - ((kayit[b.on] || {}).t || 0)); let i = 0, acik = false, bildi = 0;
+  const d = etkKutu('', o.yonerge || 'Karta dokun, arkasını gör. Bildiysen "Bildim", bilemediysen "Tekrar" de. Bilemediklerin birkaç gün sonra yeniden çıkar.'); const kart = document.createElement('div'); kart.className = 'kart'; const bil = document.createElement('div'); const son = document.createElement('div'); son.className = 'sonuc';
+  const goster = () => { if (i >= sira.length) { kart.textContent = '👏 Bitti!'; bil.innerHTML = ''; son.textContent = `${bildi}/${sira.length} kartı bildin.`; bildir(`Kavram kartları: ${bildi}/${sira.length} bildi.`); return; } acik = false; kart.textContent = sira[i].on; son.textContent = `Kart ${i + 1}/${sira.length}`; };
+  kart.onclick = () => { if (i < sira.length) { acik = !acik; kart.textContent = acik ? sira[i].arka : sira[i].on; } };
+  const iyi = document.createElement('button'); iyi.textContent = 'Bildim ✓'; const kotu = document.createElement('button'); kotu.textContent = 'Tekrar ↻';
+  iyi.onclick = () => { if (i >= sira.length) return; const r = kayit[sira[i].on] || { k: 0 }; r.k = (r.k || 0) + 1; r.t = simdi + Math.min(30, Math.pow(2, r.k)) * GUN; kayit[sira[i].on] = r; yaz(kayit); bildi++; i++; goster(); };
+  kotu.onclick = () => { if (i >= sira.length) return; kayit[sira[i].on] = { k: 0, t: simdi + GUN }; yaz(kayit); sira.push(sira[i]); i++; goster(); };
+  bil.append(iyi, kotu); d.append(kart, bil, son); goster(); return { dom: d }; }
+const TARIH_YER = { otuken:[47.5,102.5], orhun:[47.6,102.8], talas:[42.5,72.2], semerkant:[39.65,66.96], buhara:[39.77,64.42], merv:[37.6,61.8], horasan:[36.3,59.6], dandanakan:[37.5,62.5], bagdat:[33.3,44.4], sam:[33.5,36.3], mekke:[21.4,39.8], medine:[24.5,39.6], kudus:[31.8,35.2], kahire:[30.0,31.2], isfahan:[32.6,51.7], tebriz:[38.1,46.3], malazgirt:[39.1,42.5], miryokefalon:[38.3,30.8], kosedag:[40.0,38.6], konya:[37.9,32.5], kayseri:[38.7,35.5], sogut:[40.0,30.2], bursa:[40.2,29.1], edirne:[41.7,26.6], istanbul:[41.0,29.0], kosova:[42.6,21.0], nigbolu:[43.7,24.9], varna:[43.2,27.9], ankara:[39.9,32.9], mohac:[45.99,18.68], viyana:[48.2,16.4], preveze:[38.95,20.75], mercidabik:[36.6,37.2], ridaniye:[30.1,31.3], caldiran:[39.1,44.0], belgrad:[44.8,20.5], rodos:[36.4,28.2], kirim:[45.0,34.1], karlofca:[45.2,19.9], pasarofca:[44.6,21.2], samsun:[41.3,36.3], amasya:[40.65,35.8], erzurum:[39.9,41.3], sivas:[39.75,37.0], sakarya:[39.6,31.9], inonu:[39.8,30.15], dumlupinar:[38.85,30.0], izmir:[38.4,27.1], canakkale:[40.15,26.4], lozan:[46.5,6.6], ktesifon:[33.1,44.6], kadisiye:[31.9,44.4], hindistan:[22.0,79.0], delhi:[28.6,77.2], gazne:[33.55,68.4], karakurum:[47.2,102.8], ceyhun:[40.0,63.5], seyhun:[42.0,68.0], harzem:[41.5,60.6], hazar:[42.0,51.0], aral:[45.0,60.0], baykal:[53.5,108.0] };
+function tarihHaritasi(o) { const yer = dizi(o.yerler || o.sehirler).map(v => typeof v === 'object' ? v : { ad: v });
+  const kon = v => (isFinite(+v.enlem) && isFinite(+v.boylam)) ? [+v.enlem, +v.boylam] : TARIH_YER[NORM(v.ad || '').replace(/[^a-z]/g, '')]; const P = yer.map(v => ({ ad: v.ad, k: kon(v) })).filter(v => v.k);
+  const bil = yer.filter(v => !kon(v)).map(v => v.ad); if (!P.length) throw new Error('haritada bilinen yer yok; "yerler" ver ya da {ad,enlem,boylam} kullan');
+  let la0 = Math.min(...P.map(p => p.k[0])) - 4, la1 = Math.max(...P.map(p => p.k[0])) + 4, lo0 = Math.min(...P.map(p => p.k[1])) - 6, lo1 = Math.max(...P.map(p => p.k[1])) + 6; const S = Sahne(400, 260);
+  const X = lo => 20 + (lo - lo0) / (lo1 - lo0) * 360, Y = la => 20 + (la1 - la) / (la1 - la0) * 220;
+  for (let g = Math.ceil(lo0 / 10) * 10; g <= lo1; g += 10) { S.cizgi(X(g), 20, X(g), 240, { renk: 'gri', k: .6, kesik: true }); S.yazi(X(g), 252, g + '°D', { b: 9, renk: 'gri' }); }
+  for (let g = Math.ceil(la0 / 10) * 10; g <= la1; g += 10) { S.cizgi(20, Y(g), 380, Y(g), { renk: 'gri', k: .6, kesik: true }); S.yazi(14, Y(g), g + '°K', { b: 9, h: 'end', renk: 'gri' }); }
+  [['Karadeniz', 43.2, 34.5], ['Akdeniz', 34.5, 20], ['Hazar Denizi', 42, 50.5], ['Aral Gölü', 45, 60], ['Basra Körfezi', 27, 51], ['Kızıldeniz', 21, 38.5]].forEach(([a, la, lo]) => { if (la > la0 && la < la1 && lo > lo0 && lo < lo1) S.yazi(X(lo), Y(la), a, { b: 11, ek: true, renk: 'mavi' }); });
+  if (o.rota) for (let i = 1; i < P.length; i++) S.cizgi(X(P[i - 1].k[1]), Y(P[i - 1].k[0]), X(P[i].k[1]), Y(P[i].k[0]), { renk: 'turuncu', k: 2.2, ok: 'turuncu', kesik: true });
+  P.forEach((v, i) => { S.nokta(X(v.k[1]), Y(v.k[0]), { renk: o.rota ? 'turuncu' : SIRA[i % SIRA.length], r: 4 }); S.yazi(X(v.k[1]) + 6, Y(v.k[0]) - 8, (o.rota ? (i + 1) + '. ' : '') + v.ad + (v.yil ? ' (' + v.yil + ')' : ''), { b: 11, h: 'start', renk: 'beyaz' }); });
+  S.yazi(200, 12, 'Şematik konum haritası', { b: 10, ek: true, renk: 'gri' }); if (bil.length) S.yazi(200, 262, 'Bulunamadı: ' + bil.join(', '), { b: 9, renk: 'gri' }); return S; }
+
 // ---------- Dağıtıcı ----------
 function json(v) {
   if (v && typeof v === 'object') return v; let s = String(v || '').trim(); if (!s) return {};
@@ -975,6 +1054,14 @@ function json(v) {
 const NORM = s => String(s || '').toLocaleLowerCase('tr').replace(/ı/g, 'i').replace(/ş/g, 's').replace(/ü/g, 'u').replace(/ç/g, 'c').replace(/ö/g, 'o').replace(/ğ/g, 'g').replace(/[\s-]+/g, '_');
 function uret(o) {
   const tur = NORM(o.tur || o.sekil || o.tip || ''); o.tur_ham = o.tur_ham || o.tur;
+  if (/siralama|zaman_tuneli_oyun|kronoloji_oyun/.test(tur)) return siralama(o);
+  if (/neden_sonuc|sebep_sonuc/.test(tur)) return nedenSonuc(o);
+  if (/karsilastirma/.test(tur)) return karsilastirma(o);
+  if (/dogru_yanlis/.test(tur)) return dogruYanlis(o);
+  if (/bosluk/.test(tur)) return boslukDoldurma(o);
+  if (/^test|mini_test|konu_testi/.test(tur)) return test(o);
+  if (/kavram_kart|bilgi_kart|flash/.test(tur)) return kavramKartlari(o);
+  if (/tarih_harita|tarihi_harita|turk_tarihi_harita|islam_harita/.test(tur)) return tarihHaritasi(o);
   if (/^(grafik|fonksiyon|egri|parabol|dogrusal)/.test(tur) || (!tur && (o.fonksiyonlar || o.fonksiyon))) return grafik(o);
   if (/nufus_piramidi|piramit_nufus|yas_piramidi/.test(tur)) return nufusPiramidi(o);
   if (/iklim|klimograf|sicaklik_yagis/.test(tur)) return iklimGrafigi(o);

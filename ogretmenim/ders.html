@@ -629,6 +629,8 @@ let kanal = null; try { kanal = new BroadcastChannel('ogretmenim-ders'); kanal.o
 window.addEventListener('pagehide', () => { try { sohbet && sohbet.endSession(); } catch (e) {} });
 window.addEventListener('pagehide', kaydet);
 try { const k = sessionStorage.getItem('ogretmenim.kod'); if (k) { $('kod').value = k; } } catch (e) {}
+
+window.etkinlikSonucu = function (m) { try { if (sohbet) sohbet.sendUserMessage('[Etkinlik sonucu] ' + String(m).slice(0, 300)); } catch (e) { console.error(e); } };
 </script>
 </body>
 </html>
