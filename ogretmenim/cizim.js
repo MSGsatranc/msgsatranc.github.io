@@ -905,6 +905,65 @@ function cumleOgeleri(o) { // cümleyi parçalara ayırıp altına öge adı yaz
   return S;
 }
 
+
+// ---------- Coğrafya ve tarih ----------
+const TR_ANADOLU = [[29.1,41.2],[30.0,41.15],[31.4,41.3],[32.5,41.8],[33.5,42.0],[34.9,42.05],[35.2,41.7],[36.1,41.6],[36.9,41.3],[38.0,40.95],[39.5,41.05],[40.6,41.0],[41.5,41.5],[42.5,41.45],[43.5,41.1],[43.7,40.7],[43.6,40.1],[44.8,39.7],[44.3,39.0],[44.2,37.9],[44.8,37.2],[44.2,37.15],[43.0,37.35],[42.3,37.15],[41.2,37.1],[40.0,36.85],[38.8,36.7],[38.0,36.85],[37.0,36.65],[36.7,36.8],[36.6,36.2],[35.9,35.9],[36.2,36.6],[35.5,36.6],[34.6,36.8],[33.7,36.2],[32.5,36.1],[31.5,36.7],[30.6,36.8],[30.4,36.25],[29.5,36.2],[28.3,36.7],[27.4,36.95],[27.2,37.4],[27.0,38.0],[26.3,38.25],[26.8,38.7],[26.7,39.4],[26.1,39.5],[26.2,40.0],[26.7,40.35],[27.5,40.35],[28.9,40.4],[29.9,40.72],[29.0,40.95]];
+const TR_TRAKYA = [[26.2,40.05],[26.7,40.45],[27.5,40.95],[28.9,41.0],[29.05,41.22],[28.0,41.95],[27.5,42.0],[26.6,42.05],[26.3,41.7],[26.6,41.3],[26.1,40.8]];
+const SEHIR = { istanbul:[41.01,28.98], ankara:[39.93,32.86], izmir:[38.42,27.14], bursa:[40.19,29.06], antalya:[36.9,30.7], adana:[37.0,35.32], konya:[37.87,32.48], samsun:[41.29,36.33], trabzon:[41.0,39.72], erzurum:[39.9,41.27], sivas:[39.75,37.02], amasya:[40.65,35.83], kayseri:[38.72,35.49], diyarbakir:[37.91,40.24], van:[38.49,43.38], gaziantep:[37.07,37.38], sanliurfa:[37.16,38.79], urfa:[37.16,38.79], malatya:[38.35,38.31], eskisehir:[39.78,30.52], bolu:[40.73,31.61], edirne:[41.68,26.56], canakkale:[40.15,26.41], kars:[40.6,43.1], mersin:[36.8,34.63], hatay:[36.2,36.16], antakya:[36.2,36.16], mugla:[37.21,28.36], denizli:[37.78,29.09], afyon:[38.76,30.54], afyonkarahisar:[38.76,30.54], kutahya:[39.42,29.98], zonguldak:[41.45,31.79], sinop:[42.03,35.15], rize:[41.02,40.52], artvin:[41.18,41.82], agri:[39.72,43.05], mardin:[37.31,40.74], kahramanmaras:[37.58,36.93], elazig:[38.67,39.22], balikesir:[39.65,27.88], manisa:[38.61,27.43], aydin:[37.85,27.84], kocaeli:[40.77,29.92], izmit:[40.77,29.92], sakarya:[40.78,30.4], tekirdag:[40.98,27.51], nevsehir:[38.62,34.71], isparta:[37.76,30.55], kastamonu:[41.38,33.78], ordu:[40.98,37.88], giresun:[40.91,38.39], tokat:[40.31,36.55], corum:[40.55,34.95], yozgat:[39.82,34.81], kirikkale:[39.85,33.51], aksaray:[38.37,34.03], nigde:[37.97,34.68], karaman:[37.18,33.22], erzincan:[39.75,39.49], mus:[38.74,41.49], bitlis:[38.4,42.11], hakkari:[37.57,43.74], batman:[37.88,41.13], siirt:[37.93,41.94], sirnak:[37.52,42.46], adiyaman:[37.76,38.28], osmaniye:[37.07,36.25], usak:[38.68,29.41], burdur:[37.72,30.29], bilecik:[40.14,29.98], duzce:[40.84,31.16], karabuk:[41.2,32.62], bartin:[41.63,32.34], cankiri:[40.6,33.61], kirsehir:[39.15,34.16], kirklareli:[41.73,27.22], yalova:[40.65,29.27], igdir:[39.92,44.04], ardahan:[41.11,42.7], bayburt:[40.26,40.23], gumushane:[40.46,39.48], tunceli:[39.11,39.55], bingol:[38.88,40.5], kilis:[36.72,37.12], havza:[40.97,35.66], dumlupinar:[38.85,30.0], sakarya_meydan:[39.6,31.9], inonu:[39.81,30.15], 'agri dagi':[39.7,44.3], erciyes:[38.53,35.45] };
+const BOLGELER = [['Marmara',40.4,28.2,'mavi'],['Ege',38.6,28.4,'yesil'],['Akdeniz',37.0,32.8,'turuncu'],['İç Anadolu',39.2,33.6,'sari'],['Karadeniz',41.0,35.6,'mor'],['Doğu Anadolu',39.2,41.5,'kirmizi'],['Güneydoğu Anadolu',37.5,39.6,'beyaz']];
+function turkiyeHaritasi(o) {
+  const S = Sahne(400, 230), X = lon => 12 + (lon - 25.6) * 19.5, Y = lat => 18 + (42.3 - lat) * 30.5;
+  const kd = P => 'M' + P.map(([a, b]) => X(a).toFixed(1) + ' ' + Y(b).toFixed(1)).join('L') + 'Z';
+  S.yazi(60, 22, 'Karadeniz', { b: 13, ek: true, renk: 'mavi' }); S.yazi(70, 214, 'Akdeniz', { b: 13, ek: true, renk: 'mavi' }); S.yazi(20, 150, 'Ege', { b: 12, ek: true, renk: 'mavi' });
+  S.yol(kd(TR_ANADOLU), { dolgu: 'yesil', saydam: .12, renk: 'beyaz', k: 1.8 }); S.yol(kd(TR_TRAKYA), { dolgu: 'yesil', saydam: .12, renk: 'beyaz', k: 1.8 });
+  S.elips(X(33.4), Y(38.8), 7, 5, { dolgu: 'mavi', saydam: .7, renk: 'mavi', k: 1 }); S.elips(X(42.9), Y(38.6), 10, 6, { dolgu: 'mavi', saydam: .7, renk: 'mavi', k: 1 });
+  const bolgeIste = o.bolgeler === true || o.bolge || /bolge/.test(NORM(o.tur || ''));
+  if (bolgeIste) BOLGELER.forEach(([ad, la, lo, r]) => { const vurgu = o.bolge && NORM(ad).includes(NORM(o.bolge)); S.elips(X(lo), Y(la), vurgu ? 44 : 30, vurgu ? 24 : 17, { dolgu: r, saydam: vurgu ? .45 : .2, renk: r, k: vurgu ? 2.5 : 1 }); S.yazi(X(lo), Y(la), ad, { b: vurgu ? 14 : 11, renk: r }); });
+  const yerler = dizi(o.sehirler || o.yerler || o.iller).map(v => typeof v === 'object' ? v : { ad: v });
+  const konum = v => { if (isFinite(+v.enlem) && isFinite(+v.boylam)) return [+v.enlem, +v.boylam]; const k = SEHIR[NORM(v.ad || '').replace(/_/g, ' ')] || SEHIR[NORM(v.ad || '').replace(/[\s_]/g, '')]; return k; };
+  const P = yerler.map(v => ({ ad: v.ad, k: konum(v) })).filter(v => v.k);
+  if (o.rota || o.yol || /rota|yolculuk|milli_mucadele|kurtulus/.test(NORM(o.tur || ''))) for (let i = 1; i < P.length; i++) S.cizgi(X(P[i - 1].k[1]), Y(P[i - 1].k[0]), X(P[i].k[1]), Y(P[i].k[0]), { renk: 'turuncu', k: 2.4, ok: 'turuncu', kesik: true });
+  P.forEach((v, i) => { S.nokta(X(v.k[1]), Y(v.k[0]), { renk: o.rota ? 'turuncu' : SIRA[i % SIRA.length], r: 4 }); S.yazi(X(v.k[1]) + 6, Y(v.k[0]) - 9, (o.rota && P.length > 1 ? (i + 1) + '. ' : '') + v.ad, { b: 12, h: 'start', renk: 'beyaz' }); });
+  S.yazi(386, 24, 'K', { b: 14, renk: 'gri' }); S.cizgi(386, 52, 386, 34, { renk: 'gri', ok: 'gri', k: 1.6 });
+  const bilinmeyen = yerler.filter(v => !konum(v)).map(v => v.ad); if (bilinmeyen.length) S.yazi(200, 226, 'Haritada bulunamadı: ' + bilinmeyen.join(', '), { b: 10, ek: true, renk: 'gri' });
+  return S;
+}
+function iklimGrafigi(o) { const sic = dizi(o.sicaklik).map(Number), yag = dizi(o.yagis).map(Number); if (sic.length !== 12 && yag.length !== 12) throw new Error('12 aylık "sicaklik" ve/veya "yagis" dizisi ver: {"sicaklik":"5;6;9;...","yagis":"80;70;..."}');
+  const S = Sahne(400, 280), x0 = 46, x1 = 354, y0 = 236, y1 = 30, w = (x1 - x0) / 12, ay = ['O', 'Ş', 'M', 'N', 'M', 'H', 'T', 'A', 'E', 'E', 'K', 'A'];
+  const ymax = Math.max(100, ...yag.filter(isFinite)) * 1.1, tmin = Math.min(-10, ...sic.filter(isFinite)), tmax = Math.max(30, ...sic.filter(isFinite)), Ty = t => y0 - (t - tmin) / (tmax - tmin) * (y0 - y1);
+  S.cizgi(x0, y0, x1, y0, { renk: 'gri', k: 1.5 }); S.cizgi(x0, y0, x0, y1, { renk: 'kirmizi', k: 1.5 }); S.cizgi(x1, y0, x1, y1, { renk: 'mavi', k: 1.5 });
+  yag.forEach((v, i) => { if (!isFinite(v)) return; const h = v / ymax * (y0 - y1); S.dikdortgen(x0 + i * w + 3, y0 - h, w - 6, h, { dolgu: 'mavi', saydam: .55, renk: 'mavi', k: 1 }); });
+  let d = ''; sic.forEach((t, i) => { if (isFinite(t)) d += (d ? 'L' : 'M') + (x0 + i * w + w / 2) + ' ' + Ty(t).toFixed(1); }); if (d) S.yol(d, { renk: 'kirmizi', k: 3 }); sic.forEach((t, i) => isFinite(t) && S.nokta(x0 + i * w + w / 2, Ty(t), { renk: 'kirmizi', r: 3.5 }));
+  ay.forEach((a, i) => S.yazi(x0 + i * w + w / 2, y0 + 14, a, { b: 12, renk: 'gri' }));
+  [tmin, 0, tmax].forEach(t => S.yazi(x0 - 6, Ty(t), Math.round(t) + '°', { b: 11, h: 'end', renk: 'kirmizi' })); S.yazi(x1 + 6, y1, Math.round(ymax) + ' mm', { b: 11, h: 'start', renk: 'mavi' });
+  const ort = sic.filter(isFinite), top = yag.filter(isFinite); S.yazi(200, 268, (ort.length ? 'Yıllık ort. ' + yuv(ort.reduce((a, b) => a + b, 0) / ort.length, 1) + ' °C' : '') + (top.length ? ' · toplam yağış ' + Math.round(top.reduce((a, b) => a + b, 0)) + ' mm' : ''), { b: 13, ek: true, renk: 'beyaz' });
+  return S; }
+function nufusPiramidi(o) { const E = dizi(o.erkek).map(Number), K = dizi(o.kadin).map(Number); const G = dizi(o.gruplar || '0-9;10-19;20-29;30-39;40-49;50-59;60-69;70-79;80+'); const n = Math.max(E.length, K.length); if (!n) throw new Error('"erkek" ve "kadin" yüzdelerini ver (gençten yaşlıya): {"erkek":"9;8;8;7;6;5;3;2;1","kadin":"8;8;8;7;6;5;4;2;1"}');
+  const S = Sahne(400, 40 + n * 24), cx = 200, mx = Math.max(...E, ...K, 1), sc = 150 / mx;
+  for (let i = 0; i < n; i++) { const y = 20 + (n - 1 - i) * 24; if (isFinite(E[i])) S.dikdortgen(cx - 22 - E[i] * sc, y, E[i] * sc, 18, { dolgu: 'mavi', saydam: .6, renk: 'mavi', k: 1 }); if (isFinite(K[i])) S.dikdortgen(cx + 22, y, K[i] * sc, 18, { dolgu: 'mor', saydam: .6, renk: 'mor', k: 1 }); S.yazi(cx, y + 9, G[i] || '', { b: 11, renk: 'gri' }); }
+  S.yazi(60, 30 + n * 24 - 6, 'Erkek %', { b: 12, renk: 'mavi' }); S.yazi(340, 30 + n * 24 - 6, 'Kadın %', { b: 12, renk: 'mor' });
+  const genc = (E[0] || 0) + (K[0] || 0), yasli = (E[n - 1] || 0) + (K[n - 1] || 0); S.yazi(200, 30 + n * 24 + 4, genc > yasli * 2 ? 'Tabanı geniş: genç ve hızla artan nüfus' : genc < yasli ? 'Tabanı dar: yaşlanan nüfus' : 'Dengeli yapı', { b: 12, ek: true, renk: 'beyaz' });
+  return S; }
+function mevsimler(o) { const S = Sahne(400, 290), cx = 200, cy = 130; S.elips(cx, cy, 160, 82, { renk: 'gri', k: 1.4 }); S.cember(cx, cy, 24, { dolgu: 'sari', saydam: .9, renk: 'sari' }); S.yazi(cx, cy, 'Güneş', { b: 11, renk: 'tahta' });
+  [[360, 130, '21 Haziran', 'Kuzey Yarım Küre’de yaz'], [200, 48, '23 Eylül', 'Ekinoks: gece = gündüz'], [40, 130, '21 Aralık', 'Kuzey Yarım Küre’de kış'], [200, 212, '21 Mart', 'Ekinoks: gece = gündüz']].forEach(([x, y, t, a], i) => {
+    S.cember(x, y, 15, { dolgu: 'mavi', saydam: .7, renk: 'mavi' }); const e = 23.5 * D2R; S.cizgi(x + 22 * Math.sin(e), y - 22 * Math.cos(e), x - 22 * Math.sin(e), y + 22 * Math.cos(e), { renk: 'beyaz', k: 1.5 });
+    S.yazi(x + (i === 0 ? -6 : i === 2 ? 6 : 0), y + (i === 1 ? -26 : 28), t, { b: 12, h: i === 0 ? 'end' : i === 2 ? 'start' : 'middle', renk: 'sari' }); S.yazi(x + (i === 0 ? -6 : i === 2 ? 6 : 0), y + (i === 1 ? -40 : 42), a, { b: 10, h: i === 0 ? 'end' : i === 2 ? 'start' : 'middle', ek: true, renk: 'gri' }); });
+  S.yazi(200, 282, 'Eksen eğikliği 23,5° → mevsimler oluşur', { b: 12, ek: true, renk: 'beyaz' }); return S; }
+function enlemBoylam(o) { const S = Sahne(400, 280), cx = 200, cy = 140, r = 110; S.cember(cx, cy, r, { dolgu: 'mavi', saydam: .15, renk: 'beyaz', k: 2 });
+  [-60, -30, 0, 30, 60].forEach(la => { const y = cy - r * Math.sin(la * D2R), w = r * Math.cos(la * D2R); S.elips(cx, y, w, w * .16, { renk: la === 0 ? 'kirmizi' : 'gri', k: la === 0 ? 2.2 : 1 }); S.yazi(cx + w + 6, y, la === 0 ? 'Ekvator 0°' : Math.abs(la) + '° ' + (la > 0 ? 'K' : 'G'), { b: 11, h: 'start', renk: la === 0 ? 'kirmizi' : 'gri' }); });
+  [0, 30, 60, -30, -60].forEach(lo => S.elips(cx, cy, Math.abs(r * Math.sin(lo * D2R)) || 1, r, { renk: lo === 0 ? 'sari' : 'gri', k: lo === 0 ? 2.2 : 1 })); S.yazi(cx, cy - r - 12, 'Başlangıç meridyeni 0° (Greenwich)', { b: 11, renk: 'sari' });
+  if (isFinite(+o.enlem) && isFinite(+o.boylam)) { const la = +o.enlem * D2R, lo = +o.boylam * D2R; const x = cx + r * Math.cos(la) * Math.sin(lo), y = cy - r * Math.sin(la); S.nokta(x, y, { renk: 'turuncu', r: 6 }); S.yazi(x + 8, y - 12, (o.ad || '') + ' ' + o.enlem + '° , ' + o.boylam + '°', { b: 12, h: 'start', renk: 'turuncu' }); }
+  S.yazi(200, 272, 'Paraleller doğu-batı, meridyenler kuzey-güney yönlü', { b: 11, ek: true, renk: 'gri' }); return S; }
+function yerSekli(o) { const tip = NORM(o.sekil || o.tip || o.tur || ''); const S = Sahne(400, 220);
+  const ciz = (d, ad, ac) => { S.yol(d, { dolgu: 'yesil', saydam: .3, renk: 'yesil', k: 2 }); S.yazi(200, 200, ad, { b: 15, renk: 'sari' }); if (ac) S.yazi(200, 18, ac, { b: 11, ek: true, renk: 'gri' }); };
+  if (/vadi/.test(tip)) ciz('M10 60 L150 60 L190 170 L210 170 L250 60 L390 60 L390 190 L10 190Z', 'Vadi', 'Akarsuyun aşındırarak açtığı uzun çukur');
+  else if (/delta/.test(tip)) { S.dikdortgen(10, 120, 380, 80, { dolgu: 'mavi', saydam: .35, renk: 'mavi', k: 1 }); ciz('M170 20 L230 20 L220 110 L330 170 L70 170 L180 110Z', 'Delta', 'Akarsuyun ağzında biriktirdiği üçgen ova'); S.yol('M200 20 L200 110 L130 165 M200 110 L270 165 M200 110 L200 168', { renk: 'mavi', k: 2 }); }
+  else if (/plato/.test(tip)) ciz('M10 190 L60 80 L340 80 L390 190Z', 'Plato', 'Akarsularla yarılmış, yüksek düzlük');
+  else if (/kanyon/.test(tip)) ciz('M10 50 L170 50 L172 180 L228 180 L230 50 L390 50 L390 195 L10 195Z', 'Kanyon', 'Yamaçları dik, derin vadi');
+  else if (/volkan|yanardag/.test(tip)) { ciz('M20 190 L170 50 L230 50 L380 190Z', 'Volkanik dağ', 'Magmanın yeryüzüne çıkmasıyla oluşur'); S.yol('M200 190 L200 50', { renk: 'turuncu', k: 4 }); S.yazi(200, 34, 'krater', { b: 11, renk: 'turuncu' }); }
+  else ciz('M10 190 L120 90 L180 120 L240 40 L310 110 L390 190Z', 'Dağ', 'Çevresine göre yüksek ve engebeli yer şekli');
+  return S; }
+
 // ---------- Dağıtıcı ----------
 function json(v) {
   if (v && typeof v === 'object') return v; let s = String(v || '').trim(); if (!s) return {};
@@ -917,6 +976,9 @@ const NORM = s => String(s || '').toLocaleLowerCase('tr').replace(/ı/g, 'i').re
 function uret(o) {
   const tur = NORM(o.tur || o.sekil || o.tip || ''); o.tur_ham = o.tur_ham || o.tur;
   if (/^(grafik|fonksiyon|egri|parabol|dogrusal)/.test(tur) || (!tur && (o.fonksiyonlar || o.fonksiyon))) return grafik(o);
+  if (/nufus_piramidi|piramit_nufus|yas_piramidi/.test(tur)) return nufusPiramidi(o);
+  if (/iklim|klimograf|sicaklik_yagis/.test(tur)) return iklimGrafigi(o);
+  if (/mevsim/.test(tur)) return mevsimler(o);
   if (/koordinat|analitik|donusum|vektor|sahne/.test(tur)) return koordinat(o);
   if (/acinim/.test(tur)) return acinim(tur + '_' + NORM(o.cisim), o);
   if (/kup|prizma|silindir|koni|kure|piramit|kutu/.test(tur)) return kati(tur, o);
@@ -955,6 +1017,9 @@ function uret(o) {
   if (/besin|zincir/.test(tur)) return besinZinciri(o);
   if (/kalp|sindirim|organ|dolasim|solunum|akciger/.test(tur)) return organ(o);
   if (/zaman_cizelgesi|kronoloji|zaman_seridi/.test(tur)) return zamanCizelgesi(o);
+  if (/turkiye|bolgeler|iller_haritasi|milli_mucadele|kurtulus_rota/.test(tur) || (/harita/.test(tur) && (o.sehirler || o.iller || o.bolge || o.bolgeler || o.rota))) return turkiyeHaritasi(o);
+  if (/enlem|boylam|paralel_meridyen|kure_cizgi/.test(tur)) return enlemBoylam(o);
+  if (/yer_sekli|vadi|delta|plato|kanyon|volkan|yanardag/.test(tur)) return yerSekli(o);
   if (/harita/.test(tur)) return harita(o);
   if (/kavram|zihin/.test(tur)) return kavramHaritasi(o);
   if (/kelime|kart/.test(tur)) return kelimeKartlari(o);
