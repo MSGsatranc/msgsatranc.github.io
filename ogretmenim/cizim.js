@@ -605,10 +605,21 @@ const DENEYLER = {
   titrasyon: [['hacim', 'Eklenen NaOH (mL)', 0, 50, 0, 1]], tepkime_hizi: [['T', 'Sıcaklık (°C)', 0, 80, 25, 5]],
   durumlar: [['T', 'Sıcaklık (°C)', -40, 140, 20, 5]], enzim: [['T', 'Sıcaklık (°C)', 0, 80, 37, 1], ['pH', 'pH', 1, 13, 7, .5]],
   populasyon: [['r', 'Büyüme hızı r', .1, 1.5, .5, .1], ['K', 'Taşıma kapasitesi K', 100, 1000, 500, 50]],
-  cozunurluk: [['T', 'Sıcaklık (°C)', 0, 100, 20, 5]], fotosentez: [['isik', 'Işık şiddeti (%)', 0, 100, 50, 5], ['co2', 'CO₂ miktarı (%)', 0, 100, 50, 5]]
+  cozunurluk: [['T', 'Sıcaklık (°C)', 0, 100, 20, 5]],
+  yolculuk: [['mesafe', 'İki şehir arası (km)', 60, 600, 300, 10], ['v1', '1. araç hızı (km/sa)', 20, 140, 80, 5], ['v2', '2. araç hızı (km/sa)', 0, 140, 70, 5], ['yon', 'Yön: 1 karşılıklı, 2 aynı yön', 1, 2, 1, 1]],
+  yansima: [['aci', 'Gelme açısı (°)', 0, 85, 40, 1]],
+  kirilma: [['aci', 'Gelme açısı (°)', 0, 85, 40, 1], ['n1', '1. ortam kırıcılık n₁', 1, 2.4, 1, .05], ['n2', '2. ortam kırıcılık n₂', 1, 2.4, 1.33, .01]],
+  kaldirma: [['dc', 'Cismin yoğunluğu (g/cm³)', .1, 8, .6, .1], ['ds', 'Sıvının yoğunluğu (g/cm³)', .7, 13.6, 1, .1], ['V', 'Cismin hacmi (cm³)', 50, 1000, 300, 50]],
+  kaldirac: [['yuk', 'Yük (N)', 10, 200, 100, 5], ['dy', 'Yükün desteğe uzaklığı (m)', .2, 3, 1, .1], ['dk', 'Kuvvetin desteğe uzaklığı (m)', .2, 3, 2, .1]],
+  isinma: [['Q', 'Verilen ısı (kJ)', 0, 3200, 0, 20]],
+  basinc: [['h', 'Derinlik h (m)', 0, 50, 10, 1], ['d', 'Sıvı yoğunluğu (g/cm³)', .7, 13.6, 1, .1]],
+  miknatis: [['g', 'Mıknatıs gücü', 1, 5, 3, 1]], fotosentez: [['isik', 'Işık şiddeti (%)', 0, 100, 50, 5], ['co2', 'CO₂ miktarı (%)', 0, 100, 50, 5]]
 };
 function deneyAnahtar(t) {
-  t = NORM(t); const k = Object.keys(DENEYLER).find(k => t.includes(k)); if (k) return k;
+  t = NORM(t); if (DENEYLER[t]) return t; if (/miknatis|manyetik/.test(t)) return 'miknatis'; const k = Object.keys(DENEYLER).find(k => t.includes(k)); if (k) return k;
+  if (/yolculuk|sehir|karsilas|arac|otomobil|araba|tren/.test(t)) return 'yolculuk'; if (/yansima/.test(t)) return 'yansima'; if (/kirilma|snell/.test(t)) return 'kirilma';
+  if (/kaldirma|yuzme|batma|arsimet|yogunluk/.test(t)) return 'kaldirma'; if (/kaldirac|basit_makine|tork|moment/.test(t)) return 'kaldirac'; if (/isinma|hal_degisim|erime|kaynama/.test(t)) return 'isinma';
+  if (/sivi_basinc|derinlik/.test(t)) return 'basinc'; if (/miknatis|manyetik/.test(t)) return 'miknatis';
   if (/dus/.test(t)) return 'serbest_dusme'; if (/atis|egik_at/.test(t)) return 'atis'; if (/sark/.test(t)) return 'sarkac'; if (/yay/.test(t)) return 'yay'; if (/ohm|akim/.test(t)) return 'ohm';
   if (/gaz|basinc|boyle|charles/.test(t)) return 'gaz'; if (/titra|notrles/.test(t)) return 'titrasyon'; if (/hiz|tepkime/.test(t)) return 'tepkime_hizi'; if (/enzim/.test(t)) return 'enzim';
   if (/hal|madde|tanecik|parcacik/.test(t)) return 'durumlar'; if (/populasyon|nufus/.test(t)) return 'populasyon'; if (/cozun/.test(t)) return 'cozunurluk'; if (/fotosentez/.test(t)) return 'fotosentez';
@@ -618,7 +629,7 @@ function deney(tur, o) {
   const anahtar = deneyAnahtar(tur); if (!anahtar) throw new Error('bilinmeyen deney: ' + tur + '. Seçenekler: ' + Object.keys(DENEYLER).join(', '));
   const KAY = DENEYLER[anahtar], W = 400; let H = 260;
   const kok = document.createElement('div'); kok.className = 'cizim';
-  const dongulu = /serbest|atis|sarkac|yay|durumlar|gaz/.test(anahtar);
+  const dongulu = /serbest|atis|sarkac|yay|durumlar|gaz|yolculuk|kaldirma|miknatis/.test(anahtar);
   kok.innerHTML = `<svg viewBox="0 0 ${W} ${H}" xmlns="${NS}" role="img" aria-label="Deney: ${esc(anahtar.replace(/_/g, ' '))}"></svg><div class="kontrol">${KAY.map(([k, ad, mn, mx, v, st]) => { const d = sinirla(sayi(o[k], v), mn, mx); return `<label>${esc(ad)} <input type="range" min="${mn}" max="${mx}" step="${st}" value="${d}" data-k="${k}" aria-label="${esc(ad)}"><output>${String(d).replace('.', ',')}</output></label>`; }).join('')}${dongulu ? '<button type="button" data-oynat>▶ Başlat</button>' : ''}</div><div class="sonuc" aria-live="polite"></div>`;
   const svg = kok.querySelector('svg'), sonuc = kok.querySelector('.sonuc'), deg = {}; kok.querySelectorAll('input').forEach(i => { deg[i.dataset.k] = +i.value; });
   let anim = null, t0 = 0, calisiyor = false; const gA = 9.8, btn = kok.querySelector('[data-oynat]');
@@ -665,10 +676,67 @@ function deney(tur, o) {
       sonuc.textContent = `${deg.T} °C'de 100 g suda yaklaşık KNO₃ ${yuv(KNO3(deg.T), 0)} g, NaCl ${yuv(NaCl(deg.T), 1)} g çözünür (eğriler öğretim amaçlı yaklaşık değerlerdir).`; }
     else if (anahtar === 'fotosentez') { const hz = (1 - Math.exp(-deg.isik / 30)) * (1 - Math.exp(-deg.co2 / 30)); const S2 = grafik({ fonksiyonlar: [`(1-exp(-x/30))*${(1 - Math.exp(-deg.co2 / 30)).toFixed(4)}`], xmin: 0, xmax: 100, ymin: 0, ymax: 1.1, xad: 'Işık şiddeti (%)', yad: 'fotosentez hızı', kokler: false, etiket: false, renkler: ['yesil'] });
       s = grafikIc(S2) + `<circle cx="${S2.V.X(deg.isik)}" cy="${S2.V.Y(hz)}" r="7" fill="${R.kirmizi}"/>`; sonuc.textContent = `Fotosentez hızı ≈ %${yuv(hz * 100, 0)}. Işık artınca hız artar, bir noktadan sonra CO₂ gibi başka bir etken sınırlar.`; }
+    else if (anahtar === 'yolculuk') { const L = deg.mesafe, v1 = deg.v1, v2 = deg.v2, kars = deg.yon < 1.5, x0 = 40, x1 = 360, sc = (x1 - x0) / L;
+      const tBul = kars ? L / Math.max(v1 + v2, 1e-9) : (v1 > v2 ? L / (v1 - v2) : Infinity); const hz = 0.6; let tt = z * hz; if (isFinite(tBul) && tt >= tBul) tt = tBul;
+      const p1 = Math.min(v1 * tt, kars ? L : 1e9), p2 = kars ? L - v2 * tt : L + v2 * tt;
+      const araba = (x, y, r, sag) => `<g transform="translate(${x} ${y})${sag ? '' : ' scale(-1 1)'}"><rect x="-22" y="-14" width="44" height="14" rx="4" fill="${r}"/><path d="M-12 -14 L-6 -24 L10 -24 L16 -14z" fill="${r}"/><circle cx="-12" cy="2" r="5" fill="${R.beyaz}"/><circle cx="12" cy="2" r="5" fill="${R.beyaz}"/></g>`;
+      s = `<rect x="${x0}" y="150" width="${x1 - x0}" height="26" fill="${R.soluk}"/><line x1="${x0}" y1="163" x2="${x1}" y2="163" stroke="${R.gri}" stroke-dasharray="10 8"/>`;
+      s += `<rect x="${x0 - 30}" y="96" width="34" height="54" fill="${R.mavi}" fill-opacity=".35"/><text x="${x0 - 13}" y="88" font-size="15" text-anchor="middle" style="fill:${R.mavi}">A</text>`;
+      s += `<rect x="${x1 - 4}" y="96" width="34" height="54" fill="${R.mor}" fill-opacity=".35"/><text x="${x1 + 13}" y="88" font-size="15" text-anchor="middle" style="fill:${R.mor}">B</text>`;
+      s += `<text x="200" y="210" font-size="15" text-anchor="middle" class="ek" style="fill:${R.gri}">A — ${L} km — B</text>`;
+      s += araba(x0 + p1 * sc, 146, R.turuncu, true); if (v2 > 0 || kars) s += araba(Math.min(x1 + 20, x0 + p2 * sc), 146, R.yesil, !kars);
+      s += `<text x="20" y="34" font-size="15" class="ek" style="fill:${R.turuncu}">1. araç: ${v1} km/sa · yol ${yuv(p1, 0)} km</text><text x="20" y="56" font-size="15" class="ek" style="fill:${R.yesil}">2. araç: ${v2} km/sa ${kars ? '(B’den A’ya)' : '(B’den aynı yöne)'}</text><text x="20" y="246" font-size="15" class="ek" style="fill:${R.beyaz}">t = ${yuv(tt, 2)} saat</text>`;
+      sonuc.textContent = kars ? `Karşılıklı: karşılaşma süresi t = mesafe ÷ (v₁ + v₂) = ${L} ÷ ${v1 + v2} = ${yuv(tBul, 2)} saat.` : (isFinite(tBul) ? `Aynı yön: yetişme süresi t = aradaki mesafe ÷ (v₁ − v₂) = ${L} ÷ ${v1 - v2} = ${yuv(tBul, 2)} saat.` : 'Aynı yön: 1. araç daha hızlı olmadıkça 2. araca yetişemez.');
+      if (isFinite(tBul) && z * hz >= tBul && calisiyor) dur(); if (!isFinite(tBul) && z * hz > 6 && calisiyor) dur(); }
+    else if (anahtar === 'yansima' || anahtar === 'kirilma') { const a = deg.aci * D2R, cx = 200, cy = 130, Lr = 120, kir = anahtar === 'kirilma';
+      s = kir ? `<rect x="10" y="${cy}" width="380" height="120" fill="${R.mavi}" fill-opacity=".16"/><text x="20" y="${cy - 10}" font-size="14" class="ek" style="fill:${R.gri}">n₁ = ${yuv(deg.n1, 2)}</text><text x="20" y="${cy + 24}" font-size="14" class="ek" style="fill:${R.mavi}">n₂ = ${yuv(deg.n2, 2)}</text>` : `<rect x="40" y="${cy}" width="320" height="10" fill="${R.gri}"/><text x="200" y="${cy + 30}" font-size="14" text-anchor="middle" class="ek" style="fill:${R.gri}">düz ayna</text>`;
+      s += `<line x1="${cx}" y1="${cy - 125}" x2="${cx}" y2="${cy + (kir ? 120 : 0)}" stroke="${R.beyaz}" stroke-dasharray="5 6"/><text x="${cx + 6}" y="${cy - 110}" font-size="13" class="ek" style="fill:${R.gri}">normal</text>`;
+      const gx = cx - Lr * Math.sin(a), gy = cy - Lr * Math.cos(a); s += `<line x1="${gx}" y1="${gy}" x2="${cx}" y2="${cy}" stroke="${R.sari}" stroke-width="3" marker-end="url(#oksari)"/>`;
+      const yay = (r, b1, b2, renk, et) => { const p = (t) => [cx + r * Math.sin(t), cy + r * Math.cos(t)], A = p(b1), B = p(b2); return `<path d="M${A[0]} ${A[1]} A${r} ${r} 0 0 ${b2 > b1 ? 0 : 1} ${B[0]} ${B[1]}" fill="none" stroke="${R[renk]}" stroke-width="2"/><text x="${p((b1 + b2) / 2)[0]}" y="${p((b1 + b2) / 2)[1]}" font-size="14" text-anchor="middle" style="fill:${R[renk]}">${et}</text>`; };
+      s += yay(42, Math.PI, Math.PI + a, 'sari', '');
+      s += `<text x="${cx - 60 * Math.sin(a / 2) - 4}" y="${cy - 60 * Math.cos(a / 2)}" font-size="15" text-anchor="middle" style="fill:${R.sari}">${deg.aci}°</text>`;
+      const yans = (alfa) => `<line x1="${cx}" y1="${cy}" x2="${cx + Lr * Math.sin(a)}" y2="${cy - Lr * Math.cos(a)}" stroke="${R.turuncu}" stroke-width="3" stroke-opacity="${alfa}" marker-end="url(#okturuncu)"/>`;
+      if (!kir) { s += yans(1) + `<text x="${cx + 60 * Math.sin(a / 2) + 4}" y="${cy - 60 * Math.cos(a / 2)}" font-size="15" text-anchor="middle" style="fill:${R.turuncu}">${deg.aci}°</text>`; sonuc.textContent = `Yansıma kanunu: gelme açısı = yansıma açısı = ${deg.aci}°. Açılar normalden (kesikli çizgi) ölçülür.`; }
+      else { const sn = deg.n1 * Math.sin(a) / deg.n2; if (sn > 1) { s += yans(1); const kr = Math.asin(deg.n2 / deg.n1) / D2R; sonuc.textContent = `Tam yansıma! Gelme açısı sınır açıyı (${yuv(kr, 1)}°) geçti; ışık ikinci ortama geçemez.`; }
+        else { const b = Math.asin(sn); s += yans(.28) + `<line x1="${cx}" y1="${cy}" x2="${cx + Lr * Math.sin(b)}" y2="${cy + Lr * Math.cos(b)}" stroke="${R.kirmizi}" stroke-width="3" marker-end="url(#okkirmizi)"/><text x="${cx + 62 * Math.sin(b / 2) + 6}" y="${cy + 62 * Math.cos(b / 2) + 5}" font-size="15" text-anchor="middle" style="fill:${R.kirmizi}">${yuv(b / D2R, 1)}°</text>`;
+          sonuc.textContent = `Snell: n₁·sin(gelme) = n₂·sin(kırılma) → kırılma açısı ${yuv(b / D2R, 1)}°. ${deg.n2 > deg.n1 ? 'Çok yoğun ortama geçerken ışık normale yaklaşır.' : deg.n2 < deg.n1 ? 'Az yoğun ortama geçerken ışık normalden uzaklaşır.' : 'Kırıcılıklar eşit: ışık kırılmaz.'}`; } } }
+    else if (anahtar === 'kaldirma') { const dc = deg.dc, ds = deg.ds, V = deg.V, k = Math.min(1, dc / ds), su = 120, kenar = 30 + Math.cbrt(V) * 4.5;
+      const hedef = dc < ds ? su - kenar * (1 - k) : (dc === ds ? su + (230 - su - kenar) / 2 : 230 - kenar), y0 = 30, yy = y0 + (hedef - y0) * (1 - Math.exp(-z * 2.2));
+      s = `<rect x="90" y="40" width="220" height="190" fill="none" stroke="${R.beyaz}" stroke-width="3"/><rect x="92" y="${su}" width="216" height="108" fill="${R.mavi}" fill-opacity=".28"/>`;
+      s += `<rect x="${200 - kenar / 2}" y="${yy}" width="${kenar}" height="${kenar}" fill="${R.turuncu}" fill-opacity=".85"/>`;
+      const Fk = ds * Math.min(V, V * Math.max(0, Math.min(1, (yy + kenar - su) / kenar))) * 9.8 / 1000, G = dc * V * 9.8 / 1000;
+      s += `<line x1="${200}" y1="${yy + kenar / 2}" x2="200" y2="${yy + kenar / 2 + 28 + G * 6}" stroke="${R.kirmizi}" stroke-width="3" marker-end="url(#okkirmizi)"/><text x="${206}" y="${yy + kenar / 2 + 36 + G * 6}" font-size="14" style="fill:${R.kirmizi}">G</text>`;
+      if (Fk > 0) s += `<line x1="${200 - kenar / 2 - 12}" y1="${yy + kenar / 2}" x2="${200 - kenar / 2 - 12}" y2="${yy + kenar / 2 - 26 - Fk * 6}" stroke="${R.yesil}" stroke-width="3" marker-end="url(#okyesil)"/><text x="${200 - kenar / 2 - 30}" y="${yy + kenar / 2 - 30 - Fk * 6}" font-size="14" style="fill:${R.yesil}">Fk</text>`;
+      sonuc.textContent = dc < ds ? `Cisim yüzer: yoğunluğu sıvıdan küçük. Hacminin yaklaşık %${yuv(k * 100, 0)}'i sıvıya batar. Kaldırma kuvveti = ağırlık ≈ ${yuv(G, 2)} N.` : dc === ds ? 'Yoğunluklar eşit: cisim sıvının içinde askıda kalır.' : `Cisim batar: yoğunluğu sıvıdan büyük. Kaldırma kuvveti ${yuv(ds * V * 9.8 / 1000, 2)} N, ağırlığı ${yuv(G, 2)} N.`; }
+    else if (anahtar === 'kaldirac') { const Y = deg.yuk, dy = deg.dy, dk = deg.dk, F = Y * dy / dk, sc = 50, cx = 200, cy = 170;
+      s = `<path d="M${cx} ${cy} L${cx - 16} ${cy + 30} L${cx + 16} ${cy + 30}z" fill="${R.gri}"/><line x1="${cx - dy * sc}" y1="${cy}" x2="${cx + dk * sc}" y2="${cy}" stroke="${R.sari}" stroke-width="7" stroke-linecap="round"/>`;
+      s += `<rect x="${cx - dy * sc - 18}" y="${cy - 36}" width="36" height="32" fill="${R.turuncu}" fill-opacity=".85"/><text x="${cx - dy * sc}" y="${cy - 44}" font-size="15" text-anchor="middle" style="fill:${R.turuncu}">${Y} N</text>`;
+      s += `<line x1="${cx + dk * sc}" y1="${cy - 70}" x2="${cx + dk * sc}" y2="${cy - 6}" stroke="${R.yesil}" stroke-width="3" marker-end="url(#okyesil)"/><text x="${cx + dk * sc}" y="${cy - 78}" font-size="15" text-anchor="middle" style="fill:${R.yesil}">F = ${yuv(F, 1)} N</text>`;
+      s += `<text x="${cx - dy * sc / 2}" y="${cy + 50}" font-size="14" text-anchor="middle" class="ek" style="fill:${R.gri}">${yuv(dy, 1)} m</text><text x="${cx + dk * sc / 2}" y="${cy + 50}" font-size="14" text-anchor="middle" class="ek" style="fill:${R.gri}">${yuv(dk, 1)} m</text>`;
+      sonuc.textContent = `Denge: Yük × yük kolu = Kuvvet × kuvvet kolu → ${Y} × ${yuv(dy, 1)} = F × ${yuv(dk, 1)} → F = ${yuv(F, 1)} N. ${F < Y ? 'Kuvvet kolu uzun: kuvvetten kazanç var.' : F > Y ? 'Kuvvet kolu kısa: kuvvetten kayıp, yoldan kazanç var.' : 'Kollar eşit: kazanç yok.'}`; }
+    else if (anahtar === 'isinma') { const m = 1, cb = 2.1, cs = 4.18, cg = 2.0, Le = 334, Lb = 2260; const ad = [cb * 20, Le, cs * 100, Lb, cg * 20], top = ad.reduce((a, b) => a + b, 0);
+      const T = q => { let r = q; if (r <= ad[0]) return -20 + r / cb; r -= ad[0]; if (r <= Le) return 0; r -= Le; if (r <= ad[2]) return r / cs; r -= ad[2]; if (r <= Lb) return 100; r -= Lb; return 100 + Math.min(r, ad[4]) / cg; };
+      const S2 = grafik({ fonksiyonlar: [], xmin: 0, xmax: Math.ceil(top / 100) * 100, ymin: -30, ymax: 130, xad: 'verilen ısı (kJ)', yad: 'sıcaklık (°C)', kokler: false }); let d = ''; for (let q = 0; q <= top; q += top / 300) d += (q ? 'L' : 'M') + S2.V.X(q) + ' ' + S2.V.Y(T(q));
+      const q = Math.min(deg.Q, top), t = T(q), hal = q < ad[0] ? 'buz ısınıyor' : q < ad[0] + Le ? 'buz eriyor (sıcaklık sabit 0 °C)' : q < ad[0] + Le + ad[2] ? 'su ısınıyor' : q < top - ad[4] ? 'su kaynıyor (sıcaklık sabit 100 °C)' : 'buhar ısınıyor';
+      s = grafikIc(S2) + `<path d="${d}" fill="none" stroke="${R.sari}" stroke-width="3"/><circle cx="${S2.V.X(q)}" cy="${S2.V.Y(t)}" r="7" fill="${R.kirmizi}"/>`; sonuc.textContent = `1 kg buz, −20 °C'den başlıyor. Şu an ${yuv(t, 1)} °C: ${hal}. Hal değişirken verilen ısı sıcaklığı artırmaz.`; }
+    else if (anahtar === 'basinc') { const h = deg.h, d = deg.d, P = d * 1000 * 9.8 * h / 1000, sc = 3.6, y0 = 40;
+      s = `<rect x="80" y="${y0}" width="160" height="${50 * sc}" fill="${R.mavi}" fill-opacity="${.12 + d / 30}"/><rect x="80" y="${y0}" width="160" height="${50 * sc}" fill="none" stroke="${R.beyaz}" stroke-width="2"/>`;
+      s += `<circle cx="160" cy="${y0 + h * sc}" r="9" fill="${R.turuncu}"/><line x1="260" y1="${y0}" x2="260" y2="${y0 + h * sc}" stroke="${R.sari}" stroke-width="2" marker-end="url(#oksari)"/><text x="268" y="${y0 + h * sc / 2}" font-size="15" style="fill:${R.sari}">h = ${h} m</text>`;
+      [0, 1, 2, 3].forEach(i => { const a = i * Math.PI / 2, L = 10 + P / 40; s += `<line x1="${160 + 12 * Math.cos(a)}" y1="${y0 + h * sc + 12 * Math.sin(a)}" x2="${160 + (12 + L) * Math.cos(a)}" y2="${y0 + h * sc + (12 + L) * Math.sin(a)}" stroke="${R.kirmizi}" stroke-width="2" marker-start="url(#okkirmizi)"/>`; });
+      sonuc.textContent = `Sıvı basıncı P = d·g·h = ${yuv(d, 1)}·1000 × 9,8 × ${h} ≈ ${yuv(P, 1)} kPa. Derinlik ve yoğunluk arttıkça basınç artar; basınç her yöne etki eder.`; }
+    else if (anahtar === 'miknatis') { const g = deg.g; s = '';
+      const B = (x, y) => { let bx = 0, by = 0; [[150, 130, 1], [250, 130, -1]].forEach(([qx, qy, q]) => { const dx = x - qx, dy = y - qy, r3 = Math.pow(dx * dx + dy * dy, 1.5) || 1; bx += q * dx / r3; by += q * dy / r3; }); return [bx, by]; };
+      for (let i = 0; i < 4 + g; i++) { const a0 = Math.PI - (i + 1) * (Math.PI * .85) / (5 + g); [1, -1].forEach(sg => { let x = 150 + 8 * Math.cos(a0), y = 130 + sg * 8 * Math.sin(a0), d = `M${x.toFixed(1)} ${y.toFixed(1)}`;
+        for (let k = 0; k < 900; k++) { const [bx, by] = B(x, y), L = Math.hypot(bx, by) || 1; x += bx / L * 2; y += by / L * 2; if (x < -40 || x > 440 || y < -40 || y > 300) break; d += `L${x.toFixed(1)} ${y.toFixed(1)}`; if (Math.hypot(x - 250, y - 130) < 8) break; }
+        s += `<path d="${d}" fill="none" stroke="${R.gri}" stroke-width="1.5"/>`; }); }
+      s += `<rect x="140" y="112" width="60" height="36" fill="${R.kirmizi}"/><rect x="200" y="112" width="60" height="36" fill="${R.mavi}"/><text x="170" y="137" font-size="20" text-anchor="middle" style="fill:#1F3D33">N</text><text x="230" y="137" font-size="20" text-anchor="middle" style="fill:#1F3D33">S</text>`;
+      for (let j = 0; j < 10; j++) { const a = j / 10 * 2 * Math.PI + z * .5, px = 200 + 165 * Math.cos(a), py = 130 + 100 * Math.sin(a), [bx, by] = B(px, py), ang = Math.atan2(by, bx) / D2R + 90;
+        s += `<g transform="translate(${px.toFixed(1)} ${py.toFixed(1)}) rotate(${ang.toFixed(1)})"><circle r="11" fill="${R.tahta}" stroke="${R.beyaz}" stroke-width="1"/><path d="M0 -9 L3.5 0 L-3.5 0z" fill="${R.beyaz}"/><path d="M0 9 L3.5 0 L-3.5 0z" fill="${R.kirmizi}"/></g>`; }
+      sonuc.textContent = 'Manyetik alan çizgileri mıknatısın dışında N kutbundan çıkar, S kutbuna girer. Pusula iğnesinin kırmızı ucu alan yönünü gösterir. Aynı kutuplar iter, zıt kutuplar çeker.'; }
     svg.innerHTML = `<defs>${Object.keys(R).map(c => `<marker id="ok${c}" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${R[c]}"/></marker>`).join('')}</defs>` + s;
   };
   const dongu = now => { if (!calisiyor) return; ciz((now - t0) / 1000); anim = requestAnimationFrame(dongu); };
-  function oynat() { if (az && /serbest|atis/.test(anahtar)) { ciz(999); return; } calisiyor = true; t0 = performance.now(); if (btn) btn.textContent = '⏸ Durdur'; anim = requestAnimationFrame(dongu); }
+  function oynat() { if (az && /serbest|atis|yolculuk/.test(anahtar)) { ciz(999); return; } calisiyor = true; t0 = performance.now(); if (btn) btn.textContent = '⏸ Durdur'; anim = requestAnimationFrame(dongu); }
   function dur() { calisiyor = false; cancelAnimationFrame(anim); if (btn) btn.textContent = '▶ Başlat'; }
   if (btn) btn.onclick = () => calisiyor ? dur() : oynat();
   kok.querySelectorAll('input').forEach(i => i.oninput = () => { deg[i.dataset.k] = +i.value; i.nextElementSibling.textContent = i.value.replace('.', ','); if (!calisiyor) ciz(0); });
@@ -871,6 +939,7 @@ function uret(o) {
   if (/hareket|x_t|v_t|a_t|konum_zaman|hiz_zaman/.test(tur)) return hareketGrafigi(Object.assign({ grafik: /x_t|konum/.test(tur) ? 'x-t' : /a_t|ivme/.test(tur) ? 'a-t' : 'v-t' }, o));
   if (/kuvvet|serbest_cisim|egik_duzlem/.test(tur)) return kuvvetDiyagrami(Object.assign(/egik/.test(tur) && !o.egim ? { egim: 30 } : {}, o));
   if (/devre/.test(tur)) return devre(o);
+  if (/yolculuk|yansima|kirilma|kaldirma|kaldirac|isinma|sivi_basinc|miknatis|manyetik/.test(tur)) return deney(o.deney || tur, o);
   if (/mercek|ayna|isin/.test(tur)) return isinDiyagrami(Object.assign({ alet: o.alet || String(o.tur) }, o));
   if (/dalga/.test(tur)) return dalga(o);
   if (/deney/.test(tur) || deneyAnahtar(tur)) return deney(o.deney || tur, o);
