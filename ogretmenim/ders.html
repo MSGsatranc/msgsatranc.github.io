@@ -532,12 +532,16 @@ async function baslatIc() {
             const b = ['[Ders bilgisi] Ders: ' + DERS_BILGI.ad + ', Seviye: ' + SEVIYELER[DERS_BILGI.seviye || 'lise'] + (SINIF ? ', ' + SINIF_AD(SINIF) : '') + '. Bu öğrenciye ' + DERS_BILGI.ad + ' öğretmeni olarak, bu sınıfın MEB programına uygun anlat; açılış konuşmandaki konu farklıysa öğrenciye hangi konuyu çalışmak istediğini sor.',
               Mufredat.kilavuz(DERS_ANAHTAR),
               'Bu sınıfın konuları (MEB programı):\n' + Mufredat.metin(DERS_ANAHTAR, SINIF)].join('\n\n');
-            setTimeout(() => { try { sohbet && sohbet.sendContextualUpdate(b.slice(0, 9000)); } catch (e) { console.error(e); } }, 250);
+            const ekBilgi = (ODEV || secilenKonu) ? (ODEV ? '[Ödev bilgisi] Sınıf: ' + $('oSinif').value + ', Ders: ' + $('oDers').value + ', Ödev: ' + ($('oMetin').value.trim() || 'henüz yazmadı, sor') + '. Kısa selamından sonra beklemeden ödeve geç.\n\n' : '[Öğrenci bu konuyu seçti] ' + secilenKonu.slice(0, 120) + '. Kısa selamından sonra beklemeden doğrudan bu konuya geç.\n\n') : '';
+            setTimeout(() => { try { sohbet && sohbet.sendContextualUpdate((ekBilgi + b).slice(0, 9000)); } catch (e) { console.error(e); } }, 250);
           }
         } catch (e) { console.error(e); }
+        // Konu/ödev bilgisi sessiz bağlam olarak gider: açılış selamını yarıda kesmesin.
         const istenenKonu = secilenKonu;
-        if (istenenKonu && !ODEV) setTimeout(() => { try { sohbet && sohbet.sendUserMessage('[Öğrenci bu konuyu çalışmak istiyor] ' + istenenKonu.slice(0, 120)); } catch (e) {} }, 400);
-        if (ODEV) { const m = $('oMetin').value.trim(); setTimeout(() => { try { sohbet && sohbet.sendUserMessage('[Ödev bilgisi] Sınıf: ' + $('oSinif').value + ', Ders: ' + $('oDers').value + ', Ödev: ' + (m || 'henüz yazmadı, sor')); } catch (e) { console.error(e); } }, 400); if (m) satirYaz('Ödev: ' + m, 'sari'); }
+        let ek = '';
+        if (istenenKonu && !ODEV) ek = '[Öğrenci bu konuyu seçti] ' + istenenKonu.slice(0, 120) + '. Kısa selamından sonra beklemeden doğrudan bu konuya geç.';
+        if (ODEV) { const m = $('oMetin').value.trim(); ek = '[Ödev bilgisi] Sınıf: ' + $('oSinif').value + ', Ders: ' + $('oDers').value + ', Ödev: ' + (m || 'henüz yazmadı, sor') + '. Kısa selamından sonra beklemeden ödeve geç.'; if (m) satirYaz('Ödev: ' + m, 'sari'); }
+        if (ek && !window.Mufredat) setTimeout(() => { try { sohbet && sohbet.sendContextualUpdate(ek); } catch (e) { console.error(e); } }, 250);
         clearTimeout(saat); saat = setTimeout(() => { kullaniciBitirdi = true; bitir().then(() => durum('Süre doldu. Teşekkür ederiz.')); }, dk * 60000);
         clearInterval(sayac); sayac = setInterval(() => {
           const k = Math.max(0, dk * 60 - (Date.now() - basladi) / 1000);
