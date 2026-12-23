@@ -5,18 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Satranç Ansiklopedisi · Ders</title>
 <meta name="description" content="İnteraktif Satranç Ansiklopedisi karekod dersi">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-  :root { --acik:#E9CFA3; --koyu:#7A4A2A; --yesil:#1F3D33; --sari:#FFC83D; --yazi:#1B1F1D; }
+  :root { --acik:#E9CFA3; --koyu:#7A4A2A; --yesil:#1f6b3a; --sari:#ffc83d; --yazi:#2b1d10; }
   * { box-sizing:border-box; }
-  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--yazi); background:linear-gradient(180deg,#FFF8EC,#F1F7FF); min-height:100vh; }
-  header { background:linear-gradient(120deg,#1F3D33,#2D6A54); color:#F4F1E8; padding:8px 14px; }
-  @media (max-width:520px) { header b { font-size:15px; } header a { display:none; } h1 { font-size:19px; } .ust { font-size:13px; margin-bottom:6px; } .dugmeler button { font-size:16px; padding:6px 14px; min-height:44px; } }
+  body { margin:0; font-family:Nunito,system-ui,sans-serif; color:var(--yazi); background:#fff8ec; min-height:100vh; }
+  header { background:#fff; border-bottom:3px solid var(--sari); padding:8px 14px; }
+  @media (max-width:520px) { header .ad { font-size:21px; } header .elif { height:40px; } header .kitap { display:none; } h1 { font-size:21px; } .ust { font-size:13px; margin-bottom:6px; } .dugmeler button { font-size:16px; padding:6px 14px; min-height:44px; } }
   header .ic { max-width:760px; margin:0 auto; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
-  header a { color:#FFE3A3; font-weight:700; text-decoration:none; font-size:15px; }
-  header b { font-size:17px; }
+  header a { color:var(--yesil); text-decoration:none; display:flex; align-items:center; gap:8px; }
+  header .ad { font:800 26px "Baloo 2",sans-serif; }
+  header .elif { height:52px; width:auto; display:block; }
+  header .kitap { font:700 15px Nunito,sans-serif; color:#8a5a14; background:#fff3cf; border:2px solid var(--sari); border-radius:999px; padding:4px 12px; }
   main { max-width:760px; margin:0 auto; padding:14px 12px 40px; }
-  h1 { font-size:22px; margin:4px 0 2px; }
-  .ust { font-size:14px; color:#4A524E; margin-bottom:10px; }
+  h1 { font:800 26px "Baloo 2",sans-serif; color:var(--yesil); margin:4px 0 2px; line-height:1.15; }
+  .ust { font-size:14px; font-weight:700; color:#8a5a14; margin-bottom:8px; }
   .sahne { position:relative; width:min(100%,560px,calc(100vh - 330px)); min-width:260px; margin:0 auto; aspect-ratio:1/1; border:8px solid #4A2C17; border-radius:8px; box-shadow:0 8px 20px rgba(0,0,0,.25); }
   .izgara { position:absolute; inset:0; display:grid; grid-template-columns:repeat(8,1fr); grid-template-rows:repeat(8,1fr); }
   .kare { position:relative; display:flex; align-items:center; justify-content:center; }
@@ -30,27 +33,27 @@
   .carpi { position:absolute; inset:8%; z-index:3; color:#D8261C; font-weight:900; font-size:clamp(20px,6vw,44px); display:flex; align-items:center; justify-content:center; text-shadow:0 0 4px #fff; }
   @keyframes belir { from { transform:scale(0); } to { transform:scale(1); } }
   svg.oklar { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:4; }
-  .bilgi { background:#fff; border:2px solid #E4DED1; border-radius:16px; padding:14px; margin-top:14px; font-size:18px; line-height:1.5; }
+  .bilgi { background:#fff; border:3px solid var(--sari); border-radius:20px; box-shadow:0 4px 0 #f0d58a; padding:14px; margin-top:14px; font-size:18px; line-height:1.5; }
   .bilgi .etiket { display:inline-block; background:var(--yesil); color:#fff; border-radius:999px; padding:2px 10px; font-size:14px; font-weight:700; margin-right:6px; }
   .bilgi .hamle { font-weight:800; font-size:20px; }
   .bilgi .alt { color:#4A524E; font-size:16px; margin-top:4px; }
   .dugmeler { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:12px; }
-  .dugmeler button { font:inherit; font-weight:700; font-size:17px; min-height:48px; padding:8px 18px; border-radius:999px; border:2px solid var(--yesil); background:#fff; color:var(--yesil); cursor:pointer; }
+  .dugmeler button { font:inherit; font-weight:800; font-size:17px; min-height:48px; padding:8px 18px; border-radius:999px; border:2px solid var(--yesil); background:#fff; color:var(--yesil); cursor:pointer; }
   .dugmeler button.ana { background:var(--yesil); color:#fff; }
   .dugmeler button[aria-pressed="true"] { background:var(--sari); border-color:#C9961A; color:#2b1d10; }
   .dugmeler button:disabled { opacity:.4; cursor:default; }
   .adim { text-align:center; margin-top:8px; font-size:15px; color:#4A524E; }
-  details { margin-top:14px; background:rgba(255,255,255,.8); border-radius:12px; padding:10px 14px; font-size:16px; line-height:1.5; }
+  details { margin-top:14px; background:#fff; border:2px solid #f0e2c2; border-radius:16px; padding:10px 14px; font-size:16px; line-height:1.5; }
   summary { cursor:pointer; font-weight:700; }
   .bulunamadi { background:#FFF4E0; border:2px solid #E8C17A; border-radius:16px; padding:16px; font-size:17px; line-height:1.5; }
   .liste a { display:block; padding:8px 0; color:#1F3D33; font-weight:700; }
   footer { text-align:center; font-size:13px; color:#6A716D; margin-top:24px; line-height:1.6; }
-  footer a { color:#1F3D33; }
+  footer a { color:var(--yesil); }
   @media (prefers-reduced-motion: reduce) { .kare img, .nokta { transition:none; animation:none; } }
 </style>
 </head>
 <body>
-<header><div class="ic"><b>♞ İnteraktif Satranç Ansiklopedisi</b><a href="https://msgsatranc.com/">msgsatranc.com</a></div></header>
+<header><div class="ic"><a href="https://msgsatranc.com/"><img src="/gorseller/logo/kalpli-at.svg" alt="" width="42" height="42"><span class="ad">MSGsatranc.com</span></a><span class="kitap">📖 İnteraktif Satranç Ansiklopedisi</span><img class="elif" src="/gorseller/msg-elif.webp" alt=""></div></header>
 <main id="ana">
   <p class="ust">Yükleniyor…</p>
 </main>
