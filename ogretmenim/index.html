@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>MSG Benim Öğretmenim</title>
+<title>MSG Hoca</title>
 <script>
   // Eski bağlantılar (?ders=…) doğrudan ders sayfasına gitsin
   if (new URLSearchParams(location.search).get('ders')) location.replace('ders.html' + location.search + location.hash);
@@ -50,19 +50,33 @@
   .geri { background:#fff; border:2px solid #E4DED1; border-radius:999px; padding:10px 18px; font-size:17px; font-weight:700; cursor:pointer; min-height:48px; }
   .bilgi { background:#FFF4E0; border:2px solid #E8C17A; border-radius:16px; padding:14px; font-size:16px; line-height:1.5; }
   .not { font-size:14px; color:#4A524E; line-height:1.5; margin-top:26px; background:rgba(255,255,255,.7); border-radius:12px; padding:10px 12px; }
+  .uc { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:16px; margin-top:4px; }
+  .buyuk { --r:#D9822B; display:flex; flex-direction:column; gap:8px; padding:22px 20px; border-radius:22px; text-decoration:none; color:#fff; min-height:170px;
+    background:linear-gradient(150deg, var(--r), color-mix(in srgb, var(--r) 70%, #1F3D33)); box-shadow:0 6px 0 color-mix(in srgb, var(--r) 60%, #000); transition:transform .12s, box-shadow .12s; }
+  .buyuk:hover, .buyuk:focus-visible { transform:translateY(-3px); box-shadow:0 9px 0 color-mix(in srgb, var(--r) 60%, #000); outline:3px solid #fff; outline-offset:-6px; }
+  .buyuk:active { transform:translateY(3px); box-shadow:0 2px 0 color-mix(in srgb, var(--r) 60%, #000); }
+  .buyuk .e { font-size:46px; line-height:1; }
+  .buyuk b { font-size:26px; }
+  .buyuk span { font-size:16px; line-height:1.4; color:rgba(255,255,255,.92); }
+  .neden { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; margin-top:8px; }
+  .neden div { background:rgba(255,255,255,.85); border:2px solid #E4DED1; border-radius:16px; padding:14px; font-size:15px; line-height:1.45; }
+  .neden b { display:block; font-size:17px; margin-bottom:4px; }
+  .sinifcubuk { display:flex; flex-wrap:wrap; align-items:center; gap:10px; background:#fff; border:2px solid #E4DED1; border-radius:14px; padding:10px 14px; font-size:16px; margin-bottom:14px; }
+  .sinifcubuk a { color:#8A4B0F; font-weight:700; }
+  details.araclar { margin-top:26px; }
+  details.araclar summary { cursor:pointer; font-size:18px; font-weight:700; padding:10px 0; }
 </style>
 </head>
 <body>
 <header><div class="ic">
-  <h1>MSG Benim Öğretmenim</h1>
-  <p>Sesli öğretmen, kara tahta ve koçluk. Sınıfını seç, dersine başla.</p>
+  <h1>MSG Hoca</h1>
+  <p>7/24 yanındaki çalışma arkadaşın ve koçun. Videoyu izledin, anlamadığın yeri sor.</p>
 </div></header>
 <main>
   <div id="ekran" aria-live="polite"></div>
-  <p class="not">Dersler davet koduyla açılır. Ödev arkadaşı ödevi senin yerine yapmaz; ipucu vererek senin çözmeni sağlar. Kayıtlar yalnızca bu cihazda saklanır.</p>
+  <p class="not">Dersler davet koduyla açılır. MSG Hoca soruyu senin yerine çözmez; ipucu vererek senin çözmeni sağlar. Kayıtlar yalnızca bu cihazda saklanır.</p>
 </main>
 <script>
-// Sitede hazır olan dersler (ders.html?ders=…)
 const LISE = [['matematik','Matematik','📐'],['fizik','Fizik','🧲'],['kimya','Kimya','🧪'],['biyoloji','Biyoloji','🧬'],['edebiyat','Edebiyat','📜'],['tarih','Tarih','🏛️'],['turkce','Türkçe','📖']];
 const LGS = [['om_matematik','Matematik','📐'],['om_fen','Fen Bilimleri','🔬'],['om_turkce','Türkçe','📖'],['om_inkilap','Sosyal ve İnkılap','🇹🇷'],['om_din','Din Kültürü','🕌'],['om_ingilizce','İngilizce','🇬🇧']];
 const ILKOKUL = {
@@ -74,57 +88,71 @@ const ILKOKUL = {
 const ORTAOKUL = [['om_matematik','Matematik','📐'],['om_fen','Fen Bilimleri','🔬'],['om_turkce','Türkçe','📖'],['sosyal','Sosyal Bilgiler','🗺️'],['om_din','Din Kültürü','🕌'],['om_ingilizce','İngilizce','🇬🇧']];
 const LISE_EK = [['cografya','Coğrafya','🌍'],['ingilizce','İngilizce','🇬🇧'],['din_lise','Din Kültürü','🕌']];
 const ODEV = ['odev','Ödev arkadaşım','📒','İpucuyla birlikte çözer, senin yerine yapmaz'];
-
 const KADEMELER = {
   ilkokul:  { renk:'#FFB547', ad:'İlkokul', ikon:'🎒', alt:'1, 2, 3 ve 4. sınıf', siniflar:[1,2,3,4] },
   ortaokul: { renk:'#4C9BE8', ad:'Ortaokul', ikon:'📘', alt:'5, 6, 7 ve 8. sınıf · LGS', siniflar:[5,6,7,8] },
   lise:     { renk:'#8E6CE0', ad:'Lise', ikon:'🎓', alt:'9, 10, 11 ve 12. sınıf · TYT–AYT', siniflar:[9,10,11,12] }
 };
+const MODLAR = {
+  soru: { ad:'Soru sor', e:'🙋', alt:'Takıldığın soruyu sor, adım adım birlikte çözelim.', renk:'#E0632B', baslik:'Hangi dersten soru soracaksın?' },
+  konu: { ad:'Konu çalış', e:'📚', alt:'Anlamadığın konuyu tahtada, konuşarak birlikte çalışalım.', renk:'#2D6A54', baslik:'Hangi dersi çalışacaksın?' }
+};
 const ARACLAR = [
   ['deneme.html','📝','Deneme optik formu','LGS, TYT, AYT, KPSS: işaretle, netini gör','#2FB37A'],
-  ['randevu.html','📅','Randevu','Özel ders için uygun gün ve saati seç','#F07AA8'],
-  ['deneyler.html','🧪','Deney animasyonları','Fizik, kimya ve biyoloji deneylerini kendin yap','#1DB5C4'],
-  ['kocluk.html','📈','Koçluk panelim','Hedef, haftalık program ve deneme netlerin','#F28C38'],
+  ['deneyler.html','🧪','Deney animasyonları','Fizik, kimya ve biyoloji deneyleri','#1DB5C4'],
+  ['randevu.html','📅','Randevu','Uygun gün ve saati seç','#F07AA8'],
   ['destek.html','❓','Yardım','Sık sorulanlar ve iletişim','#7B8794']
 ];
-
 const $ = id => document.getElementById(id);
 const panel = (href, ikon, baslik, aciklama, sinif, renk) =>
   '<a class="panel' + (sinif ? ' ' + sinif : '') + '" href="' + href + '"' + (renk ? ' style="--r:' + renk + '"' : '') + '><span class="ikon" aria-hidden="true">' + ikon + '</span><b>' + baslik + '</b>' + (aciklama ? '<span>' + aciklama + '</span>' : '') + '</a>';
 const RENKLER = ['#FFB547','#4C9BE8','#8E6CE0','#2FB37A','#F07AA8','#1DB5C4','#F28C38','#E05D5D','#6C8CF5'];
-const dersPanelleri = (liste, not, sinif) => liste.map(([k, ad, ikon], i) => panel('ders.html?ders=' + k + (sinif ? '&sinif=' + sinif : ''), ikon, ad, not || '', '', RENKLER[i % RENKLER.length])).join('');
-const odevPaneli = () => panel('ders.html?ders=' + ODEV[0], ODEV[2], ODEV[1], ODEV[3], 'koyu');
+const dersLink = (k, sinif, mod) => 'ders.html?ders=' + k + (sinif ? '&sinif=' + sinif : '') + (mod === 'soru' ? '&mod=soru' : '');
+const sonSinif = () => { try { const v = localStorage.getItem('msghoca.sinif') || ''; const [k, s] = v.split('/'); return KADEMELER[k] && KADEMELER[k].siniflar.includes(+s) ? [k, +s] : null; } catch (e) { return null; } };
+const buyuk = (href, e, ad, alt, renk) => '<a class="buyuk" href="' + href + '" style="--r:' + renk + '"><span class="e" aria-hidden="true">' + e + '</span><b>' + ad + '</b><span>' + alt + '</span></a>';
 
 function anaEkran() {
-  return '<h2 style="margin-top:0">Sınıfını seç</h2><div class="izgara">' +
-    Object.entries(KADEMELER).map(([k, d]) => panel('#' + k, d.ikon, d.ad, d.alt, '', d.renk)).join('') +
+  const ss = sonSinif();
+  const hedef = m => '#' + m + (ss ? '/' + ss[0] + '/' + ss[1] : '');
+  return (ss ? '<div class="sinifcubuk">🎒 Sınıfın: <b>' + ss[1] + '. sınıf</b> <a href="#sinif">değiştir</a></div>' : '') +
+    '<div class="uc">' +
+    buyuk(hedef('soru'), MODLAR.soru.e, MODLAR.soru.ad, MODLAR.soru.alt, MODLAR.soru.renk) +
+    buyuk(hedef('konu'), MODLAR.konu.e, MODLAR.konu.ad, MODLAR.konu.alt, MODLAR.konu.renk) +
+    buyuk('kocluk.html', '📈', 'Durumum', 'Nerede zorlandığını gör, haftalık planını yap, deneme netlerini takip et.', '#6C5CC4') +
+    '</div>' +
+    '<h2>Neden MSG Hoca?</h2><div class="neden">' +
+    '<div><b>🌙 İstediğin an</b>Gece yarısı bile, sınavdan önceki akşam bile hazır.</div>' +
+    '<div><b>🔁 Sıkılmaz</b>Anlamadığın yeri istediğin kadar tekrar sor.</div>' +
+    '<div><b>✅ Kontrol edilmiş cevap</b>Matematik, fizik ve kimyada sonuçlar hesap motoruyla doğrulanır.</div>' +
+    '<div><b>🗣️ Konuşarak</b>Yazmak zorunda değilsin; sesli sor, tahtada birlikte çözün.</div>' +
+    '</div>' +
+    '<details class="araclar"><summary>Diğer araçlar</summary><div class="izgara">' +
+    panel('ders.html?ders=' + ODEV[0], ODEV[2], ODEV[1], ODEV[3], 'koyu') +
     panel('ders.html?ders=kpss', '🏅', 'KPSS', 'Genel Yetenek · Genel Kültür', '', '#E05D5D') +
-    '</div><h2>Araçlar</h2><div class="izgara">' + odevPaneli() +
-    ARACLAR.map(a => panel(a[0], a[1], a[2], a[3], '', a[4])).join('') + '</div>';
+    ARACLAR.map(a => panel(a[0], a[1], a[2], a[3], '', a[4])).join('') + '</div></details>';
 }
 
-function kademeEkrani(k) {
+function kademeEkrani(mod, k) {
+  if (!k) return yol([[mod ? MODLAR[mod].ad : 'Sınıf seç']]) + '<h2 style="margin-top:6px">Okulun hangisi?</h2><div class="izgara">' +
+    Object.entries(KADEMELER).map(([kk, d]) => panel('#' + (mod || 'sinif') + '/' + kk, d.ikon, d.ad, d.alt, '', d.renk)).join('') + '</div>';
   const d = KADEMELER[k];
-  return yol([[d.ad]]) + '<h2 style="margin-top:6px">' + d.ikon + ' ' + d.ad + ': kaçıncı sınıftasın?</h2><div class="izgara">' +
-    d.siniflar.map((s, i) => panel('#' + k + '/' + s, '<b style="font-size:26px;color:#fff">' + s + '</b>', s + '. sınıf', '', '', RENKLER[(i * 2 + Object.keys(KADEMELER).indexOf(k)) % RENKLER.length])).join('') + '</div>';
+  return yol([[mod ? MODLAR[mod].ad : 'Sınıf seç', '#' + (mod || 'sinif')], [d.ad]]) + '<h2 style="margin-top:6px">' + d.ikon + ' ' + d.ad + ': kaçıncı sınıftasın?</h2><div class="izgara">' +
+    d.siniflar.map((s, i) => panel('#' + (mod || 'sinif') + '/' + k + '/' + s, '<b style="font-size:26px;color:#fff">' + s + '</b>', s + '. sınıf', '', '', RENKLER[(i * 2 + Object.keys(KADEMELER).indexOf(k)) % RENKLER.length])).join('') + '</div>';
 }
 
-function sinifEkrani(k, s) {
-  const d = KADEMELER[k];
-  let govde;
-  if (k === 'ilkokul') {
-    govde = '<div class="izgara">' + dersPanelleri(ILKOKUL[s], s + '. sınıf konuları', s) + '</div>';
-  } else if (k === 'ortaokul' && s === 8) {
-    govde = '<div class="izgara">' + dersPanelleri(LGS, '8. sınıf · LGS konuları', 8) + odevPaneli() + '</div>';
-  } else if (k === 'ortaokul') {
-    govde = '<div class="izgara">' + dersPanelleri(ORTAOKUL, s + '. sınıf konuları', s) + odevPaneli() + '</div>';
-  } else {
-    const not = s >= 11 ? s + '. sınıf · TYT–AYT' : s + '. sınıf konuları';
-    const liste = LISE.map(d => d[0] === 'tarih' && s === 12 ? ['tarih', 'İnkılap Tarihi', '🇹🇷'] : d[0] === 'turkce' ? ['turkce', 'Türkçe (TYT)', '📖'] : d).concat(LISE_EK, s === 10 || s === 11 ? [['felsefe', 'Felsefe', '🤔']] : []);
-    govde = '<div class="izgara">' + liste.map(([kk, ad, ikon], i) => panel('ders.html?ders=' + kk + '&sinif=' + (kk === 'turkce' && s > 9 ? 'tyt' : s), ikon, ad, not, '', RENKLER[i % RENKLER.length])).join('') + odevPaneli() + '</div>';
-  }
-  return yol([[d.ad, '#' + k], [s + '. sınıf']]) + '<h2 style="margin-top:6px">' + s + '. sınıf: dersini seç</h2>' + govde +
-    '<h2>Araçlar</h2><div class="izgara">' + ARACLAR.slice(0, 4).map(a => panel(a[0], a[1], a[2], a[3], '', a[4])).join('') + '</div>';
+function dersListesi(k, s) {
+  if (k === 'ilkokul') return ILKOKUL[s];
+  if (k === 'ortaokul') return s === 8 ? LGS : ORTAOKUL;
+  return LISE.map(d => d[0] === 'tarih' && s === 12 ? ['tarih', 'İnkılap Tarihi', '🇹🇷'] : d[0] === 'turkce' ? ['turkce', 'Türkçe (TYT)', '📖'] : d).concat(LISE_EK, s === 10 || s === 11 ? [['felsefe', 'Felsefe', '🤔']] : []);
+}
+
+function dersEkrani(mod, k, s) {
+  const d = KADEMELER[k], M = MODLAR[mod];
+  const not = k === 'lise' ? (s >= 11 ? s + '. sınıf · TYT–AYT' : s + '. sınıf') : k === 'ortaokul' && s === 8 ? '8. sınıf · LGS' : s + '. sınıf';
+  const liste = dersListesi(k, s);
+  return yol([[M.ad, '#' + mod], [s + '. sınıf']]) + '<h2 style="margin-top:6px">' + M.e + ' ' + M.baslik + '</h2><div class="izgara">' +
+    liste.map(([kk, ad, ikon], i) => panel(dersLink(kk, kk === 'turkce' && k === 'lise' && s > 9 ? 'tyt' : s, mod), ikon, ad, not, '', RENKLER[i % RENKLER.length])).join('') +
+    (k !== 'ilkokul' ? panel('ders.html?ders=' + ODEV[0], ODEV[2], ODEV[1], ODEV[3], 'koyu') : '') + '</div>';
 }
 
 function yol(parcalar) {
@@ -133,11 +161,18 @@ function yol(parcalar) {
 }
 
 function ciz() {
-  const [k, s] = location.hash.replace('#', '').split('/');
+  let p = location.hash.replace('#', '').split('/').filter(Boolean);
+  if (KADEMELER[p[0]]) p = ['konu'].concat(p); // eski bağlantılar (#lise/10)
+  const [m, k, s] = p;
   let html = anaEkran();
-  if (KADEMELER[k]) html = s && KADEMELER[k].siniflar.includes(+s) ? sinifEkrani(k, +s) : kademeEkrani(k);
+  if (m === 'sinif') {
+    if (k && s && KADEMELER[k] && KADEMELER[k].siniflar.includes(+s)) { try { localStorage.setItem('msghoca.sinif', k + '/' + s); } catch (e) {} location.hash = ''; return; }
+    html = kademeEkrani(null, KADEMELER[k] ? k : null);
+  } else if (MODLAR[m]) {
+    if (k && s && KADEMELER[k] && KADEMELER[k].siniflar.includes(+s)) { try { localStorage.setItem('msghoca.sinif', k + '/' + s); } catch (e) {} html = dersEkrani(m, k, +s); }
+    else html = kademeEkrani(m, KADEMELER[k] ? k : null);
+  }
   $('ekran').innerHTML = html;
-  try { localStorage.setItem('ogretmenim.sonSinif', location.hash); } catch (e) {}
   window.scrollTo(0, 0);
 }
 addEventListener('hashchange', ciz);

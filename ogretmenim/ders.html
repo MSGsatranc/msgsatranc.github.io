@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>MSG Benim Öğretmenim · Deneme dersi</title>
+<title>MSG Hoca · Deneme dersi</title>
 <style>
   :root { --yesil:#1F3D33; --turuncu:#D9822B; --zemin:#F6F3EC; --yazi:#1B1F1D; }
   * { box-sizing: border-box; }
@@ -65,7 +65,7 @@
 </head>
 <body>
 <header>
-  <h1>MSG Benim Öğretmenim</h1>
+  <h1>MSG Hoca</h1>
   <p id="altBaslik">Matematik · TYT Problemler · Deneme dersi (yalnızca davetliler için)</p>
   <nav id="dersSec" aria-label="Dersler" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px"></nav>
   <p style="margin:12px 0 0"><a href="./" style="color:#F2B35B;font-weight:700">🏠 Ana sayfa</a> · <a href="kocluk.html" style="color:#F2B35B;font-weight:700">📈 Koçluk panelim</a> · <a href="destek.html" style="color:#F2B35B;font-weight:700">❓ Yardım</a></p>
@@ -242,7 +242,7 @@ function ekle(kim, metin) {
 }
 
 $('altBaslik').textContent = SEVIYELER[DERS_BILGI.seviye || 'lise'] + ' · ' + DERS_BILGI.ad + (SINIF ? ' · ' + SINIF_AD(SINIF) : '') + ' · Deneme dersi (yalnızca davetliler için)';
-document.title = 'MSG Benim Öğretmenim · ' + DERS_BILGI.ad + ' deneme dersi';
+document.title = 'MSG Hoca · ' + DERS_BILGI.ad + (SORU_MODU ? ' · Soru sor' : '');
 Object.entries(SEVIYELER).forEach(([sv, baslik]) => {
   const grup = document.createElement('div'); grup.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;align-items:center;width:100%';
   const h = document.createElement('span'); h.textContent = baslik + ':'; h.style.cssText = 'color:#F2B35B;font-weight:700;min-width:150px';
@@ -351,7 +351,7 @@ function tahtaResmi() {
   x.fillText(ad + ' · ' + new Date().toLocaleDateString('tr-TR'), P, 80);
   x.font = '44px Caveat, "Comic Sans MS", cursive';
   parca.forEach((s, i) => { if (s.c === 'ayrac') { x.strokeStyle = 'rgba(244,241,232,.35)'; x.setLineDash([10, 10]); x.beginPath(); x.moveTo(P, 132 + i * 58); x.lineTo(W - P, 132 + i * 58); x.stroke(); x.setLineDash([]); return; } x.fillStyle = R[s.c] || R.beyaz; x.fillText((s.c === 'ogrenci' && i ? '✎ ' : '') + s.t, P, 150 + i * 58); });
-  x.fillStyle = 'rgba(244,241,232,.5)'; x.font = '22px Inter, sans-serif'; x.fillText('MSG Benim Öğretmenim', P, cv.height - 40);
+  x.fillStyle = 'rgba(244,241,232,.5)'; x.font = '22px Inter, sans-serif'; x.fillText('MSG Hoca', P, cv.height - 40);
   return cv;
 }
 function tahtaKaydet() {
@@ -488,6 +488,8 @@ const KLAVYELER = {
 };
 const SESLI = { '−':'eksi','×':'çarpı','÷':'bölü','/':'kesir çizgisi','²':'kare','³':'küp','√':'karekök','π':'pi','°':'derece','≤':'küçük eşit','≥':'büyük eşit','·':'çarpı nokta','½':'yarım','≠':'eşit değil','≈':'yaklaşık','|':'mutlak değer çizgisi','ⁿ':'üssü n','∛':'küpkök','∠':'açı','△':'üçgen','∥':'paralel','⊥':'dik','≅':'eş','∼':'benzer','∈':'elemanıdır','∉':'elemanı değildir','∪':'birleşim','∩':'kesişim','⊂':'alt kümesi','∅':'boş küme','∞':'sonsuz','→':'ok','⇌':'çift yönlü ok','↑':'gaz çıkışı','↓':'çökelme','Δ':'delta','∘':'bileşke','f⁻¹':'ters fonksiyon','♀':'dişi','♂':'erkek','⁺':'artı yük','⁻':'eksi yük' };
 const DERS = (new URLSearchParams(location.search).get('ders') || 'matematik').toLocaleLowerCase('tr');
+const SORU_MODU = new URLSearchParams(location.search).get('mod') === 'soru';
+const SORU_BILGI = '[Soru modu] Öğrenci konu anlatımı değil, takıldığı bir soruyu çözmek için geldi. Selamdan sonra hemen sorusunu iste (söyleyebilir ya da tahtaya yazabilir). Soruyu tahtaya yaz, cevabı söyleme; adım adım, ipucu vererek öğrencinin çözmesini sağla. Hata yaparsa hatanın kaynağı olan eksik konuyu kısaca göster. Bitince "Benzer bir soru daha çözelim mi?" diye sor.\n\n';
 const KLAVYE = KLAVYELER[DERS] || KLAVYELER[DERS_BILGI.klavye] || KLAVYELER.matematik;
 function tusEkle(k) { const i = $('ogrSatir'); const s = i.selectionStart ?? i.value.length; i.value = i.value.slice(0, s) + k + i.value.slice(i.selectionEnd ?? s); i.focus(); i.selectionStart = i.selectionEnd = s + k.length; }
 function grupGoster(ad) {
@@ -533,7 +535,7 @@ async function baslatIc() {
               Mufredat.kilavuz(DERS_ANAHTAR),
               'Bu sınıfın konuları (MEB programı):\n' + Mufredat.metin(DERS_ANAHTAR, SINIF)].join('\n\n');
             const ekBilgi = (ODEV || secilenKonu) ? (ODEV ? '[Ödev bilgisi] Sınıf: ' + $('oSinif').value + ', Ders: ' + $('oDers').value + ', Ödev: ' + ($('oMetin').value.trim() || 'henüz yazmadı, sor') + '. Kısa selamından sonra beklemeden ödeve geç.\n\n' : '[Öğrenci bu konuyu seçti] ' + secilenKonu.slice(0, 120) + '. Kısa selamından sonra beklemeden doğrudan bu konuya geç.\n\n') : '';
-            setTimeout(() => { try { sohbet && sohbet.sendContextualUpdate((ekBilgi + b).slice(0, 9000)); } catch (e) { console.error(e); } }, 250);
+            setTimeout(() => { try { sohbet && sohbet.sendContextualUpdate(((SORU_MODU ? SORU_BILGI : '') + ekBilgi + b).slice(0, 9000)); } catch (e) { console.error(e); } }, 250);
           }
         } catch (e) { console.error(e); }
         // Konu/ödev bilgisi sessiz bağlam olarak gider: açılış selamını yarıda kesmesin.
@@ -541,6 +543,7 @@ async function baslatIc() {
         let ek = '';
         if (istenenKonu && !ODEV) ek = '[Öğrenci bu konuyu seçti] ' + istenenKonu.slice(0, 120) + '. Kısa selamından sonra beklemeden doğrudan bu konuya geç.';
         if (ODEV) { const m = $('oMetin').value.trim(); ek = '[Ödev bilgisi] Sınıf: ' + $('oSinif').value + ', Ders: ' + $('oDers').value + ', Ödev: ' + (m || 'henüz yazmadı, sor') + '. Kısa selamından sonra beklemeden ödeve geç.'; if (m) satirYaz('Ödev: ' + m, 'sari'); }
+        if (SORU_MODU && !window.Mufredat) ek = SORU_BILGI + ek;
         if (ek && !window.Mufredat) setTimeout(() => { try { sohbet && sohbet.sendContextualUpdate(ek); } catch (e) { console.error(e); } }, 250);
         clearTimeout(saat); saat = setTimeout(() => { kullaniciBitirdi = true; bitir().then(() => durum('Süre doldu. Teşekkür ederiz.')); }, dk * 60000);
         clearInterval(sayac); sayac = setInterval(() => {
