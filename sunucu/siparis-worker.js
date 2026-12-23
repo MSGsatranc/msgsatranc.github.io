@@ -14,7 +14,7 @@
  */
 const TUZ = 'siparis-2026:';
 const KURUCU = '286464aefc38673ec778cda9b0f7ea037cdb01782e034ff382658562729e5948';
-const FIYAT = 1350;
+const FIYAT = 1650;
 const DURUMLAR = ['yeni', 'odendi', 'kargolandi', 'iptal'];
 const SINIR = { ad: 80, tel: 25, eposta: 100, il: 40, ilce: 60, adres: 400, imza: 120, notlar: 300, kargo: 60 };
 
