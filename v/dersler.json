@@ -1,0 +1,636 @@
+{
+"046": {
+"kod": "046",
+"baslik": "Vezir · Kenarda (a4): 21 kare",
+"not": "Vezir bu konumda yatayda yedi, dikeyde yedi, çaprazlarda da yedi kareyi tutuyor. Toplam yirmi bir kareyi kontrol ediyor.",
+"sayfa": 58,
+"bas": 0,
+"adimlar": [
+{
+"fen": "8/8/8/8/Q7/8/8/8",
+"san": "",
+"ok": [],
+"isaret": [
+[
+"a1",
+"+"
+],
+[
+"d1",
+"+"
+],
+[
+"a2",
+"+"
+],
+[
+"c2",
+"+"
+],
+[
+"a3",
+"+"
+],
+[
+"b3",
+"+"
+],
+[
+"b4",
+"+"
+],
+[
+"c4",
+"+"
+],
+[
+"d4",
+"+"
+],
+[
+"e4",
+"+"
+],
+[
+"f4",
+"+"
+],
+[
+"g4",
+"+"
+],
+[
+"h4",
+"+"
+],
+[
+"a5",
+"+"
+],
+[
+"b5",
+"+"
+],
+[
+"a6",
+"+"
+],
+[
+"c6",
+"+"
+],
+[
+"a7",
+"+"
+],
+[
+"d7",
+"+"
+],
+[
+"a8",
+"+"
+],
+[
+"e8",
+"+"
+]
+],
+"etiket": "Taşın etki alanı",
+"metin": "Vezir bu konumda yatayda yedi, dikeyde yedi, çaprazlarda da yedi kareyi tutuyor. Toplam yirmi bir kareyi kontrol ediyor.",
+"alt": ""
+}
+],
+"konu": "Taşların hareketi · Vezir"
+},
+"047": {
+"kod": "047",
+"baslik": "Vezir · Köşede (a1): 21 kare",
+"not": "Vezir bu konumda yatayda yedi, dikeyde yedi, çaprazlarda da yedi kareyi tutuyor. Toplam yirmi bir kareyi kontrol ediyor.",
+"sayfa": 58,
+"bas": 0,
+"adimlar": [
+{
+"fen": "8/8/8/8/8/8/8/Q7",
+"san": "",
+"ok": [],
+"isaret": [
+[
+"b1",
+"+"
+],
+[
+"c1",
+"+"
+],
+[
+"d1",
+"+"
+],
+[
+"e1",
+"+"
+],
+[
+"f1",
+"+"
+],
+[
+"g1",
+"+"
+],
+[
+"h1",
+"+"
+],
+[
+"a2",
+"+"
+],
+[
+"b2",
+"+"
+],
+[
+"a3",
+"+"
+],
+[
+"c3",
+"+"
+],
+[
+"a4",
+"+"
+],
+[
+"d4",
+"+"
+],
+[
+"a5",
+"+"
+],
+[
+"e5",
+"+"
+],
+[
+"a6",
+"+"
+],
+[
+"f6",
+"+"
+],
+[
+"a7",
+"+"
+],
+[
+"g7",
+"+"
+],
+[
+"a8",
+"+"
+],
+[
+"h8",
+"+"
+]
+],
+"etiket": "Taşın etki alanı",
+"metin": "Vezir bu konumda yatayda yedi, dikeyde yedi, çaprazlarda da yedi kareyi tutuyor. Toplam yirmi bir kareyi kontrol ediyor.",
+"alt": ""
+}
+],
+"konu": "Taşların hareketi · Vezir"
+},
+"048": {
+"kod": "048",
+"baslik": "Vezir · A: Konum",
+"not": "Sıra beyazda. Vezir d1 karesinden d4 karesine geliyor. g7 karesindeki kale artık onun çaprazında. Siyah h6 sürünce beyaz vezir e5 ve f6 üzerinden geçip g7 karesindeki kaleyi alıyor. d4 boşalıyor.",
+"sayfa": 59,
+"bas": 0,
+"adimlar": [
+{
+"fen": "1k6/6rp/8/8/8/8/8/K2Q4",
+"san": "",
+"ok": [],
+"isaret": [],
+"etiket": "Başlangıç",
+"metin": "Sıra beyazda.",
+"alt": "Hamleleri sırayla izle."
+},
+{
+"fen": "1k6/6rp/8/8/3Q4/8/8/K7",
+"san": "Vd4",
+"ok": [
+"d1d4"
+],
+"isaret": [],
+"etiket": "Beyaz",
+"metin": "Beyaz, d1 karesindeki vezirini d4 karesine oynuyor.",
+"alt": ""
+},
+{
+"fen": "1k6/6r1/7p/8/3Q4/8/8/K7",
+"san": "h6",
+"ok": [
+"h7h6"
+],
+"isaret": [],
+"etiket": "Siyah",
+"metin": "Siyah, h7 karesindeki piyonunu h6 karesine oynuyor.",
+"alt": ""
+},
+{
+"fen": "1k6/6Q1/7p/8/8/8/8/K7",
+"san": "Vxg7",
+"ok": [
+"d4g7"
+],
+"isaret": [],
+"etiket": "Beyaz",
+"metin": "Beyaz, d4 karesindeki veziriyle g7 karesindeki kaleyi alıyor.",
+"alt": ""
+}
+],
+"konu": "Taşların hareketi · Vezir"
+},
+"049": {
+"kod": "049",
+"baslik": "Vezir · B: Tehdit",
+"not": "Sıra beyazda. Vezir d1 karesinden d4 karesine geliyor. g7 karesindeki kale artık onun çaprazında. Siyah h6 sürünce beyaz vezir e5 ve f6 üzerinden geçip g7 karesindeki kaleyi alıyor. d4 boşalıyor.",
+"sayfa": 59,
+"bas": 1,
+"adimlar": [
+{
+"fen": "1k6/6rp/8/8/8/8/8/K2Q4",
+"san": "",
+"ok": [],
+"isaret": [],
+"etiket": "Başlangıç",
+"metin": "Sıra beyazda.",
+"alt": "Hamleleri sırayla izle."
+},
+{
+"fen": "1k6/6rp/8/8/3Q4/8/8/K7",
+"san": "Vd4",
+"ok": [
+"d1d4"
+],
+"isaret": [],
+"etiket": "Beyaz",
+"metin": "Beyaz, d1 karesindeki vezirini d4 karesine oynuyor.",
+"alt": ""
+},
+{
+"fen": "1k6/6r1/7p/8/3Q4/8/8/K7",
+"san": "h6",
+"ok": [
+"h7h6"
+],
+"isaret": [],
+"etiket": "Siyah",
+"metin": "Siyah, h7 karesindeki piyonunu h6 karesine oynuyor.",
+"alt": ""
+},
+{
+"fen": "1k6/6Q1/7p/8/8/8/8/K7",
+"san": "Vxg7",
+"ok": [
+"d4g7"
+],
+"isaret": [],
+"etiket": "Beyaz",
+"metin": "Beyaz, d4 karesindeki veziriyle g7 karesindeki kaleyi alıyor.",
+"alt": ""
+}
+],
+"konu": "Taşların hareketi · Vezir"
+},
+"050": {
+"kod": "050",
+"baslik": "Vezir · C: 1...h6",
+"not": "Sıra beyazda. Vezir d1 karesinden d4 karesine geliyor. g7 karesindeki kale artık onun çaprazında. Siyah h6 sürünce beyaz vezir e5 ve f6 üzerinden geçip g7 karesindeki kaleyi alıyor. d4 boşalıyor.",
+"sayfa": 59,
+"bas": 2,
+"adimlar": [
+{
+"fen": "1k6/6rp/8/8/8/8/8/K2Q4",
+"san": "",
+"ok": [],
+"isaret": [],
+"etiket": "Başlangıç",
+"metin": "Sıra beyazda.",
+"alt": "Hamleleri sırayla izle."
+},
+{
+"fen": "1k6/6rp/8/8/3Q4/8/8/K7",
+"san": "Vd4",
+"ok": [
+"d1d4"
+],
+"isaret": [],
+"etiket": "Beyaz",
+"metin": "Beyaz, d1 karesindeki vezirini d4 karesine oynuyor.",
+"alt": ""
+},
+{
+"fen": "1k6/6r1/7p/8/3Q4/8/8/K7",
+"san": "h6",
+"ok": [
+"h7h6"
+],
+"isaret": [],
+"etiket": "Siyah",
+"metin": "Siyah, h7 karesindeki piyonunu h6 karesine oynuyor.",
+"alt": ""
+},
+{
+"fen": "1k6/6Q1/7p/8/8/8/8/K7",
+"san": "Vxg7",
+"ok": [
+"d4g7"
+],
+"isaret": [],
+"etiket": "Beyaz",
+"metin": "Beyaz, d4 karesindeki veziriyle g7 karesindeki kaleyi alıyor.",
+"alt": ""
+}
+],
+"konu": "Taşların hareketi · Vezir"
+},
+"051": {
+"kod": "051",
+"baslik": "Vezir · D: Taş alması ve son konum",
+"not": "Sıra beyazda. Vezir d1 karesinden d4 karesine geliyor. g7 karesindeki kale artık onun çaprazında. Siyah h6 sürünce beyaz vezir e5 ve f6 üzerinden geçip g7 karesindeki kaleyi alıyor. d4 boşalıyor.",
+"sayfa": 59,
+"bas": 3,
+"adimlar": [
+{
+"fen": "1k6/6rp/8/8/8/8/8/K2Q4",
+"san": "",
+"ok": [],
+"isaret": [],
+"etiket": "Başlangıç",
+"metin": "Sıra beyazda.",
+"alt": "Hamleleri sırayla izle."
+},
+{
+"fen": "1k6/6rp/8/8/3Q4/8/8/K7",
+"san": "Vd4",
+"ok": [
+"d1d4"
+],
+"isaret": [],
+"etiket": "Beyaz",
+"metin": "Beyaz, d1 karesindeki vezirini d4 karesine oynuyor.",
+"alt": ""
+},
+{
+"fen": "1k6/6r1/7p/8/3Q4/8/8/K7",
+"san": "h6",
+"ok": [
+"h7h6"
+],
+"isaret": [],
+"etiket": "Siyah",
+"metin": "Siyah, h7 karesindeki piyonunu h6 karesine oynuyor.",
+"alt": ""
+},
+{
+"fen": "1k6/6Q1/7p/8/8/8/8/K7",
+"san": "Vxg7",
+"ok": [
+"d4g7"
+],
+"isaret": [],
+"etiket": "Beyaz",
+"metin": "Beyaz, d4 karesindeki veziriyle g7 karesindeki kaleyi alıyor.",
+"alt": ""
+}
+],
+"konu": "Taşların hareketi · Vezir"
+},
+"052": {
+"kod": "052",
+"baslik": "Vezir · Alıştırma 1: Hareket şeması",
+"not": "d4 karesindeki vezirin kontrol ettiği kareleri say. Yatayda yedi, dikeyde yedi, çaprazlarda on üç. Toplam yirmi yedi kare.",
+"sayfa": 60,
+"bas": 0,
+"adimlar": [
+{
+"fen": "8/8/8/8/3Q4/8/8/8",
+"san": "",
+"ok": [],
+"isaret": [
+[
+"a1",
+"+"
+],
+[
+"d1",
+"+"
+],
+[
+"g1",
+"+"
+],
+[
+"b2",
+"+"
+],
+[
+"d2",
+"+"
+],
+[
+"f2",
+"+"
+],
+[
+"c3",
+"+"
+],
+[
+"d3",
+"+"
+],
+[
+"e3",
+"+"
+],
+[
+"a4",
+"+"
+],
+[
+"b4",
+"+"
+],
+[
+"c4",
+"+"
+],
+[
+"e4",
+"+"
+],
+[
+"f4",
+"+"
+],
+[
+"g4",
+"+"
+],
+[
+"h4",
+"+"
+],
+[
+"c5",
+"+"
+],
+[
+"d5",
+"+"
+],
+[
+"e5",
+"+"
+],
+[
+"b6",
+"+"
+],
+[
+"d6",
+"+"
+],
+[
+"f6",
+"+"
+],
+[
+"a7",
+"+"
+],
+[
+"d7",
+"+"
+],
+[
+"g7",
+"+"
+],
+[
+"d8",
+"+"
+],
+[
+"h8",
+"+"
+]
+],
+"etiket": "Taşın etki alanı",
+"metin": "d4 karesindeki vezirin kontrol ettiği kareleri say. Yatayda yedi, dikeyde yedi, çaprazlarda on üç. Toplam yirmi yedi kare.",
+"alt": ""
+}
+],
+"konu": "Taşların hareketi · Vezir"
+},
+"053": {
+"kod": "053",
+"baslik": "Vezir · Alıştırma 2: d3 veziri",
+"not": "d3 karesindeki vezir sağa ve yukarı ne kadar ilerleyebilir? Sağda g3 karesine kadar gidip siyah fili alabilir. Yukarıda yalnız d4 açık. d5 karesindeki beyaz piyon yolu kapatıyor.",
+"sayfa": 60,
+"bas": 0,
+"adimlar": [
+{
+"fen": "7k/8/8/3P4/8/3Q2b1/8/K7",
+"san": "",
+"ok": [],
+"isaret": [],
+"etiket": "Başlangıç",
+"metin": "Sıra beyazda.",
+"alt": "Hamleleri sırayla izle."
+},
+{
+"fen": "7k/8/8/3P4/8/6Q1/8/K7",
+"san": "Vxg3",
+"ok": [
+"d3g3"
+],
+"isaret": [],
+"etiket": "Beyaz",
+"metin": "Beyaz, d3 karesindeki veziriyle g3 karesindeki fili alıyor.",
+"alt": ""
+}
+],
+"konu": "Taşların hareketi · Vezir"
+},
+"054": {
+"kod": "054",
+"baslik": "Vezir · Alıştırma 3: Vc4",
+"not": "Vezir c4 karesine geldiğinde a6 karesindeki kaleye saldırıyor. Aralarındaki kare hangisi? b5.",
+"sayfa": 60,
+"bas": 0,
+"adimlar": [
+{
+"fen": "7k/8/r7/8/8/8/2Q5/6K1",
+"san": "",
+"ok": [],
+"isaret": [],
+"etiket": "Başlangıç",
+"metin": "Sıra beyazda.",
+"alt": "Hamleleri sırayla izle."
+},
+{
+"fen": "7k/8/r7/8/2Q5/8/8/6K1",
+"san": "Vc4",
+"ok": [
+"c2c4"
+],
+"isaret": [],
+"etiket": "Beyaz",
+"metin": "Beyaz, c2 karesindeki vezirini c4 karesine oynuyor.",
+"alt": ""
+}
+],
+"konu": "Taşların hareketi · Vezir"
+},
+"055": {
+"kod": "055",
+"baslik": "Vezir · Alıştırma 4: f7 atını al",
+"not": "f7 karesindeki atı al. Vezir siyah atı alınca f7 karesinde kalıyor. b3 karesi boşalıyor.",
+"sayfa": 60,
+"bas": 0,
+"adimlar": [
+{
+"fen": "k7/5n2/8/8/8/1Q6/8/6K1",
+"san": "",
+"ok": [],
+"isaret": [],
+"etiket": "Başlangıç",
+"metin": "Sıra beyazda.",
+"alt": "Hamleleri sırayla izle."
+},
+{
+"fen": "k7/5Q2/8/8/8/8/8/6K1",
+"san": "Vxf7",
+"ok": [
+"b3f7"
+],
+"isaret": [],
+"etiket": "Beyaz",
+"metin": "Beyaz, b3 karesindeki veziriyle f7 karesindeki atı alıyor.",
+"alt": ""
+}
+],
+"konu": "Taşların hareketi · Vezir"
+}
+}
