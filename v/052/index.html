@@ -9,14 +9,15 @@
   :root { --acik:#E9CFA3; --koyu:#7A4A2A; --yesil:#1F3D33; --sari:#FFC83D; --yazi:#1B1F1D; }
   * { box-sizing:border-box; }
   body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--yazi); background:linear-gradient(180deg,#FFF8EC,#F1F7FF); min-height:100vh; }
-  header { background:linear-gradient(120deg,#1F3D33,#2D6A54); color:#F4F1E8; padding:12px 16px; }
+  header { background:linear-gradient(120deg,#1F3D33,#2D6A54); color:#F4F1E8; padding:8px 14px; }
+  @media (max-width:520px) { header b { font-size:15px; } header a { display:none; } h1 { font-size:19px; } .ust { font-size:13px; margin-bottom:6px; } .dugmeler button { font-size:16px; padding:6px 14px; min-height:44px; } }
   header .ic { max-width:760px; margin:0 auto; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
   header a { color:#FFE3A3; font-weight:700; text-decoration:none; font-size:15px; }
   header b { font-size:17px; }
   main { max-width:760px; margin:0 auto; padding:14px 12px 40px; }
   h1 { font-size:22px; margin:4px 0 2px; }
   .ust { font-size:14px; color:#4A524E; margin-bottom:10px; }
-  .sahne { position:relative; width:min(100%,560px); margin:0 auto; aspect-ratio:1/1; border:8px solid #4A2C17; border-radius:8px; box-shadow:0 8px 20px rgba(0,0,0,.25); }
+  .sahne { position:relative; width:min(100%,560px,calc(100vh - 330px)); min-width:260px; margin:0 auto; aspect-ratio:1/1; border:8px solid #4A2C17; border-radius:8px; box-shadow:0 8px 20px rgba(0,0,0,.25); }
   .izgara { position:absolute; inset:0; display:grid; grid-template-columns:repeat(8,1fr); grid-template-rows:repeat(8,1fr); }
   .kare { position:relative; display:flex; align-items:center; justify-content:center; }
   .kare.a { background:var(--acik); } .kare.k { background:var(--koyu); }
@@ -49,7 +50,7 @@
 </style>
 </head>
 <body>
-<header><div class="ic"><b>♞ MSG Satranç · İnteraktif Satranç Ansiklopedisi</b><a href="https://msgsatranc.com/">msgsatranc.com</a></div></header>
+<header><div class="ic"><b>♞ İnteraktif Satranç Ansiklopedisi</b><a href="https://msgsatranc.com/">msgsatranc.com</a></div></header>
 <main id="ana">
   <p class="ust">Yükleniyor…</p>
 </main>
