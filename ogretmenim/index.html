@@ -65,12 +65,39 @@
   .sinifcubuk a { color:#8A4B0F; font-weight:700; }
   details.araclar { margin-top:26px; }
   details.araclar summary { cursor:pointer; font-size:18px; font-weight:700; padding:10px 0; }
+  /* --- canlı paneller --- */
+  header .ic { display:flex; align-items:center; justify-content:space-between; gap:18px; flex-wrap:wrap; }
+  .tahta { background:#1E3B2F; border:6px solid #8B5A2B; border-radius:10px; width:290px; max-width:100%; height:112px; padding:10px 14px; box-shadow:inset 0 0 22px rgba(0,0,0,.45), 0 6px 14px rgba(0,0,0,.25);
+    font:600 19px/1.45 "Comic Sans MS","Segoe Print",cursive; color:#F4F1E8; position:relative; overflow:hidden; }
+  .tahta .s { white-space:nowrap; overflow:hidden; display:block; }
+  .tahta .y { color:#9FE3B0; } .tahta .k { color:#FFD27A; }
+  .tahta::after { content:"✏️"; position:absolute; right:8px; bottom:4px; font-size:20px; opacity:.85; animation:kalem 3s ease-in-out infinite; }
+  @keyframes kalem { 50% { transform:translate(-6px,-3px) rotate(-8deg); } }
+  .buyuk { position:relative; overflow:hidden; }
+  .buyuk::before { content:""; position:absolute; inset:-40%; background:radial-gradient(circle, rgba(255,255,255,.28), transparent 60%); animation:parilti 6s ease-in-out infinite; pointer-events:none; }
+  .buyuk:nth-child(2)::before { animation-delay:2s; } .buyuk:nth-child(3)::before { animation-delay:4s; }
+  @keyframes parilti { 0%,100% { transform:translate(-30%,-30%); opacity:.25; } 50% { transform:translate(20%,20%); opacity:.6; } }
+  .buyuk .e { display:inline-block; animation:sallan 5s ease-in-out infinite; transform-origin:50% 90%; }
+  @keyframes sallan { 0%,100% { transform:rotate(0); } 50% { transform:rotate(-7deg) translateY(-3px); } }
+  .canli { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; margin-top:8px; }
+  .kutu { background:rgba(255,255,255,.92); border:2px solid #E4DED1; border-radius:18px; padding:16px; font-size:16px; line-height:1.5; box-shadow:0 4px 0 #E4DED1; }
+  .kutu h3 { margin:0 0 8px; font-size:18px; }
+  .kutu .soru { font-weight:700; font-size:17px; }
+  .kutu button, .kutu a.dug { font:inherit; font-weight:700; border-radius:999px; padding:9px 16px; min-height:44px; border:2px solid #1F3D33; background:#fff; color:#1F3D33; cursor:pointer; text-decoration:none; display:inline-block; margin:8px 6px 0 0; }
+  .kutu a.dug { background:#E0632B; border-color:#E0632B; color:#fff; }
+  .kutu .cevap { margin-top:8px; background:#EAF7EF; border-radius:12px; padding:8px 12px; }
+  .halka { display:flex; align-items:center; gap:14px; }
+  .halka svg { flex:none; }
+  .halka .yay { transition:stroke-dashoffset 1.6s ease-out; }
+  .gun { font-size:40px; font-weight:800; color:#8E6CE0; line-height:1; }
+  .soz { font-style:italic; transition:opacity .8s; }
+  @media (prefers-reduced-motion: reduce) { .buyuk::before, .buyuk .e, .tahta::after { animation:none; } .halka .yay { transition:none; } }
 </style>
 </head>
 <body>
 <header><div class="ic">
-  <h1>MSG Hoca</h1>
-  <p>7/24 yanındaki çalışma arkadaşın ve koçun. Videoyu izledin, anlamadığın yeri sor.</p>
+  <div style="flex:1 1 340px"><h1 style="margin:0">MSG Hoca</h1><p>7/24 yanındaki çalışma arkadaşın ve koçun. Videoyu izledin, anlamadığın yeri sor.</p></div>
+  <div class="tahta" id="tahta" aria-hidden="true"></div>
 </div></header>
 <main>
   <div id="ekran" aria-live="polite"></div>
@@ -111,6 +138,66 @@ const dersLink = (k, sinif, mod) => 'ders.html?ders=' + k + (sinif ? '&sinif=' +
 const sonSinif = () => { try { const v = localStorage.getItem('msghoca.sinif') || ''; const [k, s] = v.split('/'); return KADEMELER[k] && KADEMELER[k].siniflar.includes(+s) ? [k, +s] : null; } catch (e) { return null; } };
 const buyuk = (href, e, ad, alt, renk) => '<a class="buyuk" href="' + href + '" style="--r:' + renk + '"><span class="e" aria-hidden="true">' + e + '</span><b>' + ad + '</b><span>' + alt + '</span></a>';
 
+
+// ---- canlı paneller ----
+const GUNUN_SORUSU = {
+  ilkokul: [['12 + 9 kaçtır?','Önce 12 + 8 = 20 yap, 1 ekle.','21'],['Bir kutuda 4 sıra, her sırada 5 kalem var. Kaç kalem var?','4 tane 5\'i topla ya da çarp.','20'],['Yarım saat kaç dakikadır?','1 saat 60 dakika.','30 dakika'],['48 sayısının yarısı kaçtır?','40\'ın yarısı 20, 8\'in yarısı 4.','24']],
+  ortaokul: [['3/4 ile 2/3\'ten hangisi büyüktür?','Paydaları 12 yap.','3/4 (9/12 > 8/12)'],['Bir ürün %20 indirimle 160 TL. İndirimsiz fiyatı kaç TL?','160, fiyatın %80\'i.','200 TL'],['2x + 5 = 17 ise x kaçtır?','Önce 5\'i karşıya at.','6'],['Bir üçgenin iki açısı 50° ve 70°. Üçüncü açı kaç derece?','İç açılar toplamı 180°.','60°']],
+  lise: [['x² − 5x + 6 = 0 denkleminin kökleri nedir?','Çarpımı 6, toplamı 5 olan iki sayı.','2 ve 3'],['72 km/h kaç m/s\'dir?','3,6\'ya böl.','20 m/s'],['log₂ 32 kaçtır?','2\'nin kaçıncı kuvveti 32?','5'],['2 kg kütleli cisme 10 N net kuvvet etki ediyor. İvmesi kaç m/s²?','a = F / m','5 m/s²'],['1 mol H₂O kaç gramdır? (H=1, O=16)','2·1 + 16','18 g']]
+};
+const SOZLER = ['Küçük adımlar, büyük yollar.','Anlamadığını sormak, öğrenmenin yarısıdır.','Bugün 20 dakika, yarın daha kolay.','Hata yapmak, öğrendiğinin işaretidir.','Her gün bir soru, yıl sonunda yüzlerce.','Sabır, en iyi çalışma arkadaşıdır.'];
+const gunNo = () => Math.floor((Date.now() + 3 * 3600e3) / 864e5);
+function gununSorusu() {
+  const ss = sonSinif(); const kad = ss ? ss[0] : 'lise';
+  const L = GUNUN_SORUSU[kad]; const [q, ip, c] = L[gunNo() % L.length];
+  return '<div class="kutu" style="border-color:#F2B35B;box-shadow:0 4px 0 #F2B35B"><h3>🌟 Günün sorusu</h3><div class="soru">' + q + '</div>' +
+    '<button type="button" onclick="this.nextElementSibling.hidden=false;this.hidden=true">💡 İpucu</button><div class="cevap" hidden>💡 ' + ip +
+    ' <button type="button" onclick="this.parentNode.nextElementSibling.hidden=false;this.hidden=true">Cevabı göster</button></div><div class="cevap" hidden>✅ ' + c + '</div>' +
+    '<a class="dug" href="#soru' + (ss ? '/' + ss[0] + '/' + ss[1] : '') + '">🙋 Hocayla çöz</a></div>';
+}
+function haftam() {
+  let L = []; try { L = JSON.parse(localStorage.getItem('kocluk.dersler') || '[]'); } catch (e) {}
+  const hafta = Date.now() - 7 * 864e5;
+  const dk = Math.round(L.filter(d => Date.parse(d.tarih) > hafta).reduce((t, d) => t + (d.sn || 0), 0) / 60);
+  const hedef = 120, oran = Math.min(1, dk / hedef), C = 2 * Math.PI * 34;
+  return '<div class="kutu"><h3>⏱️ Bu haftam</h3><div class="halka"><svg width="90" height="90" viewBox="0 0 90 90" aria-hidden="true"><circle cx="45" cy="45" r="34" fill="none" stroke="#EEE8DC" stroke-width="10"/>' +
+    '<circle class="yay" cx="45" cy="45" r="34" fill="none" stroke="#2FB37A" stroke-width="10" stroke-linecap="round" transform="rotate(-90 45 45)" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + C.toFixed(1) + '" data-hedef="' + (C * (1 - oran)).toFixed(1) + '"/>' +
+    '<text x="45" y="51" text-anchor="middle" font-size="18" font-weight="800" fill="#1F3D33">' + dk + ' dk</text></svg><div>' +
+    (dk ? 'Bu hafta <b>' + dk + ' dakika</b> çalıştın. Haftalık hedef: ' + hedef + ' dakika.' : 'Bu hafta henüz ders yapmadın. İlk 20 dakikayla başlayalım mı?') + '</div></div></div>';
+}
+function sinavSayac() {
+  let p = {}; try { p = JSON.parse(localStorage.getItem('kocluk.profil') || '{}'); } catch (e) {}
+  const t = p.tarih ? Date.parse(p.tarih) : NaN;
+  const gun = isNaN(t) ? null : Math.ceil((t - Date.now()) / 864e5);
+  const soz = SOZLER[gunNo() % SOZLER.length];
+  return '<div class="kutu"><h3>🎯 ' + (gun !== null && gun >= 0 ? (p.sinav || 'Sınav') + ' sayacı' : 'Günün sözü') + '</h3>' +
+    (gun !== null && gun >= 0 ? '<div class="gun">' + gun + ' gün</div><div>kaldı. Her gün biraz, sonunda çok.</div>' : '<div class="soz" id="soz">“' + soz + '”</div><div style="margin-top:8px;font-size:14px">Sınav tarihini <a href="kocluk.html">Durumum</a> sayfasına yazarsan burada geri sayım çıkar.</div>') + '</div>';
+}
+const TAHTA = [['x² − 5x + 6 = 0', '(x − 2)(x − 3) = 0', '<span class="y">x = 2  ve  x = 3 ✓</span>'],
+  ['72 km/h → m/s ?', '72 ÷ 3,6', '<span class="y">= 20 m/s ✓</span>'],
+  ['<span class="k">Malazgirt</span> → 1071', 'İstanbul\'un Fethi → 1453', '<span class="y">Aradan 382 yıl ✓</span>'],
+  ['I am ___ student.', 'a / an ?', '<span class="y">I am a student. ✓</span>']];
+let tahtaNo = 0, tahtaZaman;
+function tahtaYaz() {
+  const t = $('tahta'); if (!t) return;
+  const azHareket = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const satirlar = TAHTA[tahtaNo++ % TAHTA.length];
+  t.innerHTML = satirlar.map(() => '<span class="s"></span>').join('');
+  const els = t.querySelectorAll('.s');
+  if (azHareket) { satirlar.forEach((h, i) => els[i].innerHTML = h); return; }
+  let i = 0;
+  const sonraki = () => {
+    if (i >= satirlar.length) { tahtaZaman = setTimeout(tahtaYaz, 4500); return; }
+    const el = els[i], html = satirlar[i++]; el.innerHTML = html; const tam = el.textContent; el.innerHTML = '';
+    let n = 0; const adim = setInterval(() => { n++; el.textContent = tam.slice(0, n); if (n >= tam.length) { clearInterval(adim); el.innerHTML = html; tahtaZaman = setTimeout(sonraki, 600); } }, 70);
+  };
+  sonraki();
+}
+function canliBaslat() {
+  setTimeout(() => document.querySelectorAll('.halka .yay').forEach(c => c.style.strokeDashoffset = c.dataset.hedef), 150);
+  if (!tahtaZaman) tahtaYaz();
+}
+
 function anaEkran() {
   const ss = sonSinif();
   const hedef = m => '#' + m + (ss ? '/' + ss[0] + '/' + ss[1] : '');
@@ -120,6 +207,7 @@ function anaEkran() {
     buyuk(hedef('konu'), MODLAR.konu.e, MODLAR.konu.ad, MODLAR.konu.alt, MODLAR.konu.renk) +
     buyuk('kocluk.html', '📈', 'Durumum', 'Nerede zorlandığını gör, haftalık planını yap, deneme netlerini takip et.', '#6C5CC4') +
     '</div>' +
+    '<h2>Bugün</h2><div class="canli">' + gununSorusu() + haftam() + sinavSayac() + '</div>' +
     '<h2>Neden MSG Hoca?</h2><div class="neden">' +
     '<div><b>🌙 İstediğin an</b>Gece yarısı bile, sınavdan önceki akşam bile hazır.</div>' +
     '<div><b>🔁 Sıkılmaz</b>Anlamadığın yeri istediğin kadar tekrar sor.</div>' +
@@ -173,6 +261,7 @@ function ciz() {
     else html = kademeEkrani(m, KADEMELER[k] ? k : null);
   }
   $('ekran').innerHTML = html;
+  canliBaslat();
   window.scrollTo(0, 0);
 }
 addEventListener('hashchange', ciz);
