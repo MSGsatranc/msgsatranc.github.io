@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rakibine Hazırlan · MSG Satranç</title>
+<meta name="description" content="Rakibinin Lichess kullanıcı adını yaz; hangi açılışları oynadığını ve partilerini gör.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root { --acik:#E9CFA3; --koyu:#7A4A2A; --yesil:#1f6b3a; --sari:#ffc83d; --yazi:#2b1d10; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Nunito,system-ui,sans-serif; color:var(--yazi); background:#fff8ec; min-height:100vh; }
+  header { background:#fff; border-bottom:3px solid var(--sari); padding:8px 14px; }
+  header .ic { max-width:860px; margin:0 auto; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+  header a { color:var(--yesil); text-decoration:none; display:flex; align-items:center; gap:8px; }
+  header .ad { font:800 26px "Baloo 2",sans-serif; }
+  header .elif { height:52px; width:auto; display:block; }
+  header .kitap { font:700 15px Nunito,sans-serif; color:#8a5a14; background:#fff3cf; border:2px solid var(--sari); border-radius:999px; padding:4px 12px; }
+  main { max-width:860px; margin:0 auto; padding:14px 12px 40px; }
+  h1 { font:800 28px "Baloo 2",sans-serif; color:var(--yesil); margin:6px 0 2px; line-height:1.15; }
+  h2 { font:800 21px "Baloo 2",sans-serif; color:var(--yesil); margin:0 0 8px; }
+  p.giris { font-size:17px; line-height:1.5; margin:4px 0 12px; }
+  .kutu { background:#fff; border:3px solid var(--sari); border-radius:20px; box-shadow:0 4px 0 #f0d58a; padding:14px; margin-top:14px; }
+  form { display:flex; gap:8px; flex-wrap:wrap; align-items:end; }
+  label { font-weight:800; font-size:15px; display:block; margin-bottom:4px; }
+  input[type=text], select { font:inherit; font-size:18px; min-height:48px; padding:8px 12px; border:2px solid #c9b48a; border-radius:12px; background:#fff; color:var(--yazi); }
+  input[type=text] { width:min(100%,260px); }
+  button { font:inherit; font-weight:800; font-size:17px; min-height:48px; padding:8px 18px; border-radius:999px; border:2px solid var(--yesil); background:#fff; color:var(--yesil); cursor:pointer; }
+  button.ana { background:var(--yesil); color:#fff; }
+  button:disabled { opacity:.4; cursor:default; }
+  .durum { font-size:16px; font-weight:700; color:#8a5a14; margin-top:10px; min-height:22px; }
+  .hata { color:#a3271c; }
+  .ozet { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:8px; }
+  .ozet div { background:#fff8ec; border:2px solid #f0e2c2; border-radius:14px; padding:8px 10px; text-align:center; }
+  .ozet b { display:block; font:800 24px "Baloo 2",sans-serif; color:var(--yesil); }
+  .ozet span { font-size:14px; font-weight:700; color:#5a4632; }
+  table { width:100%; border-collapse:collapse; font-size:16px; }
+  th, td { text-align:left; padding:6px 6px; border-bottom:1px solid #f0e2c2; vertical-align:middle; }
+  th { font-size:13px; color:#5a4632; }
+  td.s, th.s { text-align:right; white-space:nowrap; }
+  .cubuk { display:flex; height:12px; border-radius:6px; overflow:hidden; min-width:70px; border:1px solid #c9b48a; }
+  .cubuk i { display:block; height:100%; }
+  .cubuk .g { background:#1f6b3a; } .cubuk .b { background:#c9b48a; } .cubuk .m { background:#a3271c; }
+  .ipucu { background:#eef7ef; border:2px solid #b9dcc0; border-radius:14px; padding:10px 12px; font-size:16px; line-height:1.5; margin-top:10px; }
+  .oyun { display:flex; justify-content:space-between; gap:8px; align-items:center; padding:8px 4px; border-bottom:1px solid #f0e2c2; }
+  .oyun .k { font-weight:700; }
+  .oyun small { color:#5a4632; display:block; font-weight:600; }
+  .oyun button { min-height:44px; font-size:15px; padding:6px 14px; }
+  .rozet { display:inline-block; border-radius:999px; padding:1px 9px; font-size:13px; font-weight:800; color:#fff; }
+  .rozet.g { background:#1f6b3a; } .rozet.b { background:#8a7a5a; } .rozet.m { background:#a3271c; }
+  .cerceve { width:min(100%,460px); margin:0 auto; background:#fff; border-radius:10px; box-shadow:0 6px 16px rgba(0,0,0,.18); padding:6px; }
+  .sahne { position:relative; aspect-ratio:1/1; border:2px solid #5a3a20; }
+  .izgara { position:absolute; inset:0; display:grid; grid-template-columns:repeat(8,1fr); grid-template-rows:repeat(8,1fr); }
+  .kare { display:flex; align-items:center; justify-content:center; }
+  .kare.a { background:var(--acik); } .kare.k { background:var(--koyu); }
+  .kare.son { box-shadow:inset 0 0 0 999px rgba(255,214,90,.45); }
+  .kare img { width:88%; height:88%; }
+  .dugmeler { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:10px; }
+  .hamleyazi { text-align:center; font-size:17px; font-weight:800; margin-top:8px; min-height:24px; }
+  .not { font-size:14px; color:#5a4632; line-height:1.5; margin-top:14px; }
+  footer { text-align:center; font-size:13px; color:#6A716D; margin-top:24px; line-height:1.6; padding-bottom:20px; }
+  footer a, .not a, .kutu a { color:var(--yesil); }
+  [hidden] { display:none !important; }
+  @media (max-width:520px) { header .ad { font-size:21px; } header .elif { height:40px; } header .kitap { display:none; } h1 { font-size:23px; } table { font-size:15px; } }
+</style>
+</head>
+<body>
+<header><div class="ic"><a href="https://msgsatranc.com/"><img src="/gorseller/logo/kalpli-at.svg" alt="" width="42" height="42"><span class="ad">MSGsatranc.com</span></a><span class="kitap">📖 İnteraktif Satranç Ansiklopedisi</span><img class="elif" src="/gorseller/msg-elif.webp" alt=""></div></header>
+<main>
+  <h1>Rakibine Hazırlan</h1>
+  <p class="giris">Rakibinin Lichess kullanıcı adını yaz. Hangi açılışları oynadığını, nerede kazanıp nerede kaybettiğini ve son partilerini gör.</p>
+
+  <div class="kutu">
+    <form id="form">
+      <div><label for="ad">Lichess kullanıcı adı</label><input type="text" id="ad" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="30" required></div>
+      <div><label for="adet">Kaç parti</label><select id="adet"><option value="100">Son 100</option><option value="200" selected>Son 200</option><option value="400">Son 400</option></select></div>
+      <button class="ana" type="submit" id="getir">Partileri getir</button>
+    </form>
+    <div class="durum" id="durum" role="status" aria-live="polite"></div>
+  </div>
+
+  <div id="sonuc" hidden>
+    <div class="kutu"><h2 id="kimBaslik"></h2><div class="ozet" id="ozet"></div><div class="ipucu" id="ipucu"></div></div>
+    <div class="kutu"><h2>Beyazken ne oynuyor?</h2><div id="beyaz"></div></div>
+    <div class="kutu"><h2>Siyahken ne oynuyor?</h2><div id="siyah"></div></div>
+    <div class="kutu" id="tahtaKutu" hidden>
+      <h2 id="partiBaslik"></h2>
+      <div class="cerceve"><div class="sahne"><div class="izgara" id="izgara"></div></div></div>
+      <div class="hamleyazi" id="hamleyazi"></div>
+      <div class="dugmeler"><button id="bas">⏮ Baş</button><button id="geri">◀ Geri</button><button class="ana" id="ileri">İleri ▶</button><button id="cevir">⇅ Çevir</button></div>
+      <p style="text-align:center;margin:10px 0 0"><a id="lilink" target="_blank" rel="noopener">Bu partiyi Lichess'te aç</a></p>
+    </div>
+    <div class="kutu"><h2>Son partiler</h2><div id="oyunlar"></div></div>
+  </div>
+
+  <p class="not">Partiler, sen aradığında doğrudan Lichess'ten alınır; bu sitede saklanmaz. Lichess, sitesinde oynanan partileri herkese açık ve serbest kullanımlı olarak yayımlar. Burada yalnız hızlı, yıldırım, klasik ve yazışmalı standart satranç partileri sayılır.</p>
+</main>
+<footer>© MSG Satranç · Mehmet Selahaddin Güleş · Tüm hakları saklıdır.<br>Sorular için: <a href="mailto:mehmetselahaddin@gmail.com">mehmetselahaddin@gmail.com</a></footer>
+
+<script type="module">
+import { Chess } from './chess.js';
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+const TR = { K:'Ş', Q:'V', R:'K', B:'F', N:'A' };
+const trSan = s => s.replace(/[KQRBN]/g, c => TR[c]).replace(/O-O-O/g, '0-0-0').replace(/O-O/g, '0-0');
+const HIZ = { ultraBullet:'çok hızlı', bullet:'mermi', blitz:'yıldırım', rapid:'hızlı', classical:'klasik', correspondence:'yazışmalı' };
+let oyunlar = [], kim = '', secili = null, konumlar = [], sira = 0, ters = false;
+
+function durum(t, hata) { const d = $('#durum'); d.textContent = t; d.classList.toggle('hata', !!hata); }
+
+async function getir(ad, adet) {
+  const url = 'https://lichess.org/api/games/user/' + encodeURIComponent(ad) + '?max=' + adet + '&opening=true&moves=true&perfType=blitz,rapid,classical,correspondence&variant=standard';
+  const r = await fetch(url, { headers: { Accept: 'application/x-ndjson' } });
+  if (r.status === 404) throw new Error('Bu adla bir Lichess hesabı bulunamadı. Yazımı kontrol et.');
+  if (r.status === 429) throw new Error('Lichess şu an çok istek aldı. Bir dakika sonra yeniden dene.');
+  if (!r.ok) throw new Error('Lichess cevap vermedi (' + r.status + '). Biraz sonra yeniden dene.');
+  const okur = r.body.getReader(), coz = new TextDecoder(); let tampon = '', liste = [];
+  for (;;) {
+    const { done, value } = await okur.read(); if (done) break;
+    tampon += coz.decode(value, { stream: true });
+    const sat = tampon.split('\n'); tampon = sat.pop();
+    for (const s of sat) if (s.trim()) { try { liste.push(JSON.parse(s)); } catch (e) {} }
+    durum(liste.length + ' parti alındı…');
+  }
+  if (tampon.trim()) { try { liste.push(JSON.parse(tampon)); } catch (e) {} }
+  return liste;
+}
+
+function sonuc(o, renk) { return !o.winner ? 'b' : (o.winner === renk ? 'g' : 'm'); }
+function acilisAdi(o) { const n = o.opening && o.opening.name ? o.opening.name : 'Bilinmeyen açılış'; return n.split(':')[0].split(',')[0].trim(); }
+function say(liste, anahtar, renk) {
+  const m = new Map();
+  for (const o of liste) { const k = anahtar(o); if (!k) continue; const x = m.get(k) || { ad:k, n:0, g:0, b:0, m:0 }; x.n++; x[sonuc(o, renk)]++; m.set(k, x); }
+  return [...m.values()].sort((a, b) => b.n - a.n);
+}
+function cubuk(x) { const t = x.n || 1; return '<div class="cubuk" title="' + x.g + ' galibiyet, ' + x.b + ' beraberlik, ' + x.m + ' mağlubiyet"><i class="g" style="width:' + (100 * x.g / t) + '%"></i><i class="b" style="width:' + (100 * x.b / t) + '%"></i><i class="m" style="width:' + (100 * x.m / t) + '%"></i></div>'; }
+function tablo(satirlar, baslik, toplam) {
+  if (!satirlar.length) return '<p>Bu renkte parti bulunamadı.</p>';
+  return '<table><thead><tr><th>' + baslik + '</th><th class="s">Parti</th><th class="s">Oran</th><th>Kazandı · Berabere · Kaybetti</th></tr></thead><tbody>' +
+    satirlar.map(x => '<tr><td>' + esc(x.ad) + '</td><td class="s">' + x.n + '</td><td class="s">%' + Math.round(100 * x.n / toplam) + '</td><td>' + cubuk(x) + '<small>' + x.g + ' · ' + x.b + ' · ' + x.m + '</small></td></tr>').join('') + '</tbody></table>';
+}
+function ilk(o, n) { return (o.moves || '').split(' ').slice(0, n); }
+
+function goster() {
+  const k = kim.toLowerCase();
+  const renkOf = o => (o.players.white.user && o.players.white.user.name.toLowerCase() === k) ? 'white' : 'black';
+  const B = oyunlar.filter(o => renkOf(o) === 'white'), S = oyunlar.filter(o => renkOf(o) === 'black');
+  const top = { g:0, b:0, m:0 }; for (const o of oyunlar) top[sonuc(o, renkOf(o))]++;
+  $('#kimBaslik').textContent = kim + ' · ' + oyunlar.length + ' parti';
+  $('#ozet').innerHTML = '<div><b>' + top.g + '</b><span>galibiyet</span></div><div><b>' + top.b + '</b><span>beraberlik</span></div><div><b>' + top.m + '</b><span>mağlubiyet</span></div><div><b>' + B.length + '</b><span>beyazla</span></div><div><b>' + S.length + '</b><span>siyahla</span></div>';
+
+  const bIlk = say(B, o => { const h = ilk(o, 1)[0]; return h ? '1.' + trSan(h) : ''; }, 'white');
+  const bAc = say(B, acilisAdi, 'white').slice(0, 8);
+  const e4 = S.filter(o => ilk(o, 1)[0] === 'e4'), d4 = S.filter(o => ilk(o, 1)[0] === 'd4');
+  const sE4 = say(e4, o => { const h = ilk(o, 2)[1]; return h ? '1.e4 ' + trSan(h) : ''; }, 'black').slice(0, 5);
+  const sD4 = say(d4, o => { const h = ilk(o, 2)[1]; return h ? '1.d4 ' + trSan(h) : ''; }, 'black').slice(0, 5);
+  const sAc = say(S, acilisAdi, 'black').slice(0, 8);
+
+  $('#beyaz').innerHTML = '<h3 style="margin:6px 0">İlk hamlesi</h3>' + tablo(bIlk.slice(0, 4), 'Hamle', B.length) + '<h3 style="margin:14px 0 6px">En çok oynadığı açılışlar</h3>' + tablo(bAc, 'Açılış', B.length);
+  $('#siyah').innerHTML = '<h3 style="margin:6px 0">1.e4\'e cevabı</h3>' + tablo(sE4, 'Hamle', e4.length) + '<h3 style="margin:14px 0 6px">1.d4\'e cevabı</h3>' + tablo(sD4, 'Hamle', d4.length) + '<h3 style="margin:14px 0 6px">En çok oynadığı açılışlar</h3>' + tablo(sAc, 'Açılış', S.length);
+
+  const ip = [];
+  if (bIlk[0]) ip.push('Beyazken en çok <b>' + esc(bIlk[0].ad) + '</b> ile başlıyor (her 100 partide ' + Math.round(100 * bIlk[0].n / B.length) + ').');
+  if (sE4[0]) ip.push('Sen 1.e4 oynarsan en çok <b>' + esc(sE4[0].ad.replace('1.e4 ', '')) + '</b> cevabını veriyor.');
+  if (sD4[0]) ip.push('Sen 1.d4 oynarsan en çok <b>' + esc(sD4[0].ad.replace('1.d4 ', '')) + '</b> cevabını veriyor.');
+  const zayif = [...say(B, acilisAdi, 'white').map(x => ({ ...x, r:'beyazken' })), ...say(S, acilisAdi, 'black').map(x => ({ ...x, r:'siyahken' }))].filter(x => x.n >= 4).sort((a, b) => (b.m / b.n) - (a.m / a.n))[0];
+  if (zayif && zayif.m / zayif.n >= .5) ip.push('En çok zorlandığı yer: ' + zayif.r + ' <b>' + esc(zayif.ad) + '</b> (' + zayif.n + ' partide ' + zayif.m + ' mağlubiyet).');
+  $('#ipucu').innerHTML = ip.length ? ip.join('<br>') : 'Yorum çıkarmak için yeterli parti yok.';
+
+  $('#oyunlar').innerHTML = oyunlar.slice(0, 40).map((o, i) => {
+    const r = renkOf(o), s = sonuc(o, r), rakip = r === 'white' ? o.players.black : o.players.white;
+    const ra = rakip.user ? rakip.user.name : 'Bilgisayar', t = new Date(o.createdAt);
+    return '<div class="oyun"><div><span class="k">' + (r === 'white' ? '⚪ Beyaz' : '⚫ Siyah') + ' · ' + esc(ra) + (rakip.rating ? ' (' + rakip.rating + ')' : '') + '</span> <span class="rozet ' + s + '">' + (s === 'g' ? 'kazandı' : s === 'm' ? 'kaybetti' : 'berabere') + '</span><small>' + esc(acilisAdi(o)) + ' · ' + (HIZ[o.speed] || o.speed) + ' · ' + t.toLocaleDateString('tr-TR') + '</small></div><button data-i="' + i + '">İzle</button></div>';
+  }).join('');
+  $('#sonuc').hidden = false; $('#tahtaKutu').hidden = true;
+}
+
+function tahta() {
+  const fen = konumlar[sira].fen.split(' ')[0], son = konumlar[sira];
+  const sat = fen.split('/'); let h = '';
+  for (let yy = 0; yy < 8; yy++) for (let xx = 0; xx < 8; xx++) {
+    const r = ters ? 7 - yy : yy, f = ters ? 7 - xx : xx;
+    let c = 0, p = ''; for (const ch of sat[r]) { if (/\d/.test(ch)) { if (f < c + +ch) break; c += +ch; } else { if (c === f) { p = ch; break; } c++; } }
+    const ad = 'abcdefgh'[f] + (8 - r), acik = (f + (7 - r)) % 2 === 1;
+    h += '<div class="kare ' + (acik ? 'a' : 'k') + (son.kare && son.kare.includes(ad) ? ' son' : '') + '">' + (p ? '<img alt="" src="/gorseller/taslar/' + (p === p.toUpperCase() ? 'w' : 'b') + p.toUpperCase() + '.svg">' : '') + '</div>';
+  }
+  $('#izgara').innerHTML = h;
+  $('#hamleyazi').textContent = sira === 0 ? 'Başlangıç konumu' : son.yazi + '   (' + sira + ' / ' + (konumlar.length - 1) + ')';
+  $('#geri').disabled = $('#bas').disabled = sira === 0; $('#ileri').disabled = sira >= konumlar.length - 1;
+}
+function izle(i) {
+  const o = oyunlar[i], c = new Chess(); konumlar = [{ fen: c.fen() }];
+  for (const san of (o.moves || '').split(' ').filter(Boolean)) {
+    let m; try { m = c.move(san); } catch (e) { break; } if (!m) break;
+    const no = Math.ceil(konumlar.length / 2);
+    konumlar.push({ fen: c.fen(), kare: [m.from, m.to], yazi: no + (m.color === 'w' ? '. ' : '... ') + trSan(m.san) });
+  }
+  const k = kim.toLowerCase(); ters = !(o.players.white.user && o.players.white.user.name.toLowerCase() === k);
+  sira = 0; secili = o;
+  const b = o.players.white.user ? o.players.white.user.name : 'Bilgisayar', s = o.players.black.user ? o.players.black.user.name : 'Bilgisayar';
+  $('#partiBaslik').textContent = b + ' – ' + s; $('#lilink').href = 'https://lichess.org/' + encodeURIComponent(o.id);
+  $('#tahtaKutu').hidden = false; tahta(); $('#tahtaKutu').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+$('#oyunlar').addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if (b) izle(+b.dataset.i); });
+$('#ileri').onclick = () => { if (sira < konumlar.length - 1) { sira++; tahta(); } };
+$('#geri').onclick = () => { if (sira > 0) { sira--; tahta(); } };
+$('#bas').onclick = () => { sira = 0; tahta(); };
+$('#cevir').onclick = () => { ters = !ters; tahta(); };
+document.addEventListener('keydown', e => { if ($('#tahtaKutu').hidden || e.target.tagName === 'INPUT') return; if (e.key === 'ArrowRight') $('#ileri').click(); if (e.key === 'ArrowLeft') $('#geri').click(); });
+
+$('#form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const ad = $('#ad').value.trim();
+  if (!/^[A-Za-z0-9_-]{2,30}$/.test(ad)) { durum('Kullanıcı adı yalnız harf, rakam, alt çizgi ve tire içerebilir.', true); return; }
+  $('#getir').disabled = true; $('#sonuc').hidden = true; durum('Lichess\'e bağlanılıyor…');
+  try {
+    const l = await getir(ad, $('#adet').value);
+    if (!l.length) { durum('Bu hesapta sayılacak parti bulunamadı.', true); return; }
+    oyunlar = l; const o = l[0];
+    kim = [o.players.white, o.players.black].map(p => p.user && p.user.name).find(n => n && n.toLowerCase() === ad.toLowerCase()) || ad;
+    goster(); durum(l.length + ' parti incelendi.');
+  } catch (err) { durum(err.message && !/Failed to fetch|NetworkError/i.test(err.message) ? err.message : 'Lichess\'e ulaşılamadı. İnternet bağlantını kontrol edip yeniden dene.', true); }
+  finally { $('#getir').disabled = false; }
+});
+</script>
+</body>
+</html>
