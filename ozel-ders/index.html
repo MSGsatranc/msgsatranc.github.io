@@ -667,6 +667,20 @@ function yakalaOyunu() {
     }); }, 1400);
   });
 }
+// Bekleme sesi: öğrenci sözünü bitirince, öğretmen konuşmaya başlayana kadar çok hafif, saniyede bir tık.
+let tikCtx = null, tikSaat = null, tikBekle = null;
+function tik() {
+  try {
+    tikCtx = tikCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = tikCtx.createOscillator(), g = tikCtx.createGain(), t = tikCtx.currentTime;
+    o.type = 'sine'; o.frequency.value = 880;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.05, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
+    o.connect(g); g.connect(tikCtx.destination); o.start(t); o.stop(t + 0.1);
+  } catch (e) {}
+}
+function tikBasla() { tikDur(); tikBekle = setTimeout(() => { tik(); tikSaat = setInterval(tik, 1000); }, 1500); }
+function tikDur() { clearTimeout(tikBekle); clearInterval(tikSaat); tikBekle = tikSaat = null; }
+
 async function baslat() {
   try { localStorage.setItem('ozelders.ad', ogrAdi()); } catch (e) {}
   const isitme = $('isitme').checked;
@@ -693,10 +707,11 @@ async function baslat() {
         if ($('sessiz').checked) try { sohbet.setVolume({ volume: 0 }); } catch (e) {}
         if (isitme) try { sohbet.setMicMuted(true); } catch (e) {}
       },
-      onDisconnect: () => { siraBitir(); sureDurdur(); sohbet = null; $('bas').setAttribute('aria-pressed', 'false'); $('bas').textContent = '🎙️ Derse başla'; durum('Ders bitti. Teşekkürler!'); $('yazi').disabled = true; $('yaz').querySelector('button').disabled = true; },
-      onModeChange: ({ mode }) => (sinif.konusan(mode === 'speaking' ? ogr().n : null), karakter.durum(mode === 'speaking' ? 'konusuyor' : ''), durum(mode === 'speaking' ? o.n + ' konuşuyor…' : ($('isitme').checked ? 'Cevabını yaz ya da tahtada oynat.' : 'Dinliyorum, konuşabilirsin.'))),
+      onDisconnect: () => { tikDur(); siraBitir(); sureDurdur(); sohbet = null; $('bas').setAttribute('aria-pressed', 'false'); $('bas').textContent = '🎙️ Derse başla'; durum('Ders bitti. Teşekkürler!'); $('yazi').disabled = true; $('yaz').querySelector('button').disabled = true; },
+      onModeChange: ({ mode }) => (mode === 'speaking' && tikDur(), sinif.konusan(mode === 'speaking' ? ogr().n : null), karakter.durum(mode === 'speaking' ? 'konusuyor' : ''), durum(mode === 'speaking' ? o.n + ' konuşuyor…' : ($('isitme').checked ? 'Cevabını yaz ya da tahtada oynat.' : 'Dinliyorum, konuşabilirsin.'))),
       onMessage: ({ source, message }) => {
         if (/^\[Tahta\]/.test(message)) return;
+        source === 'user' ? tikBasla() : tikDur();
         ekle(source === 'user' ? 'sen' : 'ogretmen', message);
         altyazi(source === 'user' ? 'Sen' : o.n, message);
       },
