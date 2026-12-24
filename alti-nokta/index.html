@@ -442,8 +442,8 @@ const KONUMLAR = {
  },
  "philidor": {
   "ad": "Philidor pozisyonu (üçüncü yatay savunması)",
-  "fen": "4k3/8/r7/4PK2/8/8/8/1R6 b - - 0 1",
-  "not": "Siyah berabere yapar. Fikir: kale altıncı yatayda bekler, piyon ilerleyince arkadan şah çeker."
+  "fen": "4k3/7R/r7/3KP3/8/8/8/8 b - - 0 1",
+  "not": "Siyah berabere yapar. Fikir: siyah kale altıncı yatayda bekler; beyaz piyon altıncı yataya ilerleyince kale birinci yataya iner ve arkadan şah çeker."
  },
  "vezir_mati": {
   "ad": "Şah ve vezirle mat",
@@ -522,6 +522,42 @@ const araclar = {
     if (kapsam === 'tas' && renk && tas) return KonumSes.tasNerede(fen, RENK[renk], TAS[tas], 'tr');
     if (kapsam === 'son_hamle') return M.sonHamleSoz().sesli;
     return KonumSes.ozet(fen, 'tr');
+  },
+  // Motora danışma: tahtayı DEĞİŞTİRMEZ. Hamle verilirse o hamleler bir kopyada denenir,
+  // verilmezse motorun bu pozisyondaki en iyi devam yolu okunur. Hoca hiçbir hamleyi kafadan söylemesin diye.
+  motora_sor: async ({ hamleler }) => {
+    const fen0 = M.oyun.fen(), g = new Chess(fen0), denenen = [];
+    const liste = String(hamleler || '').replace(/\d+\.+/g, ' ').split(/\s+/).filter(Boolean);
+    const yol = async (fen, adet) => {
+      const a = await M.analiz(fen, 1), e = a.satirlar[0], k = new Chess(fen), soz = [];
+      if (!e) return { e: null, soz: '' };
+      for (const u of e.pv.slice(0, adet)) {
+        const once = k.fen(); let m;
+        try { m = k.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] }); } catch (v) { break; }
+        soz.push((once.split(' ')[1] === 'w' ? 'Beyaz: ' : 'Siyah: ') + KonumSes.hamleSesli(m.san, once, 'tr').replace(/\.$/, ''));
+      }
+      return { e, soz: soz.join('. ') + '.', puan: M.puanSoz(e, fen.split(' ')[1]) };
+    };
+    const ilk = await yol(fen0, liste.length ? 1 : 5);
+    if (!ilk.e) return 'Bu pozisyonda oynanacak hamle yok; oyun bitmiş.';
+    if (!liste.length) return 'En iyi devam yolu. ' + ilk.soz + ' Değerlendirme: ' + ilk.puan + ' Tahta değişmedi.';
+    for (const h of liste) {
+      const once = g.fen(), m = M._coz(h, g);
+      if (!m) return (denenen.length ? 'Buraya kadar: ' + denenen.join('. ') + '. ' : '') + '"' + h + '" hamlesi bu pozisyonda kurallara uygun değil, oynanamaz. Bu hamleyi kullanıcıya söyleme. Tahta değişmedi.';
+      g.move(m.san);
+      denenen.push((once.split(' ')[1] === 'w' ? 'Beyaz: ' : 'Siyah: ') + KonumSes.hamleSesli(m.san, once, 'tr').replace(/\.$/, ''));
+    }
+    let son = 'Denenen hamleler. ' + denenen.join('. ') + '. ';
+    if (g.isCheckmate()) return son + 'Bu hamlelerle mat olur. Tahta değişmedi.';
+    if (g.isDraw() || g.isStalemate()) return son + 'Bu hamlelerle oyun berabere biter. Tahta değişmedi.';
+    const sonra = await yol(g.fen(), 3);
+    // ilk denenen hamle, motorun en iyi hamlesine göre ne kadar kötü? (hamleyi yapan tarafın gözünden)
+    const isaret0 = fen0.split(' ')[1] === 'w' ? 1 : -1, isaret1 = g.turn() === 'w' ? 1 : -1;
+    const kayip = (ilk.e.puan * isaret0 - sonra.e.puan * isaret1) * isaret0;
+    if (kayip >= 150) son += 'DİKKAT: bu yol hatalı, öğretme ve önerme. ';
+    son += 'Bundan sonra en güçlü cevap. ' + sonra.soz + ' Değerlendirme: ' + sonra.puan;
+    son += ' Baştaki pozisyonda en güçlü hamle ise: ' + ilk.soz + ' Tahta değişmedi.';
+    return son;
   },
   bulmaca_kur: async ({ no }) => {
     bilgisayarRakip = false;
@@ -610,6 +646,20 @@ try { if (localStorage.getItem('ucnokta.tahta') === '0') $('tahtaAc').checked = 
 $('tahta').hidden = !$('tahtaAc').checked;
 $('tahtaAc').onchange = () => { $('tahta').hidden = !$('tahtaAc').checked; try { localStorage.setItem('ucnokta.tahta', $('tahtaAc').checked ? '1' : '0'); } catch (e) {} tahtaCiz(); };
 tahtaCiz();
+
+// Bekleme sesi: görme engelli kullanıcı "koptu mu" diye düşünmesin. Çok hafif, saniyede bir tık.
+let tikCtx = null, tikSaat = null, tikBekle = null;
+function tik() {
+  try {
+    tikCtx = tikCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = tikCtx.createOscillator(), g = tikCtx.createGain(), t = tikCtx.currentTime;
+    o.type = 'sine'; o.frequency.value = 880;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.05, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
+    o.connect(g); g.connect(tikCtx.destination); o.start(t); o.stop(t + 0.1);
+  } catch (e) {}
+}
+function tikBasla() { tikDur(); tikBekle = setTimeout(() => { tik(); tikSaat = setInterval(tik, 1000); }, 1500); }
+function tikDur() { clearTimeout(tikBekle); clearInterval(tikSaat); tikBekle = tikSaat = null; }
 
 // Davet kodu sunucusu. Boşsa (sunucu kurulana kadar) eski, kodsuz yol çalışır.
 const SUNUCU = '';
@@ -767,9 +817,9 @@ async function baslat() {
       overrides: dil === 'tr' ? { tts: { voiceId: secili ? secili.value : 'exRx32NL158PW5v9XGp1', speed: (secili && secili.value === 'SzZQNegufmCDR5ddzTaO') ? 0.85 : 1.0 } } : { agent: { language: dil } },
       clientTools: araclar,
       onConnect: () => { oturumBasi = Date.now(); if (oturumSiniri) { clearTimeout(sinirSaati); sinirSaati = setTimeout(() => { bitir().then(() => seslendir(t('sureDoldu'))); }, oturumSiniri * 60000); } MSGSayac.artir('uc-nokta', $('sayac'), 'Bugüne kadar {n} sohbet yapıldı.'); $('bas').setAttribute('aria-pressed', 'true'); $('bas').textContent = t('bitir'); durum(t('dinliyorum')); },
-      onDisconnect: () => { clearTimeout(sinirSaati); if (kodAnahtari && oturumBasi) { kullanimEkle(kodAnahtari, Math.round((Date.now() - oturumBasi) / 1000)); oturumBasi = 0; } sohbet = null; $('bas').setAttribute('aria-pressed', 'false'); $('bas').textContent = t('basla'); durum(t('bitti')); },
-      onModeChange: ({ mode }) => durum(mode === 'speaking' ? t('konusuyor') : t('dinliyorumKisa')),
-      onMessage: ({ source, message }) => ekle(source === 'user' ? t('sen') : t('asistan'), message),
+      onDisconnect: () => { tikDur(); clearTimeout(sinirSaati); if (kodAnahtari && oturumBasi) { kullanimEkle(kodAnahtari, Math.round((Date.now() - oturumBasi) / 1000)); oturumBasi = 0; } sohbet = null; $('bas').setAttribute('aria-pressed', 'false'); $('bas').textContent = t('basla'); durum(t('bitti')); },
+      onModeChange: ({ mode }) => { if (mode === 'speaking') tikDur(); durum(mode === 'speaking' ? t('konusuyor') : t('dinliyorumKisa')); },
+      onMessage: ({ source, message }) => { source === 'user' ? tikBasla() : tikDur(); ekle(source === 'user' ? t('sen') : t('asistan'), message); },
       onError: (m) => { durum(t('sorun')); console.error(m); }
     });
   } catch (e) {
