@@ -27,6 +27,16 @@ fieldset label{display:flex;gap:12px;align-items:center;padding:8px 0;min-height
 fieldset .yuz{width:48px;height:48px;border-radius:50%;object-fit:cover;flex:none;background:#fff}
 fieldset input{width:26px;height:26px;accent-color:#FFD43B}
 .not{font-size:16px;color:#bbb;margin:4px 0 0}
+#tahtaAlani{margin:18px 0}
+#tahtaSec{display:flex;gap:12px;align-items:center;min-height:44px;cursor:pointer}
+#tahtaSec input{width:26px;height:26px;accent-color:#FFD43B}
+#tahta{display:grid;grid-template-columns:repeat(8,1fr);width:100%;max-width:720px;margin:10px auto 0;border:6px solid #fff;box-sizing:border-box;direction:ltr}
+#tahta div{aspect-ratio:1;position:relative;background:#F4F4F4}
+#tahta div.k{background:#2F7FC1}
+#tahta div.son{box-shadow:inset 0 0 0 6px #FFD43B}
+#tahta img{position:absolute;inset:4%;width:92%;height:92%}
+#tahta span{position:absolute;left:4px;top:2px;font-size:clamp(12px,2.4vw,18px);font-weight:800;color:#0b0b0b;line-height:1}
+#tahta div.k span{color:#fff}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -76,6 +86,11 @@ fieldset input{width:26px;height:26px;accent-color:#FFD43B}
 <p id="sayac" class="not" hidden></p>
 <p id="durum" role="status" data-m="hazir">Hazır.</p>
 
+<section id="tahtaAlani">
+<label id="tahtaSec"><input type="checkbox" id="tahtaAc" checked> <span data-m="tahtaGoster">Ekranda büyük tahta göster</span></label>
+<div id="tahta" aria-hidden="true"></div>
+</section>
+
 <h2 data-m="konusma">Konuşma</h2>
 <div id="kayit" role="log" aria-label="Konuşma kaydı"></div>
 <div id="canli" class="sr-only" aria-live="polite" aria-atomic="true"></div>
@@ -124,6 +139,7 @@ const METIN = {
 "not_": "Not",
 "sonDers": "Bu bugünkü son dersin.",
 "yaziLink": "Yazarak kullanmak ya da ekran okuyucuyla çalışmak için buraya tıklayın.",
+"tahtaGoster": "Ekranda büyük tahta göster",
 "kodBaslik": "Davet kodu",
 "kodAcik": "Altı Nokta'yı kullanmak için kurumunun verdiği altı haneli davet kodu gerekiyor. Kodu bir kez girmen yeter, bu cihaz hatırlar.",
 "kodSesle": "Kodu sesle söyle",
@@ -164,6 +180,7 @@ const METIN = {
 "not_": "Note",
 "sonDers": "This is your last lesson for today.",
 "yaziLink": "Click here to use it by typing or with a screen reader (Turkish only for now).",
+"tahtaGoster": "Show a large board on screen",
 "kodBaslik": "Invitation code",
 "kodAcik": "To use Six Dots you need the six-digit invitation code from your organisation. You only enter it once; this device remembers it.",
 "kodSesle": "Say the code",
@@ -204,6 +221,7 @@ const METIN = {
 "not_": "Nota",
 "sonDers": "Esta es tu última clase de hoy.",
 "yaziLink": "Haz clic aquí para usarlo escribiendo o con lector de pantalla (por ahora solo en turco).",
+"tahtaGoster": "Mostrar un tablero grande en pantalla",
 "kodBaslik": "Código de invitación",
 "kodAcik": "Para usar Seis Puntos necesitas el código de invitación de seis cifras de tu organización. Solo lo introduces una vez; este dispositivo lo recuerda.",
 "kodSesle": "Decir el código",
@@ -244,6 +262,7 @@ const METIN = {
 "not_": "Hinweis",
 "sonDers": "Das ist deine letzte Stunde für heute.",
 "yaziLink": "Hier klicken, um es mit Tippen oder einem Bildschirmleser zu nutzen (vorerst nur auf Türkisch).",
+"tahtaGoster": "Großes Brett auf dem Bildschirm zeigen",
 "kodBaslik": "Einladungscode",
 "kodAcik": "Für Sechs Punkte brauchst du den sechsstelligen Einladungscode deiner Einrichtung. Du gibst ihn nur einmal ein; dieses Gerät merkt ihn sich.",
 "kodSesle": "Code sprechen",
@@ -284,6 +303,7 @@ const METIN = {
 "not_": "ملاحظة",
 "sonDers": "هذا آخر درس لك اليوم.",
 "yaziLink": "اضغط هنا للاستخدام بالكتابة أو بقارئ الشاشة (بالتركية فقط حالياً).",
+"tahtaGoster": "إظهار رقعة كبيرة على الشاشة",
 "kodBaslik": "رمز الدعوة",
 "kodAcik": "لاستخدام ست نقاط تحتاج إلى رمز الدعوة المكوّن من ست أرقام من مؤسستك. تُدخله مرة واحدة فقط، وهذا الجهاز يتذكره.",
 "kodSesle": "قل الرمز",
@@ -324,6 +344,7 @@ const METIN = {
 "not_": "Remarque",
 "sonDers": "C'est ta dernière leçon pour aujourd'hui.",
 "yaziLink": "Clique ici pour l'utiliser en tapant ou avec un lecteur d'écran (en turc seulement pour l'instant).",
+"tahtaGoster": "Afficher un grand échiquier à l'écran",
 "kodBaslik": "Code d'invitation",
 "kodAcik": "Pour utiliser Six Points, il te faut le code d'invitation à six chiffres de ton organisme. Tu ne le saisis qu'une fois ; cet appareil s'en souvient.",
 "kodSesle": "Dire le code",
@@ -364,6 +385,7 @@ const METIN = {
 "not_": "सूचना",
 "sonDers": "यह आज का आपका आख़िरी पाठ है।",
 "yaziLink": "लिखकर या स्क्रीन रीडर से इस्तेमाल करने के लिए यहाँ क्लिक करें (अभी केवल तुर्की भाषा में)।",
+"tahtaGoster": "स्क्रीन पर बड़ा बोर्ड दिखाएँ",
 "kodBaslik": "आमंत्रण कोड",
 "kodAcik": "छह बिंदु इस्तेमाल करने के लिए आपको अपनी संस्था से मिला छह अंकों का आमंत्रण कोड चाहिए। इसे केवल एक बार डालना होता है, यह डिवाइस इसे याद रखता है।",
 "kodSesle": "कोड बोलें",
@@ -465,12 +487,24 @@ const KONUMLAR = {
  }
 };
 
+// Bulmacalar: bir hamlede mat, tek çözümlü (python-chess ile doğrulandı, 24 Aralık 2026). Kolaydan zora.
+const BULMACALAR = [{"fen": "8/8/8/8/8/8/k1KQ4/8 w - - 0 1", "tema": "vezir"}, {"fen": "8/8/8/5R2/8/3K4/8/3k4 w - - 0 1", "tema": "kale"}, {"fen": "8/8/1K6/8/1R6/8/R7/4k3 w - - 0 1", "tema": "iki kale"}, {"fen": "8/8/8/6Q1/8/2pK4/8/3k4 w - - 0 1", "tema": "vezir"}, {"fen": "3k4/8/p2K4/8/8/p7/6p1/1R6 w - - 0 1", "tema": "arka sıra"}, {"fen": "8/6K1/8/8/5Q2/8/8/3k1N2 w - - 0 1", "tema": "vezir ve at"}, {"fen": "k7/8/1K2B3/5p2/8/7R/8/8 w - - 0 1", "tema": "kale ve fil"}, {"fen": "K6k/8/8/8/8/8/B7/2Q5 w - - 0 1", "tema": "vezir ve fil"}, {"fen": "8/8/8/2N5/8/8/r6p/k1K5 w - - 0 1", "tema": "at"}, {"fen": "8/5N2/8/4R3/8/k1Kp4/8/8 w - - 0 1", "tema": "kale ve at"}, {"fen": "5k2/3P4/6K1/8/8/8/8/8 w - - 0 1", "tema": "piyon terfisi"}, {"fen": "2k1K3/1p6/3B4/7B/8/8/8/8 w - - 0 1", "tema": "iki fil"}];
+let bulmacaAktif = false;
+
 const TAS = { sah: 'k', vezir: 'q', kale: 'r', fil: 'b', at: 'n', piyon: 'p' };
 const RENK = { beyaz: 'w', siyah: 'b' };
 
 // Asistanın kullandığı araçlar: her biri motoru çalıştırır ve söylenecek cümleyi döndürür
 const araclar = {
   hamle_yap: async ({ hamle }) => {
+    if (bulmacaAktif) {
+      // Bulmacada motor beklenmez: hamle mat ediyorsa doğru, etmiyorsa geri alınır
+      const r = M.hamleYap(hamle);
+      if (!r.ok) return r.sesli;
+      if (M.oyun.isCheckmate()) { bulmacaAktif = false; return r.sesli + ' Doğru! Bulmaca çözüldü.'; }
+      M.geriAl();
+      return r.sesli + ' Ama bu hamle mat etmiyor. Hamleyi geri aldım, pozisyon aynı. Bir daha düşünelim.';
+    }
     const c = await M.degerlendir(hamle);
     let s = c.sesli;
     if (c.ok && bilgisayarRakip && !c.bitti) s += ' ' + (await M.rakipOyna(rakipSeviye)).sesli;
@@ -479,16 +513,28 @@ const araclar = {
   ipucu: async ({ seviye }) => (await M.ipucu(+seviye === 2 ? 2 : 1)).sesli,
   durum: async () => (await M.durum()).sesli,
   tehditler: async () => (await M.tehditler()).sesli,
-  tahtayi_oku: async ({ kapsam, kare, renk, tas }) => {
+  tahtayi_oku: async ({ kapsam, kare, renk, tas, hat }) => {
     const fen = M.oyun.fen();
+    if (kapsam === 'sira') return 'Sıra ' + (M.oyun.turn() === 'w' ? 'beyazda.' : 'siyahta.');
+    if (kapsam === 'dikey' || kapsam === 'yatay') return hatOku(kapsam, hat);
     if (kapsam === 'beyaz' || kapsam === 'siyah') return KonumSes.renkOku(fen, RENK[kapsam], 'tr');
     if (kapsam === 'kare' && kare) return KonumSes.kareSor(fen, kare.toLowerCase().replace(/\s/g, ''), 'tr');
     if (kapsam === 'tas' && renk && tas) return KonumSes.tasNerede(fen, RENK[renk], TAS[tas], 'tr');
     if (kapsam === 'son_hamle') return M.sonHamleSoz().sesli;
     return KonumSes.ozet(fen, 'tr');
   },
-  konum_kur: async ({ hamleler, ad, fen }) => {
+  bulmaca_kur: async ({ no }) => {
     bilgisayarRakip = false;
+    let i = +no >= 1 && +no <= BULMACALAR.length ? +no - 1 : -1;
+    if (i < 0) { try { i = (+localStorage.getItem('ucnokta.bulmaca') || 0) % BULMACALAR.length; } catch (e) { i = 0; } }
+    try { localStorage.setItem('ucnokta.bulmaca', String((i + 1) % BULMACALAR.length)); } catch (e) {}
+    const b = BULMACALAR[i];
+    M.yeniOyun(b.fen); bulmacaAktif = true;
+    const P = KonumSes.ozet(b.fen, 'tr').replace(/^Sıra Beyazda\.\s*/, '').replace(/^(Malzeme eşit|(Beyaz|Siyah) \d+ puan önde)\.\s*/, '');
+    return 'Bulmaca ' + (i + 1) + ', toplam ' + BULMACALAR.length + ' bulmaca var. Beyaz oynar ve bir hamlede mat eder. ' + P;
+  },
+  konum_kur: async ({ hamleler, ad, fen }) => {
+    bilgisayarRakip = false; bulmacaAktif = false;
     // 1) hazır pozisyon kütüphanesinden (motorla doğrulanmış)
     if (ad && KONUMLAR[ad]) {
       const k = KONUMLAR[ad]; M.yeniOyun(k.fen);
@@ -514,6 +560,7 @@ const araclar = {
     return (out.length ? out.join(' ') + ' ' : 'Başlangıç pozisyonu kuruldu. ') + 'Sıra ' + (M.oyun.turn() === 'w' ? 'beyazda.' : 'siyahta.');
   },
   yeni_oyun: async ({ bilgisayara_karsi, seviye }) => {
+    bulmacaAktif = false;
     bilgisayarRakip = !!bilgisayara_karsi;
     if (seviye != null) rakipSeviye = Math.max(0, Math.min(20, +seviye));
     M.yeniOyun();
@@ -525,6 +572,44 @@ const araclar = {
     return g.sesli;
   }
 };
+
+// Bir dikeyi (a-h) ya da yatayı (1-8) okur: kısa komutlar için
+const TAS_AD = { k: 'şah', q: 'vezir', r: 'kale', b: 'fil', n: 'at', p: 'piyon' };
+const YATAY_AD = ['birinci', 'ikinci', 'üçüncü', 'dördüncü', 'beşinci', 'altıncı', 'yedinci', 'sekizinci'];
+function hatOku(tur, hat) {
+  const h = String(hat || '').toLowerCase().replace(/[^a-h1-8]/g, '');
+  const d = (h.match(/[a-h]/) || [''])[0], y = (h.match(/[1-8]/) || [''])[0];
+  if (tur === 'dikey' && !d) return 'Hangi dikey? a ile h arasında bir harf söyle.';
+  if (tur === 'yatay' && !y) return 'Hangi yatay? Bir ile sekiz arasında bir sayı söyle.';
+  const out = [];
+  for (let i = 0; i < 8; i++) {
+    const k = tur === 'dikey' ? d + (i + 1) : 'abcdefgh'[i] + y;
+    const t = M.oyun.get(k);
+    if (t) out.push(k + ' ' + (t.color === 'w' ? 'beyaz' : 'siyah') + ' ' + TAS_AD[t.type]);
+  }
+  const ad = tur === 'dikey' ? d + ' dikeyi' : YATAY_AD[+y - 1] + ' yatay';
+  return out.length ? ad + ': ' + out.join(', ') + '.' : ad + ' boş.';
+}
+
+// Az görenler için ekrandaki büyük tahta: her araç çağrısından sonra kendiliğinden güncellenir
+function tahtaCiz() {
+  const el = $('tahta'); if (!el || el.hidden) return;
+  let son = null; try { son = M.oyun.history({ verbose: true }).pop() || null; } catch (e) {}
+  el.textContent = '';
+  for (let y = 8; y >= 1; y--) for (let x = 0; x < 8; x++) {
+    const k = 'abcdefgh'[x] + y, c = document.createElement('div'), t = M.oyun.get(k);
+    if ((x + y) % 2 === 1) c.className = 'k';
+    if (son && (son.from === k || son.to === k)) c.classList.add('son');
+    if (x === 0 || y === 1) { const e = document.createElement('span'); e.textContent = (x === 0 ? y : '') + (y === 1 ? 'abcdefgh'[x] : ''); if (x === 0 && y === 1) e.textContent = 'a1'; c.append(e); }
+    if (t) { const g = document.createElement('img'); g.src = '../gorseller/taslar/' + t.color + t.type.toUpperCase() + '.svg'; g.alt = ''; c.append(g); }
+    el.append(c);
+  }
+}
+Object.keys(araclar).forEach(ad => { const f = araclar[ad]; araclar[ad] = async (p) => { try { return await f(p || {}); } finally { try { tahtaCiz(); } catch (e) {} } }; });
+try { if (localStorage.getItem('ucnokta.tahta') === '0') $('tahtaAc').checked = false; } catch (e) {}
+$('tahta').hidden = !$('tahtaAc').checked;
+$('tahtaAc').onchange = () => { $('tahta').hidden = !$('tahtaAc').checked; try { localStorage.setItem('ucnokta.tahta', $('tahtaAc').checked ? '1' : '0'); } catch (e) {} tahtaCiz(); };
+tahtaCiz();
 
 // Davet kodu sunucusu. Boşsa (sunucu kurulana kadar) eski, kodsuz yol çalışır.
 const SUNUCU = '';
