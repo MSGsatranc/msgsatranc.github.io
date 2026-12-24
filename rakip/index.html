@@ -79,6 +79,19 @@
     <div class="durum" id="durum" role="status" aria-live="polite"></div>
   </div>
 
+  <details class="kutu" id="nasil" open>
+    <summary style="cursor:pointer;font:800 21px 'Baloo 2',sans-serif;color:var(--yesil)">Nasıl kullanılır?</summary>
+    <ol style="font-size:17px;line-height:1.6;margin:8px 0 0;padding-left:22px">
+      <li><b>Rakibinin Lichess adını öğren.</b> Kendisine sorabilirsin ya da Lichess'te birlikte oynadığınız partide adının üstüne bakabilirsin. Gerçek ad değil, Lichess'teki kullanıcı adı gerekir.</li>
+      <li><b>Adı kutuya yaz</b> ve “Partileri getir” düğmesine bas. Büyük küçük harf fark etmez.</li>
+      <li><b>Özeti oku.</b> Yeşil kutu sana üç şeyi söyler: beyazken neyle başlıyor, senin ilk hamlene ne cevap veriyor, en çok nerede kaybediyor.</li>
+      <li><b>Tablolara bak.</b> Çubuklarda yeşil kazandığı, gri berabere kaldığı, kırmızı kaybettiği partilerdir. Kırmızısı çok olan açılış, onu zorlayan açılıştır.</li>
+      <li><b>Partilerini izle.</b> “Son partiler” listesinde “İzle”ye bas; parti tahtada hamle hamle oynar. “Çevir” ile tahtayı döndürebilirsin.</li>
+      <li><b>Planını yap.</b> Rakibin en çok oynadığı açılışa karşı kitaptaki ilgili açılış dersini çalış.</li>
+    </ol>
+    <p style="font-size:15px;color:#5a4632;margin:10px 0 0">Kendi adını yazarsan kendi zayıf yerlerini de görürsün. Antrenörün seninle birlikte bakabilir.</p>
+  </details>
+
   <div id="sonuc" hidden>
     <div class="kutu"><h2 id="kimBaslik"></h2><div class="ozet" id="ozet"></div><div class="ipucu" id="ipucu"></div></div>
     <div class="kutu"><h2>Beyazken ne oynuyor?</h2><div id="beyaz"></div></div>
@@ -219,7 +232,7 @@ $('#form').addEventListener('submit', async e => {
     if (!l.length) { durum('Bu hesapta sayılacak parti bulunamadı.', true); return; }
     oyunlar = l; const o = l[0];
     kim = [o.players.white, o.players.black].map(p => p.user && p.user.name).find(n => n && n.toLowerCase() === ad.toLowerCase()) || ad;
-    goster(); durum(l.length + ' parti incelendi.');
+    goster(); $('#nasil').open = false; durum(l.length + ' parti incelendi.');
   } catch (err) { durum(err.message && !/Failed to fetch|NetworkError/i.test(err.message) ? err.message : 'Lichess\'e ulaşılamadı. İnternet bağlantını kontrol edip yeniden dene.', true); }
   finally { $('#getir').disabled = false; }
 });
