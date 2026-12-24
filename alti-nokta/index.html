@@ -603,6 +603,11 @@ function koduAyikla(metin) {
 }
 function kodAl() { try { return localStorage.getItem('ucnokta.kod') || ''; } catch (e) { return ''; } }
 function kodYaz(k) { try { k ? localStorage.setItem('ucnokta.kod', k) : localStorage.removeItem('ucnokta.kod'); } catch (e) {} }
+// Bağlantıyla gelen kod (#k=123456): kişi kodu elle girmek zorunda kalmasın. Kod kaydedilir, adresten silinir.
+try {
+  const m = /^#k=(\d{6})$/.exec(location.hash);
+  if (m) { kodYaz(m[1]); history.replaceState(null, '', location.pathname + location.search); }
+} catch (e) {}
 function seslendir(metin) {
   durum(metin);
   try { const u = new SpeechSynthesisUtterance(metin); u.lang = KONUSMA_DILI[dil]; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {}
