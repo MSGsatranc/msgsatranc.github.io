@@ -95,7 +95,7 @@
           self.m.dinle(f);
           self.m.gonder('setoption name MultiPV value ' + (cokluPV || 1));
           self.m.gonder('position fen ' + fen);
-          self.m.gonder('go depth ' + (derinlik || self.derinlik));
+          self.m.gonder('go depth ' + (derinlik || self.derinlik) + ' movetime 1500');   // yavaş telefonda da en çok 1,5 saniye düşünsün
         });
       });
     };
