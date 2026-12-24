@@ -105,16 +105,29 @@ function ciz() {
   $('#geri').disabled = adim === 0; $('#ileri').disabled = adim === D.adimlar.length - 1;
   if (sesli) oku(A);
 }
+let calan = null, sesBitti = null;
+function sus() { try { speechSynthesis.cancel(); } catch (e) {} if (calan) { calan.onended = calan.onerror = null; try { calan.pause(); } catch (e) {} calan = null; } }
+function robot(A) {
+  try { const u = new SpeechSynthesisUtterance([A.metin, A.alt].filter(Boolean).join(' '));
+    u.lang = 'tr-TR'; u.rate = .9; const v = speechSynthesis.getVoices().find(v => /^tr/i.test(v.lang)); if (v) u.voice = v;
+    u.onend = () => { if (sesBitti) sesBitti(); }; speechSynthesis.speak(u); } catch (e) { if (sesBitti) sesBitti(); }
+}
 function oku(A) {
-  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance([A.metin, A.alt].filter(Boolean).join(' '));
-    u.lang = 'tr-TR'; u.rate = .9; const v = speechSynthesis.getVoices().find(v => /^tr/i.test(v.lang)); if (v) u.voice = v; speechSynthesis.speak(u); } catch (e) {}
+  sus();
+  if (!D.ses) { robot(A); return; }
+  const a = new Audio('/v/ses/' + D.kod + '/' + adim + '.mp3'); calan = a;
+  a.onended = () => { if (calan === a) { calan = null; if (sesBitti) sesBitti(); } };
+  a.onerror = () => { if (calan === a) { calan = null; robot(A); } };
+  a.play().catch(() => { if (calan === a) { calan = null; if (sesBitti) sesBitti(); } });
 }
 function git(n) { adim = Math.max(0, Math.min(D.adimlar.length - 1, n)); ciz(); }
+function durdur() { clearTimeout(oynuyor); oynuyor = null; sesBitti = null; $('#oynat').textContent = '▶ Oynat'; $('#oynat').setAttribute('aria-pressed', 'false'); }
+function sirada(ms) { clearTimeout(oynuyor); oynuyor = setTimeout(() => { if (adim >= D.adimlar.length - 1) { durdur(); return; } bekle(); git(adim + 1); }, ms); }
+function bekle() { if (sesli) { sesBitti = () => sirada(700); clearTimeout(oynuyor); oynuyor = setTimeout(() => sirada(0), 45000); } else sirada(3500); }
 function oynat() {
-  if (oynuyor) { clearInterval(oynuyor); oynuyor = null; $('#oynat').textContent = '▶ Oynat'; $('#oynat').setAttribute('aria-pressed', 'false'); return; }
-  if (adim === D.adimlar.length - 1) git(0);
+  if (oynuyor) { durdur(); return; }
   $('#oynat').textContent = '⏸ Durdur'; $('#oynat').setAttribute('aria-pressed', 'true');
-  oynuyor = setInterval(() => { if (adim >= D.adimlar.length - 1) { oynat(); return; } git(adim + 1); }, 3500);
+  bekle(); git(adim === D.adimlar.length - 1 ? 0 : adim);
 }
 
 async function baslat() {
@@ -137,7 +150,7 @@ async function baslat() {
     '<div class="bilgi" id="bilgi" aria-live="polite"></div>' +
     (D.not ? '<details><summary>Ders notu</summary><p>' + D.not + '</p></details>' : '');
   $('#geri').onclick = () => git(adim - 1); $('#ileri').onclick = () => git(adim + 1); $('#oynat').onclick = oynat;
-  $('#ses').onclick = () => { sesli = !sesli; $('#ses').setAttribute('aria-pressed', String(sesli)); if (sesli) oku(D.adimlar[adim]); else try { speechSynthesis.cancel(); } catch (e) {} };
+  $('#ses').onclick = () => { sesli = !sesli; $('#ses').setAttribute('aria-pressed', String(sesli)); if (sesli) oku(D.adimlar[adim]); else sus(); };
   addEventListener('keydown', e => { if (e.key === 'ArrowRight') git(adim + 1); if (e.key === 'ArrowLeft') git(adim - 1); });
   git(D.bas || 0);
 }
