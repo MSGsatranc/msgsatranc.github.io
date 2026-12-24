@@ -1,7 +1,6 @@
 <!doctype html>
 <html lang="tr">
 <head>
-<script src="/ortak/kapi.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>İnteraktif Satranç Ansiklopedisi · Ön sipariş</title>
@@ -50,13 +49,13 @@
   <p>İlk baskı ön sipariş formu · Mehmet Selahaddin Güleş</p>
 </div></header>
 <main>
-  <div class="fiyat"><b>1.650 TL</b><span><strong>İlk baskıya özel ön sipariş fiyatı</strong><br>Kargo dahil. Sonraki baskılarda fiyat 1.900 TL olacak. Kitap basıldıktan sonra adresinize kargoyla gönderilir.</span></div>
+  <div class="fiyat"><b>1.650 TL</b><span><strong>İlk baskıya özel ön sipariş fiyatı</strong><br>Kargo dahil. Sonraki baskılarda fiyat 1.900 TL olacak. Kitap basıldıktan sonra adresinize kargoyla gönderilir.<br><strong>Ön sipariş için son gün: 3 Ocak 2027 Pazar.</strong></span></div>
 
   <div class="kutu">
     <h2>Kitapta neler var?</h2>
     <ul>
       <li>Satranç tahtasının tanıtımından norm seviyesine kadar adım adım konu anlatımı</li>
-      <li>Yüzlerce renkli diyagram; konuları canlandıran karekodlu videolar</li>
+      <li>Yüzlerce diyagram; konuları canlandıran karekodlu videolar</li>
       <li>Elif ile Can çizgi filmleri, görme ve işitme engelliler için erişilebilir bölümler</li>
     </ul>
   </div>
@@ -73,7 +72,7 @@
       </dl>
       <button type="button" class="kopyala" id="kopyala">IBAN'ı kopyala</button>
     </div>
-    <p id="odemeYok">Ödeme bilgileri siparişinizden sonra WhatsApp'tan iletilir.</p>
+    <p id="odemeYok">Formu doldurup WhatsApp'tan ya da e-postayla gönderin. Ön sipariş sonrasında ödeme için IBAN tarafınızla paylaşılacaktır.</p>
     <ol class="adimlar">
       <li>Aşağıdaki formu doldurup siparişinizi WhatsApp'tan gönderin.</li>
       <li>Toplam tutarı havale/EFT ile gönderin; açıklamaya adınızı yazın.</li>
@@ -105,8 +104,9 @@
     <div class="toplam" id="toplam"></div>
     <div class="hata" id="hata" role="alert"></div>
     <div class="siparisno" id="siparisNo" role="status" hidden></div>
-    <button type="submit">WhatsApp ile siparişi gönder</button>
-    <p class="not">Butona basınca siparişiniz hazır bir mesaj olarak WhatsApp'ta açılır; göndermeniz yeterli. Ödemeyi yukarıdaki hesaba yapıp dekontu aynı yazışmaya ekleyebilirsiniz. Siparişiniz bir sipariş numarasıyla kaydedilir; bilgileriniz yalnızca siparişin hazırlanması ve kargolanması için kullanılır.</p>
+    <button type="submit" value="wa">WhatsApp ile siparişi gönder</button>
+    <button type="submit" value="ep" style="background:#fff;color:#1F3D33;border:2px solid #1F3D33;margin-top:10px">E-posta ile siparişi gönder</button>
+    <p class="not">Butona basınca siparişiniz hazır bir mesaj olarak WhatsApp'ta ya da e-posta uygulamanızda açılır; göndermeniz yeterli. Ön sipariş sonrasında ödeme için IBAN tarafınızla paylaşılacaktır; dekontu aynı yazışmaya ekleyebilirsiniz. Siparişiniz bir sipariş numarasıyla kaydedilir; bilgileriniz yalnızca siparişin hazırlanması ve kargolanması için kullanılır.</p>
   </form>
 
   <p class="not">İletişim: WhatsApp 0505 581 35 87 · mehmetselahaddin@gmail.com</p>
@@ -134,13 +134,14 @@ $('form').addEventListener('submit', e => {
   if (!$('kvkk').checked) { $('hata').textContent = 'Lütfen bilgi paylaşım onayını işaretleyin.'; return; }
   $('hata').textContent = '';
   const adet = +$('adet').value;
-  const btn = $('form').querySelector('button[type=submit]');
+  const btn = e.submitter && e.submitter.type === 'submit' ? e.submitter : $('form').querySelector('button[type=submit]');
+  const ep = btn.value === 'ep', yazi = btn.textContent;
   btn.disabled = true; btn.textContent = 'Gönderiliyor…';
   kaydet({ ad: v('ad'), tel: v('tel'), eposta: v('eposta'), il: v('il'), ilce: v('ilce'), adres: v('adres'), adet, imza: v('imza'), notlar: v('notlar') })
     .then(no => {
-      if (no) { $('siparisNo').hidden = false; $('siparisNo').innerHTML = 'Sipariş numaranız: <b></b><br>WhatsApp açılıyor, mesajı göndermeyi unutmayın.'; $('siparisNo').querySelector('b').textContent = no; }
-      setTimeout(() => whatsapp(no, adet), no ? 900 : 0);
-      setTimeout(() => { btn.disabled = false; btn.textContent = 'WhatsApp ile siparişi gönder'; }, 3000);
+      if (no) { $('siparisNo').hidden = false; $('siparisNo').innerHTML = 'Sipariş numaranız: <b></b><br>' + (ep ? 'E-posta' : 'WhatsApp') + ' açılıyor, mesajı göndermeyi unutmayın.'; $('siparisNo').querySelector('b').textContent = no; }
+      setTimeout(() => whatsapp(no, adet, ep), no ? 900 : 0);
+      setTimeout(() => { btn.disabled = false; btn.textContent = yazi; }, 3000);
     });
 });
 // Sipariş sunucusu: siparişi kaydeder ve numara verir. Ulaşılamazsa sipariş yine WhatsApp ile gider.
@@ -154,13 +155,13 @@ async function kaydet(veri) {
     return (await r.json()).no || null;
   } catch (e) { return null; } finally { clearTimeout(t); }
 }
-function whatsapp(no, adet) {
+function whatsapp(no, adet, ep) {
   const v = id => $(id).value.trim();
   const mesaj = ['Merhaba, İnteraktif Satranç Ansiklopedisi ön sipariş vermek istiyorum.', no ? 'Sipariş no: ' + no : '', '',
     'Ad soyad: ' + v('ad'), 'Telefon: ' + v('tel'), v('eposta') ? 'E-posta: ' + v('eposta') : '',
     'Adet: ' + adet + ' (toplam ' + tl(FIYAT * adet) + ', kargo dahil)', 'Adres: ' + v('adres') + ', ' + v('ilce') + ' / ' + v('il'),
     v('imza') ? 'İmza: ' + v('imza') : '', v('notlar') ? 'Not: ' + v('notlar') : ''].filter(s => s !== '').join('\n');
-  location.href = 'https://wa.me/' + TEL + '?text=' + encodeURIComponent(mesaj);
+  location.href = ep ? 'mailto:mehmetselahaddin@gmail.com?subject=' + encodeURIComponent('Ansiklopedi ön sipariş' + (no ? ' ' + no : '')) + '&body=' + encodeURIComponent(mesaj) : 'https://wa.me/' + TEL + '?text=' + encodeURIComponent(mesaj);
 }
 </script>
 </body>
