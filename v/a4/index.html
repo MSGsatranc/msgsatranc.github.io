@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Satranç Ansiklopedisi · Ders</title>
+<meta name="description" content="İnteraktif Satranç Ansiklopedisi karekod dersi">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root { --acik:#E9CFA3; --koyu:#7A4A2A; --yesil:#1f6b3a; --sari:#ffc83d; --yazi:#2b1d10; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Nunito,system-ui,sans-serif; color:var(--yazi); background:#fff8ec; min-height:100vh; }
+  header { background:#fff; border-bottom:3px solid var(--sari); padding:8px 14px; }
+  @media (max-width:520px) { header .ad { font-size:21px; } header .elif { height:40px; } header .kitap { display:none; } h1 { font-size:21px; } .ust { font-size:13px; margin-bottom:6px; } .dugmeler button { font-size:16px; padding:6px 14px; min-height:44px; } }
+  header .ic { max-width:760px; margin:0 auto; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+  header a { color:var(--yesil); text-decoration:none; display:flex; align-items:center; gap:8px; }
+  header .ad { font:800 26px "Baloo 2",sans-serif; }
+  header .elif { height:52px; width:auto; display:block; }
+  header .kitap { font:700 15px Nunito,sans-serif; color:#8a5a14; background:#fff3cf; border:2px solid var(--sari); border-radius:999px; padding:4px 12px; }
+  main { max-width:760px; margin:0 auto; padding:14px 12px 40px; }
+  h1 { font:800 26px "Baloo 2",sans-serif; color:var(--yesil); margin:4px 0 2px; line-height:1.15; }
+  .ust { font-size:14px; font-weight:700; color:#8a5a14; margin-bottom:8px; }
+  .cerceve { width:min(100%,580px,calc(100vh - 300px)); min-width:270px; margin:0 auto; display:grid; grid-template-columns:22px 1fr 22px; grid-template-rows:22px auto 22px; background:#fff; border-radius:10px; box-shadow:0 6px 16px rgba(0,0,0,.18); padding:4px; }
+  .cerceve .hz, .cerceve .hy { display:flex; font:700 12px Nunito,sans-serif; color:#5a4632; }
+  .cerceve .hz { grid-column:2; } .cerceve .hz span { flex:1; text-align:center; line-height:22px; }
+  .cerceve .hy { flex-direction:column; } .cerceve .hy span { flex:1; display:flex; align-items:center; justify-content:center; }
+  .sahne { position:relative; grid-column:2; aspect-ratio:1/1; border:2px solid #5a3a20; }
+  .izgara { position:absolute; inset:0; display:grid; grid-template-columns:repeat(8,1fr); grid-template-rows:repeat(8,1fr); }
+  .kare { position:relative; display:flex; align-items:center; justify-content:center; }
+  .kare.a { background:var(--acik); } .kare.k { background:var(--koyu); }
+  .kare img { width:88%; height:88%; transition:transform .35s ease; z-index:2; }
+  .kare.son { box-shadow:inset 0 0 0 999px rgba(255,214,90,.45); }
+  .nokta { position:absolute; width:26%; height:26%; border-radius:50%; background:rgba(214,50,50,.75); z-index:1; animation:belir .6s ease; }
+  .carpi { position:absolute; inset:8%; z-index:3; color:#D8261C; font-weight:900; font-size:clamp(20px,6vw,44px); display:flex; align-items:center; justify-content:center; text-shadow:0 0 4px #fff; }
+  @keyframes belir { from { transform:scale(0); } to { transform:scale(1); } }
+  svg.oklar { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:4; }
+  .bilgi { background:#fff; border:3px solid var(--sari); border-radius:20px; box-shadow:0 4px 0 #f0d58a; padding:14px; margin-top:14px; font-size:18px; line-height:1.5; }
+  .bilgi .etiket { display:inline-block; background:var(--yesil); color:#fff; border-radius:999px; padding:2px 10px; font-size:14px; font-weight:700; margin-right:6px; }
+  .bilgi .hamle { font-weight:800; font-size:20px; }
+  .bilgi .alt { color:#4A524E; font-size:16px; margin-top:4px; }
+  .dugmeler { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:12px; }
+  .dugmeler button { font:inherit; font-weight:800; font-size:17px; min-height:48px; padding:8px 18px; border-radius:999px; border:2px solid var(--yesil); background:#fff; color:var(--yesil); cursor:pointer; }
+  .dugmeler button.ana { background:var(--yesil); color:#fff; }
+  .dugmeler button[aria-pressed="true"] { background:var(--sari); border-color:#C9961A; color:#2b1d10; }
+  .dugmeler button:disabled { opacity:.4; cursor:default; }
+  .adim { text-align:center; margin-top:8px; font-size:15px; color:#4A524E; }
+  details { margin-top:14px; background:#fff; border:2px solid #f0e2c2; border-radius:16px; padding:10px 14px; font-size:16px; line-height:1.5; }
+  summary { cursor:pointer; font-weight:700; }
+  .bulunamadi { background:#FFF4E0; border:2px solid #E8C17A; border-radius:16px; padding:16px; font-size:17px; line-height:1.5; }
+  .liste a { display:block; padding:8px 0; color:#1F3D33; font-weight:700; }
+  footer { text-align:center; font-size:13px; color:#6A716D; margin-top:24px; line-height:1.6; }
+  footer a { color:var(--yesil); }
+  @media (prefers-reduced-motion: reduce) { .kare img, .nokta { transition:none; animation:none; } }
+</style>
+</head>
+<body>
+<header><div class="ic"><a href="https://msgsatranc.com/"><img src="/gorseller/logo/kalpli-at.svg" alt="" width="42" height="42"><span class="ad">MSGsatranc.com</span></a><span class="kitap">📖 İnteraktif Satranç Ansiklopedisi</span><img class="elif" src="/gorseller/msg-elif.webp" alt=""></div></header>
+<main id="ana">
+  <p class="ust">Yükleniyor…</p>
+</main>
+<footer>© MSG Satranç · Mehmet Selahaddin Güleş · Tüm hakları saklıdır.<br>Sorular için: <a href="mailto:mehmetselahaddin@gmail.com">mehmetselahaddin@gmail.com</a></footer>
+<script>
+const $ = s => document.querySelector(s);
+const TASLAR = '/gorseller/taslar/';
+const DOSYA = { K:'K', Q:'Q', R:'R', B:'B', N:'N', P:'P' };
+const ADLAR = { K:'şah', Q:'vezir', R:'kale', B:'fil', N:'at', P:'piyon' };
+const F = 'abcdefgh';
+let D = null, adim = 0, oynuyor = null, sesli = false;
+
+function kodBul() {
+  const q = new URLSearchParams(location.search);
+  let k = q.get('d') || q.get('k') || q.get('g') || '';
+  if (!k) { const m = location.pathname.match(/\/v\/([^\/]+)\/?$/); if (m) k = decodeURIComponent(m[1]); }
+  k = k.replace(/^D(?=\d{3}$)/i, '').toLowerCase();
+  return { kod: k, parca: +(q.get('p') || 1) };
+}
+
+function fenOku(fen) {
+  const pos = {}; const satirlar = fen.split(' ')[0].split('/');
+  satirlar.forEach((s, i) => { let f = 0; for (const c of s) { if (/\d/.test(c)) f += +c; else { pos[F[f] + (8 - i)] = c; f++; } } });
+  return pos;
+}
+const kareXY = s => [F.indexOf(s[0]) + .5, 8 - (+s[1]) + .5];
+
+function ciz() {
+  const A = D.adimlar[adim], onceki = adim > 0 ? D.adimlar[adim - 1] : null;
+  const pos = fenOku(A.fen);
+  const son = (A.ok && A.ok[0]) ? [A.ok[0].slice(0, 2), A.ok[0].slice(2, 4)] : [];
+  const isaret = {}; (A.isaret || []).forEach(([s, t]) => isaret[s] = t);
+  let h = '';
+  for (let r = 8; r >= 1; r--) for (let f = 0; f < 8; f++) {
+    const s = F[f] + r, p = pos[s], acik = (f + r) % 2 === 0;
+    h += '<div class="kare ' + (acik ? 'a' : 'k') + (son.includes(s) ? ' son' : '') + '" data-kare="' + s + '">' +
+      (isaret[s] === '+' ? '<span class="nokta"></span>' : '') + (isaret[s] === 'x' ? '<span class="carpi">✕</span>' : '') +
+      (p ? '<img alt="' + (p === p.toUpperCase() ? 'beyaz ' : 'siyah ') + ADLAR[p.toUpperCase()] + '" src="' + TASLAR + (p === p.toUpperCase() ? 'w' : 'b') + DOSYA[p.toUpperCase()] + '.svg">' : '') + '</div>';
+  }
+  let ok = '<svg class="oklar" viewBox="0 0 8 8"><defs><marker id="uc" markerWidth="4" markerHeight="4" refX="2.2" refY="2" orient="auto"><path d="M0,0 L4,2 L0,4 z" fill="#D7261E"/></marker></defs>';
+  (A.ok || []).forEach(m => { const [x1, y1] = kareXY(m.slice(0, 2)), [x2, y2] = kareXY(m.slice(2, 4)); const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy) || 1;
+    ok += '<line x1="' + (x1 + dx / L * .25) + '" y1="' + (y1 + dy / L * .25) + '" x2="' + (x2 - dx / L * .45) + '" y2="' + (y2 - dy / L * .45) + '" stroke="#D7261E" stroke-width=".16" stroke-linecap="round" opacity=".85" marker-end="url(#uc)"/>'; });
+  ok += '</svg>';
+  $('#izgara').innerHTML = h; $('#oklar').innerHTML = ok;
+  $('#bilgi').innerHTML = (A.etiket ? '<span class="etiket">' + A.etiket + '</span>' : '') + (A.san ? '<span class="hamle">' + A.san + '</span><br>' : '') +
+    (A.metin || '') + (A.alt ? '<div class="alt">' + A.alt + '</div>' : '');
+  $('#adim').textContent = 'Adım ' + (adim + 1) + ' / ' + D.adimlar.length;
+  $('#geri').disabled = adim === 0; $('#ileri').disabled = adim === D.adimlar.length - 1;
+  if (sesli) oku(A);
+}
+function oku(A) {
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance([A.metin, A.alt].filter(Boolean).join(' '));
+    u.lang = 'tr-TR'; u.rate = .9; const v = speechSynthesis.getVoices().find(v => /^tr/i.test(v.lang)); if (v) u.voice = v; speechSynthesis.speak(u); } catch (e) {}
+}
+function git(n) { adim = Math.max(0, Math.min(D.adimlar.length - 1, n)); ciz(); }
+function oynat() {
+  if (oynuyor) { clearInterval(oynuyor); oynuyor = null; $('#oynat').textContent = '▶ Oynat'; $('#oynat').setAttribute('aria-pressed', 'false'); return; }
+  if (adim === D.adimlar.length - 1) git(0);
+  $('#oynat').textContent = '⏸ Durdur'; $('#oynat').setAttribute('aria-pressed', 'true');
+  oynuyor = setInterval(() => { if (adim >= D.adimlar.length - 1) { oynat(); return; } git(adim + 1); }, 3500);
+}
+
+async function baslat() {
+  const { kod } = kodBul();
+  let veri = {};
+  try { veri = await (await fetch('/v/dersler.json', { cache: 'no-cache' })).json(); } catch (e) {}
+  D = veri[kod];
+  if (!D) {
+    $('#ana').innerHTML = '<div class="bulunamadi"><b>Bu ders henüz hazırlanıyor.</b><br>Karekodun dersi kısa süre içinde bu adreste açılacak. Hazır dersler:</div><div class="liste">' +
+      Object.values(veri).map(x => '<a href="/v/' + x.kod + '/">' + (x.ad || 'D' + x.kod) + ' · ' + x.baslik + '</a>').join('') + '</div>';
+    document.title = 'Ders hazırlanıyor · MSG Satranç'; return;
+  }
+  document.title = (D.ad || 'D' + D.kod) + ' · ' + D.baslik + ' · MSG Satranç';
+  $('#ana').innerHTML = '<p class="ust">' + (D.konu || '') + ' · Kitap sayfası ' + D.sayfa + ' · ' + (D.ad ? 'Ders ' + D.ad : 'Video D' + D.kod) + '</p><h1>' + D.baslik + '</h1>' +
+    '<div class="cerceve"><span></span><div class="hz">' + [...F].map(c => '<span>' + c + '</span>').join('') + '</div><span></span>' +
+    '<div class="hy">' + [8,7,6,5,4,3,2,1].map(c => '<span>' + c + '</span>').join('') + '</div><div class="sahne"><div class="izgara" id="izgara"></div><div id="oklar"></div></div><div class="hy">' + [8,7,6,5,4,3,2,1].map(c => '<span>' + c + '</span>').join('') + '</div>' +
+    '<span></span><div class="hz">' + [...F].map(c => '<span>' + c + '</span>').join('') + '</div><span></span></div>' +
+    '<div class="adim" id="adim"></div>' +
+    '<div class="dugmeler"><button id="geri" type="button">← Geri</button><button id="oynat" class="ana" type="button" aria-pressed="false">▶ Oynat</button><button id="ileri" type="button">İleri →</button><button id="ses" type="button" aria-pressed="false">🔊 Sesli anlat</button></div>' +
+    '<div class="bilgi" id="bilgi" aria-live="polite"></div>' +
+    (D.not ? '<details><summary>Ders notu</summary><p>' + D.not + '</p></details>' : '');
+  $('#geri').onclick = () => git(adim - 1); $('#ileri').onclick = () => git(adim + 1); $('#oynat').onclick = oynat;
+  $('#ses').onclick = () => { sesli = !sesli; $('#ses').setAttribute('aria-pressed', String(sesli)); if (sesli) oku(D.adimlar[adim]); else try { speechSynthesis.cancel(); } catch (e) {} };
+  addEventListener('keydown', e => { if (e.key === 'ArrowRight') git(adim + 1); if (e.key === 'ArrowLeft') git(adim - 1); });
+  git(D.bas || 0);
+}
+baslat();
+</script>
+</body>
+</html>

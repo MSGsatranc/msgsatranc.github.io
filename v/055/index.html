@@ -71,7 +71,7 @@ function kodBul() {
   const q = new URLSearchParams(location.search);
   let k = q.get('d') || q.get('k') || q.get('g') || '';
   if (!k) { const m = location.pathname.match(/\/v\/([^\/]+)\/?$/); if (m) k = decodeURIComponent(m[1]); }
-  k = k.replace(/^D/i, '');
+  k = k.replace(/^D(?=\d{3}$)/i, '').toLowerCase();
   return { kod: k, parca: +(q.get('p') || 1) };
 }
 
@@ -124,11 +124,11 @@ async function baslat() {
   D = veri[kod];
   if (!D) {
     $('#ana').innerHTML = '<div class="bulunamadi"><b>Bu ders henüz hazırlanıyor.</b><br>Karekodun dersi kısa süre içinde bu adreste açılacak. Hazır dersler:</div><div class="liste">' +
-      Object.values(veri).map(x => '<a href="/v/' + x.kod + '/">D' + x.kod + ' · ' + x.baslik + '</a>').join('') + '</div>';
+      Object.values(veri).map(x => '<a href="/v/' + x.kod + '/">' + (x.ad || 'D' + x.kod) + ' · ' + x.baslik + '</a>').join('') + '</div>';
     document.title = 'Ders hazırlanıyor · MSG Satranç'; return;
   }
-  document.title = 'D' + D.kod + ' · ' + D.baslik + ' · MSG Satranç';
-  $('#ana').innerHTML = '<p class="ust">' + (D.konu || '') + ' · Kitap sayfası ' + D.sayfa + ' · Video D' + D.kod + '</p><h1>' + D.baslik + '</h1>' +
+  document.title = (D.ad || 'D' + D.kod) + ' · ' + D.baslik + ' · MSG Satranç';
+  $('#ana').innerHTML = '<p class="ust">' + (D.konu || '') + ' · Kitap sayfası ' + D.sayfa + ' · ' + (D.ad ? 'Ders ' + D.ad : 'Video D' + D.kod) + '</p><h1>' + D.baslik + '</h1>' +
     '<div class="cerceve"><span></span><div class="hz">' + [...F].map(c => '<span>' + c + '</span>').join('') + '</div><span></span>' +
     '<div class="hy">' + [8,7,6,5,4,3,2,1].map(c => '<span>' + c + '</span>').join('') + '</div><div class="sahne"><div class="izgara" id="izgara"></div><div id="oklar"></div></div><div class="hy">' + [8,7,6,5,4,3,2,1].map(c => '<span>' + c + '</span>').join('') + '</div>' +
     '<span></span><div class="hz">' + [...F].map(c => '<span>' + c + '</span>').join('') + '</div><span></span></div>' +
