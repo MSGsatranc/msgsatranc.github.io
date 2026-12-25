@@ -298,6 +298,8 @@ $('kodForm').onsubmit = async e => {
   $('sinir').textContent = Math.floor(Math.min(oturumDk, kalanDk()));
   $('bas').focus();
 };
+// Bağlantıyla gelen kod (#k=123456): davetli kodu elle yazmak zorunda kalmasın. Kod adresten silinir.
+(() => { const m = /^#k=(\d{6})$/.exec(location.hash); if (!m) return; history.replaceState(null, '', location.pathname + location.search); $('kod').value = m[1]; $('kodForm').requestSubmit(); })();
 
 
 // ---- Tahta ----
