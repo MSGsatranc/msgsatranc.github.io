@@ -242,6 +242,7 @@ function ekle(kim, metin) {
 }
 
 $('altBaslik').textContent = SEVIYELER[DERS_BILGI.seviye || 'lise'] + ' · ' + DERS_BILGI.ad + (SINIF ? ' · ' + SINIF_AD(SINIF) : '') + ' · Deneme dersi (yalnızca davetliler için)';
+const SORU_MODU = new URLSearchParams(location.search).get('mod') === 'soru';
 document.title = 'MSG Hoca · ' + DERS_BILGI.ad + (SORU_MODU ? ' · Soru sor' : '');
 Object.entries(SEVIYELER).forEach(([sv, baslik]) => {
   const grup = document.createElement('div'); grup.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;align-items:center;width:100%';
@@ -293,13 +294,19 @@ $('kodForm').onsubmit = async e => {
   [oturumDk, toplamDk] = d; anahtar = oz.slice(0, 16) + '.' + SECILI;
   if (toplamDk && kalanDk() <= 0.5) { $('kodHata').textContent = 'Bu kodun deneme süresi doldu. Teşekkür ederiz.'; return; }
   try { sessionStorage.setItem('ogretmenim.kod', kod); } catch (e) {}
+  try { localStorage.setItem('ogretmenim.davetKod', kod); } catch (e) {}
   $('kodKart').hidden = true; $('dersKart').hidden = false; $('tahtaKart').hidden = false;
   if (ODEV) { $('odevKart').hidden = false; $('bas').textContent = 'Ödeve başla'; }
   $('sinir').textContent = Math.floor(Math.min(oturumDk, kalanDk()));
   $('bas').focus();
 };
-// Bağlantıyla gelen kod (#k=123456): davetli kodu elle yazmak zorunda kalmasın. Kod adresten silinir.
-(() => { const m = /^#k=(\d{6})$/.exec(location.hash); if (!m) return; history.replaceState(null, '', location.pathname + location.search); $('kod').value = m[1]; $('kodForm').requestSubmit(); })();
+// Davet kodu bir kez girilince (ya da bağlantıyla #k=123456 gelince) bu cihazda hatırlanır; öteki derslerde yeniden sorulmaz.
+window.addEventListener('load', () => {
+  let k = null; const m = /^#k=(\d{6})$/.exec(location.hash);
+  if (m) { k = m[1]; history.replaceState(null, '', location.pathname + location.search); }
+  else { try { k = localStorage.getItem('ogretmenim.davetKod'); } catch (e) {} }
+  if (k && !$('kodKart').hidden) { $('kod').value = k; $('kodForm').requestSubmit(); }
+});
 
 
 // ---- Tahta ----
@@ -490,7 +497,6 @@ const KLAVYELER = {
 };
 const SESLI = { '−':'eksi','×':'çarpı','÷':'bölü','/':'kesir çizgisi','²':'kare','³':'küp','√':'karekök','π':'pi','°':'derece','≤':'küçük eşit','≥':'büyük eşit','·':'çarpı nokta','½':'yarım','≠':'eşit değil','≈':'yaklaşık','|':'mutlak değer çizgisi','ⁿ':'üssü n','∛':'küpkök','∠':'açı','△':'üçgen','∥':'paralel','⊥':'dik','≅':'eş','∼':'benzer','∈':'elemanıdır','∉':'elemanı değildir','∪':'birleşim','∩':'kesişim','⊂':'alt kümesi','∅':'boş küme','∞':'sonsuz','→':'ok','⇌':'çift yönlü ok','↑':'gaz çıkışı','↓':'çökelme','Δ':'delta','∘':'bileşke','f⁻¹':'ters fonksiyon','♀':'dişi','♂':'erkek','⁺':'artı yük','⁻':'eksi yük' };
 const DERS = (new URLSearchParams(location.search).get('ders') || 'matematik').toLocaleLowerCase('tr');
-const SORU_MODU = new URLSearchParams(location.search).get('mod') === 'soru';
 const SORU_BILGI = '[Soru modu] Öğrenci konu anlatımı değil, takıldığı bir soruyu çözmek için geldi. Selamdan sonra hemen sorusunu iste (söyleyebilir ya da tahtaya yazabilir). Soruyu tahtaya yaz, cevabı söyleme; adım adım, ipucu vererek öğrencinin çözmesini sağla. Hata yaparsa hatanın kaynağı olan eksik konuyu kısaca göster. Bitince "Benzer bir soru daha çözelim mi?" diye sor.\n\n';
 const KLAVYE = KLAVYELER[DERS] || KLAVYELER[DERS_BILGI.klavye] || KLAVYELER.matematik;
 function tusEkle(k) { const i = $('ogrSatir'); const s = i.selectionStart ?? i.value.length; i.value = i.value.slice(0, s) + k + i.value.slice(i.selectionEnd ?? s); i.focus(); i.selectionStart = i.selectionEnd = s + k.length; }
