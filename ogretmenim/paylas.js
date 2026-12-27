@@ -34,3 +34,30 @@ yz.onclick=()=>{
   w.document.close(); w.focus(); w.print();
 };
 })();
+// Tahtayı küçült / büyüt ve tahtayı adım adım geri-ileri sar (deneme).
+(function(){
+const $=id=>document.getElementById(id);
+const bar=$('tahtaUstBar'), tahta=$('tahta'), sat=$('satirlar'); if(!bar||!tahta||!sat) return;
+const st=document.createElement('style');
+st.textContent='#tahta:fullscreen{overflow:auto;padding:28px;font-size:1.5em}#tahta.kucuk #satirlar,#tahta.kucuk #el{display:none}#tahta.kucuk{min-height:0!important;height:auto!important}#sarBar input[type=range]{flex:1;min-width:160px;accent-color:#2F6B4F}#satirlar>.gizli{display:none}';
+document.head.append(st);
+const tus=(t,a)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.title=a;b.setAttribute('aria-label',a);b.style.cssText='font-size:18px;min-height:36px;min-width:40px;padding:4px 10px;border:0;border-radius:10px;background:#F1ECE1;color:#1B1F1D;cursor:pointer';return b;};
+const kc=tus('—','Tahtayı küçült'), by=tus('⛶','Tahtayı büyüt');
+const sag=document.createElement('span'); sag.style.cssText='margin-left:auto;display:flex;gap:6px'; sag.append(kc,by); bar.append(sag);
+kc.onclick=()=>{const k=tahta.classList.toggle('kucuk'); kc.textContent=k?'▢':'—'; kc.title=k?'Tahtayı aç':'Tahtayı küçült'; kc.setAttribute('aria-label',kc.title);};
+by.onclick=()=>{ if(document.fullscreenElement) document.exitFullscreen(); else if(tahta.requestFullscreen) tahta.requestFullscreen().catch(()=>{}); };
+document.addEventListener('fullscreenchange',()=>{const f=document.fullscreenElement===tahta; by.title=f?'Küçült (Esc)':'Tahtayı büyüt'; by.setAttribute('aria-label',by.title);});
+// Sarma çubuğu
+const sb=document.createElement('div'); sb.id='sarBar'; sb.style.cssText='display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 0 0';
+const geri=tus('◀','Bir adım geri'), ileri=tus('▶','Bir adım ileri'), canli=tus('Canlı','Son duruma dön'); canli.style.fontSize='15px';
+const r=document.createElement('input'); r.type='range'; r.min=0; r.max=0; r.value=0; r.setAttribute('aria-label','Tahtayı geri ve ileri sar');
+const et=document.createElement('span'); et.style.cssText='font-size:15px;color:#4B5651;min-width:90px';
+sb.append(geri,r,ileri,et,canli); tahta.after(sb);
+let sonda=true;
+const ciz=()=>{const c=[...sat.children]; r.max=c.length; if(sonda) r.value=c.length; const v=+r.value; c.forEach((x,i)=>x.classList.toggle('gizli',i>=v)); et.textContent=c.length?('Adım '+v+' / '+c.length):'Tahta boş'; canli.disabled=sonda; canli.style.opacity=sonda?'.5':'1';};
+r.oninput=()=>{sonda=(+r.value===+r.max); ciz();};
+geri.onclick=()=>{r.value=Math.max(0,+r.value-1); r.oninput();};
+ileri.onclick=()=>{r.value=Math.min(+r.max,+r.value+1); r.oninput();};
+canli.onclick=()=>{sonda=true; ciz();};
+new MutationObserver(ciz).observe(sat,{childList:true}); ciz();
+})();
