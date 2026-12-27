@@ -8,7 +8,7 @@ kutu.id='dosyaKutu';
 kutu.style.cssText='margin-top:12px;padding:12px;border:2px dashed #C9D7CF;border-radius:12px;background:#FAFBF8';
 kutu.innerHTML=`<div class="satir" style="gap:8px;align-items:center;flex-wrap:wrap">
  <button type="button" id="dosyaSec" style="background:#F2C46B;color:#1B1F1D">📎 Dosya yükle</button>
- <span style="font-size:15px;color:#4B5651">Fotoğraf (JPG, PNG) ya da PDF · en fazla 10 MB</span>
+ <span style="font-size:15px;color:#4B5651">Fotoğraf (JPG, PNG) ya da PDF · en fazla 10 MB · Kopyaladığınız resmi Ctrl+V ile de yapıştırabilirsiniz</span>
  <input type="file" id="dosyaGir" accept="image/jpeg,image/png,image/webp,application/pdf" hidden>
 </div>
 <div id="dosyaDurum" aria-live="polite" style="margin-top:8px;font-size:16px"></div>
@@ -37,8 +37,8 @@ async function oku(kaynak){
   const s=await Tesseract.recognize(kaynak,'tur',{logger:m=>{if(m.status==='recognizing text')durum('Yazı okunuyor… %'+Math.round(m.progress*100));}});
   return s.data.text.trim();
 }
-$('dosyaGir').onchange=async()=>{
-  const d=$('dosyaGir').files[0]; if(!d) return;
+async function isle(d){
+  if(!d) return;
   if(d.size>ENFAZLA){ temizle(); durum('Dosya çok büyük. En fazla 10 MB olabilir.'); return; }
   const resim=/^image\/(jpeg|png|webp)$/.test(d.type), belge=d.type==='application/pdf';
   if(!resim&&!belge){ temizle(); durum('Yalnızca fotoğraf (JPG, PNG) ya da PDF yükleyebilirsiniz.'); return; }
@@ -67,7 +67,13 @@ $('dosyaGir').onchange=async()=>{
     }
     durum($('dosyaMetin').value?'Okundu. Yazıyı kontrol edin, sonra "Öğretmene gönder"e basın.':'Yazı okunamadı. Sorunuzu kutuya kendiniz yazabilirsiniz.');
   }catch(e){ console.error(e); durum('Dosya açılamadı. Sorunuzu kutuya kendiniz yazabilirsiniz.'); }
-};
+}
+$('dosyaGir').onchange=()=>isle($('dosyaGir').files[0]);
+document.addEventListener('paste',e=>{
+  const f=[...(e.clipboardData&&e.clipboardData.files||[])].find(x=>/^image\/|^application\/pdf$/.test(x.type));
+  if(!f) return; // düz yazı yapıştırma her kutuda olduğu gibi çalışır
+  e.preventDefault(); $('dosyaKutu').scrollIntoView({block:'nearest'}); isle(f);
+});
 $('dosyaGonder').onclick=()=>{
   const m=$('dosyaMetin').value.trim(); if(!m){ durum('Gönderilecek yazı yok.'); return; }
   const g=window.dosyaGonder; if(g&&g(m)) durum('Öğretmene gönderildi.');
