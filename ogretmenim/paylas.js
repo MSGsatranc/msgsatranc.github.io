@@ -2,10 +2,15 @@
 (function(){
 const $=id=>document.getElementById(id);
 const kaydet=$('tahtaKaydet'); if(!kaydet) return;
-const stil='float:right;margin-left:6px;font-size:13px;min-height:30px;padding:4px 10px;border:0;border-radius:999px;letter-spacing:0;cursor:pointer';
+const stil='font-size:15px;min-height:36px;padding:6px 14px;border:0;border-radius:999px;letter-spacing:0;cursor:pointer';
 const wa=document.createElement('button'); wa.type='button'; wa.textContent='💬 WhatsApp\'a gönder'; wa.style.cssText=stil+';background:#25D366;color:#0B2E17';
-const yz=document.createElement('button'); yz.type='button'; yz.textContent='🖨 Yazdır'; yz.style.cssText=stil+';background:#F4F1E8;color:#1B1F1D';
-kaydet.after(wa); wa.after(yz); if($('satirlar')) $('satirlar').style.clear='both';
+const yz=document.createElement('button'); yz.type='button'; yz.textContent='🖨 Yazdır'; yz.style.cssText=stil+';background:#F1ECE1;color:#1B1F1D';
+const bar=document.createElement('div'); bar.id='tahtaUstBar'; bar.style.cssText='display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:0 0 10px';
+const teb=$('tebesirBtn');
+[teb,kaydet].forEach(b=>{ if(!b) return; b.style.cssText=stil+';background:#F1ECE1;color:#1B1F1D'; });
+if(kaydet) kaydet.style.background='#F2C46B';
+[teb,kaydet,wa,yz].forEach(b=>b&&bar.append(b));
+$('tahta').before(bar);
 function metin(){
   const ders=(document.title||'MSG Hocam').trim();
   const satir=[...($('satirlar')?$('satirlar').children:[])].map(x=>x.innerText.trim()).filter(Boolean);
