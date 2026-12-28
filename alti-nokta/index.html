@@ -717,7 +717,8 @@ const DAVET = {
   '6214af6b41a996d5ff56adc562f1d59e3c2add3a10e48c46028cacab3d6f8da9': [10, 10],
   '3a038c3abdee84d339a7526ccdafd5a9581c02e34b70ed4401fc1d156c511f6c': [10, 10],
   '57d370e16d98bf42c021f12dbd1924acc5e795a831427be421998e65746c1cff': [10, 10],
-  'fec4c0703729a9057ccbcd5cc79f05b011b6428cb829f98277bb0c72286c5575': [30, 0]
+  'fec4c0703729a9057ccbcd5cc79f05b011b6428cb829f98277bb0c72286c5575': [30, 0],
+  '5e9804f4050c1e05ae693c68c5dee9f05bf89d43bacba27b73d577252e6053a6': [10, 10] // İş Bankası (28 Aralık)
 };
 async function kodOzeti(k) {
   const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(KOD_TUZ + k));
