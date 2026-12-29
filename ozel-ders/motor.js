@@ -80,12 +80,12 @@ function sor(fen, ms) {
 const trSAN = san => san.replace(/^[KQRBN]/, x => TR[x]).replace(/=([QRBN])/, (_, x) => '=' + TR[x]);
 
 export async function enIyiHamle(tahta, okCiz = true) {
-  if (!tahta._tamKural()) return 'Motor analizi için tahtada bir beyaz ve bir siyah şah olmalı. Bu konumda motoru kullanamıyorum; kural hesabıyla (tehditleri_goster) yardımcı olabilirim.';
-  let c; try { c = new Chess(tahta._fen()); } catch (e) { return 'Bu konum kurallara uygun değil, motor çalışmaz: ' + e.message; }
+  if (!tahta._tamKural()) return 'Analiz için tahtada bir beyaz ve bir siyah şah olmalı. Bu konumda analiz yapamıyorum; kural hesabıyla (tehditleri_goster) yardımcı olabilirim.';
+  let c; try { c = new Chess(tahta._fen()); } catch (e) { return 'Bu konum kurallara uygun değil, analiz yapılamaz: ' + e.message; }
   if (c.isCheckmate()) return 'Konum mat. ' + (c.turn() === 'w' ? 'Siyah' : 'Beyaz') + ' kazandı.';
   if (c.isStalemate()) return 'Konum pat, oyun berabere.';
   const r = await sor(c.fen(), 1500);
-  if (!r || !r.en || r.en === '(none)') return 'Motor şu an cevap vermedi, bir daha deneyelim.';
+  if (!r || !r.en || r.en === '(none)') return 'Analiz şu an sonuç vermedi, bir daha deneyelim.';
   const hamleler = []; const k = new Chess(c.fen());
   for (const u of r.pv.slice(0, 5)) { try { const h = k.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] || 'q' }); hamleler.push(trSAN(h.san)); } catch (e) { break; } }
   const sira = c.turn() === 'w' ? 'Beyaz' : 'Siyah';
@@ -96,19 +96,19 @@ export async function enIyiHamle(tahta, okCiz = true) {
     deg = a < 0.3 ? 'pozisyon dengeli' : a < 1 ? lehte + ' biraz daha iyi' : a < 3 ? lehte + ' açıkça üstün' : lehte + ' kazanan durumda';
   }
   if (okCiz) { tahta.oklar = [{ a: r.en.slice(0, 2), b: r.en.slice(2, 4), r: 'yesil' }]; tahta.okCizim(); }
-  return 'Motorun en iyi hamlesi (' + sira.toLowerCase() + ' için): ' + (hamleler[0] || r.en) + ' (' + r.en.slice(0, 2) + '-' + r.en.slice(2, 4) + '). Değerlendirme: ' + deg + '. Devamı: ' + hamleler.join(' ') + '.' + (okCiz ? ' Tahtada yeşil okla gösterildi.' : '');
+  return 'Analize göre en iyi hamle (' + sira.toLowerCase() + ' için): ' + (hamleler[0] || r.en) + ' (' + r.en.slice(0, 2) + '-' + r.en.slice(2, 4) + '). Değerlendirme: ' + deg + '. Devamı: ' + hamleler.join(' ') + '.' + (okCiz ? ' Tahtada yeşil okla gösterildi.' : '');
 }
 
 // Öğrencinin ya da öğretmenin önerdiği hamleyi motorla puanla
 export async function hamleDegerlendir(tahta, nereden, nereye) {
-  if (!tahta._tamKural()) return 'Motor için iki şah da tahtada olmalı.';
+  if (!tahta._tamKural()) return 'Analiz için iki şah da tahtada olmalı.';
   const c = new Chess(tahta._fen()); let h;
   try { h = c.move({ from: String(nereden).toLowerCase(), to: String(nereye).toLowerCase(), promotion: 'q' }); } catch (e) { return 'Bu hamle kurallara uygun değil.'; }
   const once = await sor(new Chess(tahta._fen()).fen(), 1000), sonra = await sor(c.fen(), 1000);
-  if (!once || !sonra) return 'Motor şu an cevap vermedi.';
+  if (!once || !sonra) return 'Analiz şu an sonuç vermedi.';
   const puan = x => x.mate !== null ? (x.mate > 0 ? 10000 - x.mate : -10000 - x.mate) : x.cp;
   const kayip = puan(once) + puan(sonra);   // sonra karşı taraf açısından; toplam = kayıp
   const enIyi = once.en === h.from + h.to + (h.promotion && h.piece === 'p' && /[18]$/.test(h.to) ? h.promotion : '');
   const sinif = enIyi || kayip <= 30 ? 'çok iyi, en iyi hamlelerden' : kayip <= 90 ? 'iyi ama daha güçlüsü var' : kayip <= 220 ? 'hata' : 'büyük hata';
-  return trSAN(h.san) + ' hamlesi: ' + sinif + '.' + (enIyi ? '' : ' Motorun önerisi: ' + once.en.slice(0, 2) + '-' + once.en.slice(2, 4) + '.');
+  return trSAN(h.san) + ' hamlesi: ' + sinif + '.' + (enIyi ? '' : ' Analize göre en iyisi: ' + once.en.slice(0, 2) + '-' + once.en.slice(2, 4) + '.');
 }

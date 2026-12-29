@@ -185,7 +185,7 @@
         var sinif = enIyiMi || kayip < 20 ? 'enIyi' : kayip < 60 ? 'iyi' : kayip < 150 ? 'zayif' : kayip < 300 ? 'hata' : 'buyukHata';
         var hamleSoz = self.KS.hamleSesli(m.san, fen, 'tr');
         var cumle, cumle_ = function (c) { return cumle2(c); };
-        if (sinif === 'enIyi') cumle = 'Harika hamle! Motorun da ilk tercihi bu.';
+        if (sinif === 'enIyi') cumle = 'Harika hamle! Analize göre de en iyisi bu.';
         else if (sinif === 'iyi') cumle = 'İyi hamle. Bir alternatif daha vardı: ' + cumle_(self.KS.hamleSesli(enIyi.san, fen, 'tr')) + ' ' + self.neden(fen, enIyi.san);
         else {
           cumle = ({ zayif: 'Olur, fena değil. ', hata: 'Bir dakika, bu hamle zayıf kaldı. ', buyukHata: 'Dikkat, bu hamle sana pahalıya mal olabilir. ' })[sinif];
