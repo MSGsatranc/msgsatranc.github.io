@@ -251,6 +251,37 @@
     return this.analiz(g.fen(), 1).then(function (a) { return { sesli: self.puanSoz(a.satirlar[0], g.turn()) + (g.inCheck() ? ' Şahın tehdit altında!' : '') }; });
   };
 
+  // Açmazları (bağlamaları) kuralla bul: şaha bağlı (mutlak) ve vezire bağlı (göreli). Asistan açmazı yalnızca buradan söyler.
+  Motor.prototype.acmazlar = function (fen) {
+    var g = fen ? new this.Chess(fen) : this.oyun, out = [], F = 'abcdefgh';
+    var yon = [[1,0,'d'],[-1,0,'d'],[0,1,'d'],[0,-1,'d'],[1,1,'c'],[1,-1,'c'],[-1,1,'c'],[-1,-1,'c']];
+    ['w','b'].forEach(function (renk) {
+      var hedefler = [];
+      g.board().forEach(function (sira) { sira.forEach(function (k) { if (k && k.color === renk && (k.type === 'k' || k.type === 'q')) hedefler.push(k); }); });
+      hedefler.forEach(function (h) {
+        yon.forEach(function (y) {
+          var f = F.indexOf(h.square[0]), r = +h.square[1], ara = null;
+          for (;;) {
+            f += y[0]; r += y[1]; if (f < 0 || f > 7 || r < 1 || r > 8) break;
+            var sq = F[f] + r, t = g.get(sq); if (!t) continue;
+            if (!ara) { if (t.color === renk && t.type !== 'k') { ara = { sq: sq, t: t }; continue; } break; }
+            var uyar = t.type === 'q' || (y[2] === 'd' ? t.type === 'r' : t.type === 'b');
+            if (t.color !== renk && uyar && !(h.type === 'q' && t.type === 'q') && !(h.type === 'q' && ara.t.type === 'q')) {
+              out.push({ renk: renk, tas: ara.t.type, kare: ara.sq, baglayan: t.type, bkare: sq, hedef: h.type });
+            }
+            break;
+          }
+        });
+      });
+    });
+    return out;
+  };
+  Motor.prototype.acmazSoz = function (fen) {
+    var a = this.acmazlar(fen); if (!a.length) return '';
+    return 'Açmaz: ' + a.map(function (x) {
+      return (x.renk === 'w' ? 'beyaz ' : 'siyah ') + deki(x.kare) + ' ' + AD[x.tas] + ', ' + deki(x.bkare) + ' ' + AD[x.baglayan] + ' tarafından ' + (x.hedef === 'k' ? 'şaha' : 'vezire') + ' bağlanmış';
+    }).join('; ') + '.';
+  };
   // ---------- 5) tehditler: korumasız taşlar + rakibin en büyük tehdidi ----------
   Motor.prototype.tehditler = function () {
     var self = this, g = this.oyun, ben = g.turn(), rakip = ben === 'w' ? 'b' : 'w', s = [];
@@ -262,6 +293,7 @@
         else if (sald.length && sald.some(function (sq) { return DEGER[g.get(sq).type] < DEGER[k.type]; })) s.push(bas(deki(k.square)) + ' ' + AD[k.type] + ' daha değersiz bir taşın saldırısı altında.');
       }
     }); });
+    var ac = this.acmazSoz(); if (ac) s.push(ac);
     if (g.inCheck()) return Promise.resolve({ sesli: s.join(' ') });
     // sırayı rakibe verip ne yapmak istediğine bak (sıfır hamle yöntemi)
     var p = fen2Rakip(g.fen());
