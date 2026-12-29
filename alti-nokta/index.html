@@ -28,8 +28,8 @@ fieldset .yuz{width:48px;height:48px;border-radius:50%;object-fit:cover;flex:non
 fieldset input{width:26px;height:26px;accent-color:#FFD43B}
 .not{font-size:16px;color:#bbb;margin:4px 0 0}
 #tahtaAlani{margin:18px 0}
-#tahtaSec{display:flex;gap:12px;align-items:center;min-height:44px;cursor:pointer}
-#tahtaSec input{width:26px;height:26px;accent-color:#FFD43B}
+#tahtaSec,#sesSec{display:flex;gap:12px;align-items:center;min-height:44px;cursor:pointer}
+#tahtaSec input,#sesSec input{width:26px;height:26px;accent-color:#FFD43B}
 #tahta{display:grid;grid-template-columns:repeat(8,1fr);width:100%;max-width:720px;margin:10px auto 0;border:6px solid #fff;box-sizing:border-box;direction:ltr}
 #tahta div{aspect-ratio:1;position:relative;background:#F4F4F4}
 #tahta div.k{background:#2F7FC1}
@@ -88,6 +88,7 @@ fieldset input{width:26px;height:26px;accent-color:#FFD43B}
 
 <section id="tahtaAlani">
 <label id="tahtaSec"><input type="checkbox" id="tahtaAc" checked> <span data-m="tahtaGoster">Ekranda büyük tahta göster</span></label>
+<label id="sesSec"><input type="checkbox" id="sesAc" checked> <span data-m="hamleSesi">Hamle sesleri</span></label>
 <div id="tahta" aria-hidden="true"></div>
 </section>
 
@@ -140,6 +141,7 @@ const METIN = {
 "sonDers": "Bu bugünkü son dersin.",
 "yaziLink": "Yazarak kullanmak ya da ekran okuyucuyla çalışmak için buraya tıklayın.",
 "tahtaGoster": "Ekranda büyük tahta göster",
+"hamleSesi": "Hamle sesleri",
 "kodBaslik": "Davet kodu",
 "kodAcik": "Altı Nokta'yı kullanmak için kurumunun verdiği altı haneli davet kodu gerekiyor. Kodu bir kez girmen yeter, bu cihaz hatırlar.",
 "kodSesle": "Kodu sesle söyle",
@@ -181,6 +183,7 @@ const METIN = {
 "sonDers": "This is your last lesson for today.",
 "yaziLink": "Click here to use it by typing or with a screen reader (Turkish only for now).",
 "tahtaGoster": "Show a large board on screen",
+"hamleSesi": "Move sounds",
 "kodBaslik": "Invitation code",
 "kodAcik": "To use Six Dots you need the six-digit invitation code from your organisation. You only enter it once; this device remembers it.",
 "kodSesle": "Say the code",
@@ -222,6 +225,7 @@ const METIN = {
 "sonDers": "Esta es tu última clase de hoy.",
 "yaziLink": "Haz clic aquí para usarlo escribiendo o con lector de pantalla (por ahora solo en turco).",
 "tahtaGoster": "Mostrar un tablero grande en pantalla",
+"hamleSesi": "Sonidos de jugadas",
 "kodBaslik": "Código de invitación",
 "kodAcik": "Para usar Seis Puntos necesitas el código de invitación de seis cifras de tu organización. Solo lo introduces una vez; este dispositivo lo recuerda.",
 "kodSesle": "Decir el código",
@@ -263,6 +267,7 @@ const METIN = {
 "sonDers": "Das ist deine letzte Stunde für heute.",
 "yaziLink": "Hier klicken, um es mit Tippen oder einem Bildschirmleser zu nutzen (vorerst nur auf Türkisch).",
 "tahtaGoster": "Großes Brett auf dem Bildschirm zeigen",
+"hamleSesi": "Zuggeräusche",
 "kodBaslik": "Einladungscode",
 "kodAcik": "Für Sechs Punkte brauchst du den sechsstelligen Einladungscode deiner Einrichtung. Du gibst ihn nur einmal ein; dieses Gerät merkt ihn sich.",
 "kodSesle": "Code sprechen",
@@ -304,6 +309,7 @@ const METIN = {
 "sonDers": "هذا آخر درس لك اليوم.",
 "yaziLink": "اضغط هنا للاستخدام بالكتابة أو بقارئ الشاشة (بالتركية فقط حالياً).",
 "tahtaGoster": "إظهار رقعة كبيرة على الشاشة",
+"hamleSesi": "أصوات النقلات",
 "kodBaslik": "رمز الدعوة",
 "kodAcik": "لاستخدام ست نقاط تحتاج إلى رمز الدعوة المكوّن من ست أرقام من مؤسستك. تُدخله مرة واحدة فقط، وهذا الجهاز يتذكره.",
 "kodSesle": "قل الرمز",
@@ -345,6 +351,7 @@ const METIN = {
 "sonDers": "C'est ta dernière leçon pour aujourd'hui.",
 "yaziLink": "Clique ici pour l'utiliser en tapant ou avec un lecteur d'écran (en turc seulement pour l'instant).",
 "tahtaGoster": "Afficher un grand échiquier à l'écran",
+"hamleSesi": "Sons des coups",
 "kodBaslik": "Code d'invitation",
 "kodAcik": "Pour utiliser Six Points, il te faut le code d'invitation à six chiffres de ton organisme. Tu ne le saisis qu'une fois ; cet appareil s'en souvient.",
 "kodSesle": "Dire le code",
@@ -386,6 +393,7 @@ const METIN = {
 "sonDers": "यह आज का आपका आख़िरी पाठ है।",
 "yaziLink": "लिखकर या स्क्रीन रीडर से इस्तेमाल करने के लिए यहाँ क्लिक करें (अभी केवल तुर्की भाषा में)।",
 "tahtaGoster": "स्क्रीन पर बड़ा बोर्ड दिखाएँ",
+"hamleSesi": "चाल की आवाज़ें",
 "kodBaslik": "आमंत्रण कोड",
 "kodAcik": "छह बिंदु इस्तेमाल करने के लिए आपको अपनी संस्था से मिला छह अंकों का आमंत्रण कोड चाहिए। इसे केवल एक बार डालना होता है, यह डिवाइस इसे याद रखता है।",
 "kodSesle": "कोड बोलें",
@@ -641,7 +649,48 @@ function tahtaCiz() {
     el.append(c);
   }
 }
-Object.keys(araclar).forEach(ad => { const f = araclar[ad]; araclar[ad] = async (p) => { try { return await f(p || {}); } finally { try { tahtaCiz(); } catch (e) {} } }; });
+
+// Hamle sesleri: tahtada taş oynandığında kısa, ahşap "tak" sesi. Taş alınınca, şahta, rokta ve matta farklı ses.
+// Sesler tarayıcıda üretilir (kayıt dosyası yok). Kısa ve yumuşak; konuşmayı bastırmaz.
+let hsCtx = null, hsSon = 0;
+function hsAc() { hsCtx = hsCtx || new (window.AudioContext || window.webkitAudioContext)(); if (hsCtx.state === 'suspended') hsCtx.resume(); return hsCtx; }
+function tak(t, frek, guc) {
+  const c = hsAc(), n = c.sampleRate * 0.06, b = c.createBuffer(1, n, c.sampleRate), v = b.getChannelData(0);
+  for (let i = 0; i < n; i++) v[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 6);
+  const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+  s.buffer = b; f.type = 'bandpass'; f.frequency.value = frek; f.Q.value = 3; g.gain.value = guc;
+  s.connect(f); f.connect(g); g.connect(c.destination); s.start(t);
+}
+function cin(t, frek, sure, guc) {
+  const c = hsAc(), o = c.createOscillator(), g = c.createGain();
+  o.type = 'sine'; o.frequency.value = frek;
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(guc, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + sure);
+  o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + sure + 0.05);
+}
+function hamleSesi(m, mat) {
+  if (!$('sesAc') || !$('sesAc').checked) return;
+  try {
+    const c = hsAc(); let t = Math.max(c.currentTime + 0.02, hsSon);
+    if (m.captured) { tak(t, 900, 1.6); tak(t + 0.09, 650, 1.3); }
+    else if (/[kq]/.test(m.flags || '') ) { tak(t, 1500, 1.2); tak(t + 0.14, 1500, 1.2); }
+    else tak(t, 1600, 1.3);
+    if (mat) { cin(t + 0.15, 523, 0.5, 0.12); cin(t + 0.32, 659, 0.5, 0.12); cin(t + 0.49, 784, 0.8, 0.12); }
+    else if (/[+#]/.test(m.san || '')) cin(t + 0.1, 988, 0.35, 0.08);
+    hsSon = t + 0.7;
+  } catch (e) {}
+}
+let hsUzunluk = 0;
+function hamleSesleriCal() {
+  let h = []; try { h = M.oyun.history({ verbose: true }); } catch (e) { return; }
+  if (h.length > hsUzunluk && h.length - hsUzunluk <= 4) {
+    const yeni = h.slice(hsUzunluk);
+    yeni.forEach((m, i) => hamleSesi(m, i === yeni.length - 1 && M.oyun.isCheckmate()));
+  }
+  hsUzunluk = h.length;
+}
+try { if (localStorage.getItem('ucnokta.ses') === '0') $('sesAc').checked = false; } catch (e) {}
+$('sesAc').onchange = () => { try { localStorage.setItem('ucnokta.ses', $('sesAc').checked ? '1' : '0'); } catch (e) {} if ($('sesAc').checked) hamleSesi({ san: 'e4' }); };
+Object.keys(araclar).forEach(ad => { const f = araclar[ad]; araclar[ad] = async (p) => { try { return await f(p || {}); } finally { try { tahtaCiz(); } catch (e) {} try { hamleSesleriCal(); } catch (e) {} } }; });
 try { if (localStorage.getItem('ucnokta.tahta') === '0') $('tahtaAc').checked = false; } catch (e) {}
 $('tahta').hidden = !$('tahtaAc').checked;
 $('tahtaAc').onchange = () => { $('tahta').hidden = !$('tahtaAc').checked; try { localStorage.setItem('ucnokta.tahta', $('tahtaAc').checked ? '1' : '0'); } catch (e) {} tahtaCiz(); };
