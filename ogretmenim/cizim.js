@@ -978,6 +978,88 @@ function yerSekli(o) { const tip = NORM(o.sekil || o.tip || o.tur || ''); const 
   return S; }
 
 
+// ---------- Zıt kavramlar (ilkokul, Maarif: her kavram görselle) ----------
+const ZIT = {
+  kisa_uzun: ['Kısa', 'Uzun'], uzun_kisa: ['Uzun', 'Kısa'], zayif_sisman: ['Zayıf', 'Şişman'], ince_kalin: ['İnce', 'Kalın'], kalin_ince: ['Kalın', 'İnce'],
+  buyuk_kucuk: ['Büyük', 'Küçük'], kucuk_buyuk: ['Küçük', 'Büyük'], agir_hafif: ['Ağır', 'Hafif'], hafif_agir: ['Hafif', 'Ağır'], az_cok: ['Az', 'Çok'], cok_az: ['Çok', 'Az'],
+  yuksek_alcak: ['Yüksek', 'Alçak'], alcak_yuksek: ['Alçak', 'Yüksek'], sicak_soguk: ['Sıcak', 'Soğuk'], soguk_sicak: ['Soğuk', 'Sıcak'], dolu_bos: ['Dolu', 'Boş'], bos_dolu: ['Boş', 'Dolu'],
+  genis_dar: ['Geniş', 'Dar'], dar_genis: ['Dar', 'Geniş'], uzun_boylu_kisa_boylu: ['Uzun boylu', 'Kısa boylu'], kisa_boylu_uzun_boylu: ['Kısa boylu', 'Uzun boylu'],
+  ic_dis: ['İç', 'Dış'], dis_ic: ['Dış', 'İç'], once_sonra: ['Önce', 'Sonra'], yakin_uzak: ['Yakın', 'Uzak'], uzak_yakin: ['Uzak', 'Yakın'] };
+function zitCiz(S, ad, cx, by, i) { // by: zemin y; cx: orta
+  const r = i ? 'mavi' : 'sari', k = NORM(ad);
+  const insan = (x, boy, gov) => { const bas = by - boy; S.cember(x, bas + 12, 12, { renk: r }); S.elips(x, bas + 24 + (boy - 60) * .32, gov, (boy - 60) * .3, { renk: r, dolgu: r, saydam: .25 }); const kal = bas + 24 + (boy - 60) * .62;
+    S.cizgi(x - gov * .5, kal, x - gov * .5, by, { renk: r }); S.cizgi(x + gov * .5, kal, x + gov * .5, by, { renk: r }); };
+  if (/boylu/.test(k)) insan(cx, /uzun/.test(k) ? 150 : 95, 13);
+  else if (/zayif/.test(k)) insan(cx, 130, 9); else if (/sisman/.test(k)) insan(cx, 130, 30);
+  else if (/kisa|uzun/.test(k)) { const L = /uzun/.test(k) ? 140 : 55; S.yol(`M${cx - L / 2} ${by - 30}h${L - 14}l14 -7l-14 -7h${-(L - 14)}Z`, { renk: r, dolgu: r, saydam: .3 }); S.yazi(cx, by - 60, /uzun/.test(k) ? 'uzun kalem' : 'kısa kalem', { b: 15, renk: 'gri' }); }
+  else if (/ince|kalin/.test(k)) { const h = /kalin/.test(k) ? 70 : 14; S.dikdortgen(cx - 45, by - h, 90, h, { renk: r, dolgu: r, saydam: .3 }); S.yazi(cx, by - h - 14, /kalin/.test(k) ? 'kalın kitap' : 'ince kitap', { b: 15, renk: 'gri' }); }
+  else if (/buyuk|kucuk/.test(k)) { const rr = /buyuk/.test(k) ? 55 : 18; S.cember(cx, by - rr, rr, { renk: r, dolgu: r, saydam: .3 }); }
+  else if (/agir|hafif/.test(k)) { const ag = /agir/.test(k); S.dikdortgen(cx - 4, by - 100, 8, 100, { renk: 'gri' }); S.cizgi(cx - 55, by - 100 + (ag ? 22 : -22), cx + 55, by - 100 + (ag ? -22 : 22), { renk: 'beyaz', k: 3 });
+    S.dikdortgen(cx - 70, by - 100 + (ag ? 22 : -22) - (ag ? 34 : 14), ag ? 30 : 18, ag ? 34 : 14, { renk: r, dolgu: r, saydam: .5 }); S.yazi(cx, by - 155, ag ? 'ağır taraf aşağı iner' : 'hafif taraf yukarı kalkar', { b: 13, renk: 'gri' }); }
+  else if (/az|cok/.test(k)) { const n = /cok/.test(k) ? 12 : 3; for (let j = 0; j < n; j++) S.cember(cx - 50 + (j % 4) * 33, by - 18 - Math.floor(j / 4) * 33, 12, { renk: r, dolgu: r, saydam: .4, d: .03 }); }
+  else if (/yuksek|alcak/.test(k)) { const h = /yuksek/.test(k) ? 150 : 50; S.dikdortgen(cx - 30, by - h, 60, h, { renk: r, dolgu: r, saydam: .25 }); for (let y = by - h + 12; y < by - 14; y += 24) { S.dikdortgen(cx - 20, y, 14, 12, { renk: r }); S.dikdortgen(cx + 6, y, 14, 12, { renk: r }); } }
+  else if (/sicak|soguk/.test(k)) { const sc = /sicak/.test(k); S.dikdortgen(cx - 8, by - 140, 16, 120, { renk: 'beyaz' }); S.cember(cx, by - 14, 16, { renk: sc ? 'kirmizi' : 'mavi', dolgu: sc ? 'kirmizi' : 'mavi', saydam: .8 });
+    const h = sc ? 110 : 25; S.dikdortgen(cx - 4, by - 22 - h, 8, h, { renk: sc ? 'kirmizi' : 'mavi', dolgu: sc ? 'kirmizi' : 'mavi', saydam: .8 }); }
+  else if (/dolu|bos/.test(k)) { S.yol(`M${cx - 40} ${by - 120}L${cx - 30} ${by}H${cx + 30}L${cx + 40} ${by - 120}`, { renk: 'beyaz' }); if (/dolu/.test(k)) S.yol(`M${cx - 38} ${by - 105}L${cx - 30} ${by}H${cx + 30}L${cx + 38} ${by - 105}Z`, { renk: 'mavi', dolgu: 'mavi', saydam: .5 }); }
+  else if (/genis|dar/.test(k)) { const w = /genis/.test(k) ? 120 : 40; S.yol(`M${cx - w / 2} ${by}L${cx - w / 6} ${by - 140}M${cx + w / 2} ${by}L${cx + w / 6} ${by - 140}`, { renk: r, k: 3 }); S.yazi(cx, by - 150, /genis/.test(k) ? 'geniş yol' : 'dar yol', { b: 15, renk: 'gri' }); }
+  else if (/ic|dis/.test(k)) { S.dikdortgen(cx - 55, by - 110, 110, 100, { renk: 'beyaz' }); const ic = /^ic/.test(k); S.cember(ic ? cx : cx + 80, by - 40, 14, { renk: r, dolgu: r, saydam: .7 }); S.yazi(cx, by - 124, ic ? 'top kutunun içinde' : 'top kutunun dışında', { b: 14, renk: 'gri' }); }
+  else if (/yakin|uzak/.test(k)) { const yk = /yakin/.test(k); S.cember(cx - 60, by - 20, 14, { renk: 'beyaz' }); S.cember(yk ? cx - 20 : cx + 70, by - 20, 14, { renk: r, dolgu: r, saydam: .7 }); }
+  else if (/once|sonra/.test(k)) { const on = /once/.test(k); S.cember(cx, by - 70, 42, { renk: r, dolgu: on ? null : 'sari', saydam: .4 }); if (on) S.yazi(cx, by - 70, 'yumurta', { b: 15, renk: 'gri' }); else { S.nokta(cx - 12, by - 80, { renk: 'beyaz' }); S.yol(`M${cx + 30} ${by - 72}l18 4l-18 6`, { renk: 'turuncu' }); S.yazi(cx, by - 130, 'civciv', { b: 15, renk: 'gri' }); } }
+  else { S.yazi(cx, by - 70, ad, { b: 26, renk: r }); }
+  S.yazi(cx, by + 24, ad, { b: 26, renk: r, kalin: true });
+}
+function zitKavram(o) {
+  let ciftler = [];
+  if (o.ciftler) ciftler = dizi(o.ciftler).map(c => Array.isArray(c) ? c : String(c).split(/\s*[-–/]\s*/));
+  else if (o.kavramlar) ciftler = [dizi(o.kavramlar)];
+  else { const k = NORM(o.cift || o.kavram || o.konu || ''); ciftler = [ZIT[k] || (k ? k.split('_').map(s => s[0].toLocaleUpperCase('tr') + s.slice(1)) : null)].filter(Boolean); }
+  ciftler = ciftler.filter(c => c && c.length >= 2).slice(0, 3);
+  if (!ciftler.length) throw new Error('çift ver: {"tur":"zit_kavram","cift":"kisa_uzun"} ya da {"ciftler":["kısa-uzun","zayıf-şişman"]}. Hazır çiftler: ' + Object.keys(ZIT).filter((x, i) => i % 2 === 0).join(', '));
+  const H = 250, S = Sahne(400, H * ciftler.length);
+  ciftler.forEach((c, j) => { const by = H * j + 200; S.cizgi(20, by, 380, by, { renk: 'gri', k: 1.5 }); zitCiz(S, c[0], 110, by, 0); zitCiz(S, c[1], 290, by, 1); S.yazi(200, by - 70, '↔', { b: 30, renk: 'gri' }); });
+  return S;
+}
+
+// ---------- Yer kabuğu canlandırmaları (coğrafya, fen): dağ oluşumu, deprem ----------
+function yerKabugu(o) {
+  const tip = /kirilma|deprem|fay/.test(NORM((o.tur || '') + ' ' + (o.olay || o.tip || ''))) ? 'deprem' : 'kivrim';
+  const W = 400, H = 280, kok = document.createElement('div'); kok.className = 'cizim';
+  kok.innerHTML = `<svg viewBox="0 0 ${W} ${H}" xmlns="${NS}" role="img" aria-label="${tip === 'deprem' ? 'Depremin oluşumu' : 'Kıvrım dağlarının oluşumu'}"></svg><div class="kontrol"><label>Zaman <input type="range" min="0" max="100" step="1" value="${tip === 'deprem' ? 0 : 0}" aria-label="Zaman"></label><button type="button" data-oynat>▶ Oynat</button></div><div class="sonuc" aria-live="polite"></div>`;
+  const svg = kok.querySelector('svg'), sl = kok.querySelector('input'), son = kok.querySelector('.sonuc'), btn = kok.querySelector('[data-oynat]');
+  const KAT = [R.turuncu, R.sari, '#c9a46a', R.kirmizi];
+  const yz = (x, y, t, b = 14, c = R.beyaz) => `<text x="${x}" y="${y}" font-size="${b}" text-anchor="middle" dominant-baseline="middle" class="ek" style="fill:${c}">${esc(t)}</text>`;
+  const ok = (x1, y1, x2, y2, c = R.beyaz) => { const a = Math.atan2(y2 - y1, x2 - x1); return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="3"/><path d="M${x2} ${y2}L${x2 - 10 * Math.cos(a - .45)} ${y2 - 10 * Math.sin(a - .45)}L${x2 - 10 * Math.cos(a + .45)} ${y2 - 10 * Math.sin(a + .45)}Z" fill="${c}"/>`; };
+  function kivrim(t) { // t 0..1
+    const L = 55 + 45 * t, Rr = 345 - 45 * t, s = []; const taban = 230, kal = 22;
+    const y = (u, i) => taban - i * kal - 95 * t * Math.exp(-(((u - .5) / .17) ** 2)) - 35 * t * Math.exp(-(((u - .2) / .1) ** 2)) - 35 * t * Math.exp(-(((u - .8) / .1) ** 2)) + 25 * t * Math.exp(-(((u - .33) / .07) ** 2)) + 25 * t * Math.exp(-(((u - .67) / .07) ** 2));
+    for (let i = 3; i >= 0; i--) { let d = ''; for (let q = 0; q <= 60; q++) { const u = q / 60; d += (q ? 'L' : 'M') + (L + (Rr - L) * u).toFixed(1) + ' ' + y(u, i + 1).toFixed(1); } for (let q = 60; q >= 0; q--) { const u = q / 60; d += 'L' + (L + (Rr - L) * u).toFixed(1) + ' ' + y(u, i).toFixed(1); }
+      s.push(`<path d="${d}Z" fill="${KAT[i]}" fill-opacity=".55" stroke="${R.beyaz}" stroke-width="1.2"/>`); }
+    s.push(`<rect x="${L - 4}" y="${taban - 4 * kal - 10}" width="0" height="0"/>`);
+    s.push(ok(Math.max(4, L - 50), taban - 40, L - 6, taban - 40, R.mavi), ok(Math.min(396, Rr + 50), taban - 40, Rr + 6, taban - 40, R.mavi));
+    s.push(yz(Math.max(22, L - 28), taban - 62, 'itme', 13, R.mavi), yz(Math.min(378, Rr + 28), taban - 62, 'itme', 13, R.mavi), yz(200, 262, 'tortul tabakalar (katman katman birikmiş kayaçlar)', 12, R.gri));
+    if (t > .6) s.push(yz(200, y(.5, 4) - 16, 'kıvrım dağı', 16, R.sari));
+    svg.innerHTML = s.join('');
+    son.textContent = t < .05 ? 'Başlangıç: deniz dibinde yatay tortul tabakalar var. Zaman çubuğunu ilerlet.' : t < .6 ? 'Levhalar iki yandan birbirine doğru itiyor. Esnek tabakalar kırılmadan bükülmeye başlıyor.' : 'Milyonlarca yılda tabakalar kıvrılıp yükseldi: kıvrım dağı oluştu. Örnek: Toros ve Kuzey Anadolu Dağları, Alpler, Himalayalar.'; }
+  function deprem(t) {
+    const s = [], yer = 70, kay = t < .5 ? 0 : Math.min(1, (t - .5) / .15) * 26, bk = t < .5 ? t / .5 : 1; const fx1 = 170, fx2 = 250; // fay: (fx1,yer) -> (fx2,260)
+    s.push(`<path d="M10 ${yer}H${fx1}L${fx2} 260H10Z" fill="${R.turuncu}" fill-opacity=".4" stroke="${R.beyaz}" stroke-width="1.5"/>`);
+    s.push(`<path d="M${fx1} ${yer + kay}H390V260H${fx2}Z" transform="translate(0 0)" fill="${R.sari}" fill-opacity=".35" stroke="${R.beyaz}" stroke-width="1.5"/>`);
+    s.push(`<line x1="${fx1}" y1="${yer}" x2="${fx2}" y2="260" stroke="${R.kirmizi}" stroke-width="3" stroke-dasharray="8 5"/>`, yz(fx2 + 34, 245, 'fay', 14, R.kirmizi));
+    const ox = fx1 + (fx2 - fx1) * .55, oy = yer + (260 - yer) * .55; // odak
+    if (t < .5) { s.push(ok(60, 170, 60 + 50 * bk + 10, 170, R.mavi), ok(340, 170, 340 - 50 * bk - 10, 170, R.mavi)); s.push(yz(200, 30, 'Gerilme birikiyor ' + '●'.repeat(1 + Math.floor(bk * 4)), 14, R.mavi)); }
+    else { const rr = Math.min(1, (t - .5) / .5); for (let j = 0; j < 4; j++) { const r = rr * 240 - j * 45; if (r > 6) s.push(`<circle cx="${ox}" cy="${oy}" r="${r.toFixed(1)}" fill="none" stroke="${R.yesil}" stroke-width="2" opacity="${Math.max(0, 1 - r / 260).toFixed(2)}"/>`); }
+      s.push(`<circle cx="${ox}" cy="${oy}" r="7" fill="${R.kirmizi}"/>`, yz(ox - 44, oy, 'odak', 14, R.kirmizi));
+      s.push(`<line x1="${ox}" y1="${yer + 2}" x2="${ox}" y2="${oy - 8}" stroke="${R.gri}" stroke-dasharray="4 4"/>`, `<path d="M${ox} ${yer - 2}l-8 -14h16Z" fill="${R.sari}"/>`, yz(ox, yer - 28, 'merkez üssü', 14, R.sari)); }
+    svg.innerHTML = `<rect x="0" y="0" width="${W}" height="${yer}" fill="none"/>` + s.join('');
+    son.textContent = t < .05 ? 'Yer kabuğunda bir kırık var: fay hattı. Zaman çubuğunu ilerlet.' : t < .5 ? 'Levhalar hareket ettikçe fayın iki yanında gerilme birikir. Kayaçlar bir süre dayanır.' : 'Gerilme dayanılamayacak kadar artınca kayaçlar fay boyunca aniden kayar. Açığa çıkan enerji odaktan dalgalar hâlinde yayılır: deprem. Odağın tam üstündeki yere merkez üssü denir; sarsıntı en çok orada hissedilir.'; }
+  const ciz = () => (tip === 'deprem' ? deprem : kivrim)(+sl.value / 100);
+  let anim = null; const dur = () => { if (anim) cancelAnimationFrame(anim); anim = null; btn.textContent = '▶ Oynat'; };
+  sl.addEventListener('input', () => { dur(); ciz(); });
+  btn.addEventListener('click', () => { if (anim) return dur(); if (+sl.value >= 100) sl.value = 0; btn.textContent = '⏸ Durdur'; let t0 = null, v0 = +sl.value; const adim = ts => { if (t0 === null) t0 = ts; const v = v0 + (ts - t0) / (tip === 'deprem' ? 90 : 120); sl.value = Math.min(100, v); ciz(); if (v < 100) anim = requestAnimationFrame(adim); else dur(); }; anim = requestAnimationFrame(adim); });
+  if (az) sl.value = 100; ciz();
+  return { dom: kok };
+}
+
 // ---------- Etkinlikler (tarih ve sözel dersler) ----------
 const karistir = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const ESIT = (a, b) => NORM(String(a)).replace(/[^a-z0-9]/g, '') === NORM(String(b)).replace(/[^a-z0-9]/g, '');
@@ -1106,6 +1188,8 @@ function uret(o) {
   if (/zaman_cizelgesi|kronoloji|zaman_seridi/.test(tur)) return zamanCizelgesi(o);
   if (/turkiye|bolgeler|iller_haritasi|milli_mucadele|kurtulus_rota/.test(tur) || (/harita/.test(tur) && (o.sehirler || o.iller || o.bolge || o.bolgeler || o.rota))) return turkiyeHaritasi(o);
   if (/enlem|boylam|paralel_meridyen|kure_cizgi/.test(tur)) return enlemBoylam(o);
+  if (/zit|karsit|kavram_cifti/.test(tur)) return zitKavram(o);
+  if (/kivrim|dag_olusum|deprem|fay|levha|yer_kabugu|kirilma_dag/.test(tur)) return yerKabugu(o);
   if (/yer_sekli|vadi|delta|plato|kanyon|volkan|yanardag/.test(tur)) return yerSekli(o);
   if (/harita/.test(tur)) return harita(o);
   if (/kavram|zihin/.test(tur)) return kavramHaritasi(o);
