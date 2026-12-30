@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<script src="/ortak/kapi.js"></script>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Konuşan karakter - deneme</title>
+<style>
+  body{margin:0;background:#1d2b1f;font-family:system-ui,Segoe UI,Arial,sans-serif;color:#fff;display:flex;flex-direction:column;align-items:center}
+  h1{font-size:20px;margin:16px 8px 6px;text-align:center}
+  p.not{margin:0 12px 10px;font-size:14px;opacity:.85;text-align:center;max-width:820px}
+  .sahne{width:min(96vw,1280px);aspect-ratio:16/9;border-radius:14px;overflow:hidden;box-shadow:0 6px 30px #0008;background:#000}
+  canvas{width:100%;height:100%;display:block}
+  .dugmeler{margin:14px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+  button{font-size:17px;padding:10px 18px;border:0;border-radius:10px;background:#f2c14e;color:#222;cursor:pointer;font-weight:600}
+  button.ikinci{background:#9fd3a8}
+</style>
+</head>
+<body>
+<h1>MSG Satranç · Konuşan çizgi karakter (deneme)</h1>
+<p class="not">Ağız sesle birlikte hareket eder, göz kırpar, nefes alır. Derste ses, sesli öğretmenden gelir; bu sayfada örnek bir cümle çalınıyor. Kredi harcamaz.</p>
+<div class="sahne"><canvas id="c" width="1280" height="720"></canvas></div>
+<div class="dugmeler">
+  <button id="konus">▶ Konuştur</button>
+  <button id="dur" class="ikinci">■ Durdur</button>
+</div>
+<audio id="ses" src="ornek.mp3" preload="auto"></audio>
+<script>
+(function(){
+  var c=document.getElementById('c'),x=c.getContext('2d');
+  var img=new Image(); img.src='karakter.png';
+  var ses=document.getElementById('ses');
+  // Yüz noktaları (1280x720 resim üzerinde)
+  var AGIZ={x:616,y:297,w:96,yl:290,yr:304};           // dudak çizgisi
+  var CENE={x1:530,x2:710,y1:297,y2:420}; // hareket eden çene bölgesi
+  var GOZLER=[{x:600,y:191,w:46,h:22},{x:707,y:207,w:44,h:21}];
+  var TEN='rgb(232,140,104)';
+  var actx=null,analiz=null,veri=null,seviye=0;
+  var cene=document.createElement('canvas');cene.width=1280;cene.height=720;var cx=cene.getContext('2d');
+  var maske=document.createElement('canvas');maske.width=1280;maske.height=720;var mx=maske.getContext('2d');
+  // Yumuşak kenarlı çene maskesi
+  function maskeHazirla(){
+    var g=mx.createRadialGradient(AGIZ.x,CENE.y1+48,20,AGIZ.x,CENE.y1+48,105);
+    g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(.7,'rgba(0,0,0,1)');g.addColorStop(1,'rgba(0,0,0,0)');
+    mx.fillStyle=g;mx.beginPath();
+    mx.rect(CENE.x1,CENE.y1,CENE.x2-CENE.x1,CENE.y2-CENE.y1);mx.fill();
+    // üst kenarı dudak çizgisine göre kes (ağız köşelerinden ortaya kavis)
+    mx.globalCompositeOperation='destination-out';
+    mx.beginPath();mx.moveTo(CENE.x1-5,CENE.y1-30);mx.lineTo(CENE.x2+5,CENE.y1-30);
+    mx.lineTo(CENE.x2+5,311);mx.lineTo(AGIZ.x+AGIZ.w/2,AGIZ.yr);mx.quadraticCurveTo(AGIZ.x,AGIZ.y-3,AGIZ.x-AGIZ.w/2,AGIZ.yl);mx.lineTo(CENE.x1-5,284);mx.closePath();mx.fill();
+    mx.globalCompositeOperation='source-over';
+  }
+  function sesBagla(){
+    if(actx) return;
+    var AC=window.AudioContext||window.webkitAudioContext; actx=new AC();
+    var kaynak=actx.createMediaElementSource(ses); analiz=actx.createAnalyser(); analiz.fftSize=512;
+    kaynak.connect(analiz); analiz.connect(actx.destination); veri=new Uint8Array(analiz.fftSize);
+  }
+  function sesSeviyesi(){
+    if(!analiz||ses.paused) return 0;
+    analiz.getByteTimeDomainData(veri); var t=0;
+    for(var i=0;i<veri.length;i++){var v=(veri[i]-128)/128;t+=v*v;}
+    return Math.min(1,Math.sqrt(t/veri.length)*4.5);
+  }
+  var kirpma=0,sonrakiKirpma=performance.now()+2500;
+  function ciz(zaman){
+    var hedef=sesSeviyesi(); seviye+= (hedef-seviye)*(hedef>seviye?.55:.25);
+    var acik=seviye*12; // piksel
+    // nefes: çok hafif büyüme
+    var nefes=1+Math.sin(zaman/1400)*.004;
+    var bas=Math.sin(zaman/900)*.6*(.3+seviye); // konuşurken hafif baş sallama (piksel)
+    x.save(); x.clearRect(0,0,1280,720);
+    x.translate(640,720); x.scale(nefes,nefes); x.translate(-640,-720);
+    x.drawImage(img,0,0);
+    // ağız içi
+    if(acik>0.6){
+      var xl=AGIZ.x-AGIZ.w/2, xr=AGIZ.x+AGIZ.w/2, y=AGIZ.y, yl=AGIZ.yl, yr=AGIZ.yr;
+      x.save();x.shadowColor='rgba(60,20,15,.6)';x.shadowBlur=3;
+      x.fillStyle='#4a1a14';x.beginPath();x.moveTo(xl,yl);
+      x.quadraticCurveTo(AGIZ.x,y-3,xr,yr);x.quadraticCurveTo(AGIZ.x,y+acik*2.1,xl,yl);x.closePath();x.fill();
+      x.shadowBlur=0;x.fillStyle='rgba(245,238,230,.9)';x.beginPath();x.moveTo(xl+14,yl+2);
+      x.quadraticCurveTo(AGIZ.x,y-2,xr-14,yr-2);x.quadraticCurveTo(AGIZ.x,y+Math.min(5,acik*.45),xl+14,yl+2);x.closePath();x.fill();
+      x.restore();
+    }
+    // çeneyi aşağı kaydır
+    cx.clearRect(0,0,1280,720); cx.drawImage(img,0,acik);
+    cx.globalCompositeOperation='destination-in'; cx.drawImage(maske,0,acik); cx.globalCompositeOperation='source-over';
+    x.drawImage(cene,0,0);
+    // göz kırpma
+    var sim=zaman; if(sim>sonrakiKirpma){kirpma=1;sonrakiKirpma=sim+2500+Math.random()*3500;}
+    if(kirpma>0){
+      var k=kirpma>0.5?(1-kirpma)*2:kirpma*2; // 0→1→0
+      x.save();x.fillStyle=TEN;
+      GOZLER.forEach(function(g){x.beginPath();x.ellipse(g.x,g.y-g.h/2+g.h*k/2,g.w/2,Math.max(.5,g.h*k/2),0,0,Math.PI*2);x.fill();});
+      x.restore(); kirpma-=0.12; if(kirpma<0)kirpma=0;
+    }
+    x.restore();
+    requestAnimationFrame(ciz);
+  }
+  img.onload=function(){maskeHazirla();requestAnimationFrame(ciz);};
+  document.getElementById('konus').onclick=function(){sesBagla();if(actx.state==='suspended')actx.resume();ses.currentTime=0;ses.play();};
+  document.getElementById('dur').onclick=function(){ses.pause();};
+  window.__test={set:function(v){analiz=null;seviye=v;sesSeviyesi=function(){return v;};}};
+})();
+</script>
+</body>
+</html>
