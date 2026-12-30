@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<script src="/ortak/kapi.js"></script>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Filmde sen de varsın - giriş deneme</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:linear-gradient(#bfe6ff,#e9f9e4);color:#233;min-height:100vh}
+  .kap{max-width:980px;margin:0 auto;padding:18px}
+  h1{text-align:center;font-size:30px;margin:8px 0 4px;color:#1d4e2a}
+  .alt{text-align:center;margin:0 0 18px;font-size:17px}
+  .ekran{display:none}.ekran.acik{display:block}
+  .secim{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .kart{background:#fff;border-radius:22px;padding:22px;text-align:center;box-shadow:0 6px 20px #0002;cursor:pointer;border:4px solid transparent;transition:transform .15s}
+  .kart:hover{transform:translateY(-3px);border-color:#f2c14e}
+  .kart .ikon{font-size:64px}
+  .kart h2{margin:8px 0;font-size:24px}
+  .kart p{margin:0;font-size:15px;color:#455}
+  .afis{margin-top:18px;border-radius:18px;overflow:hidden;box-shadow:0 6px 20px #0002}
+  .afis img{width:100%;display:block}
+  button{font-size:18px;padding:11px 22px;border:0;border-radius:12px;background:#f2c14e;color:#222;font-weight:700;cursor:pointer}
+  button.geri{background:#dfe8e2}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  .kutu{background:#fff;border-radius:22px;padding:20px;box-shadow:0 6px 20px #0002}
+  .onay{background:#fff7dc;border:2px dashed #e0b23a;border-radius:14px;padding:14px;margin:12px 0;font-size:15px}
+  .onay label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+  .onay input{width:22px;height:22px;flex:none}
+  .yukle{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin:14px 0}
+  .onizle{width:160px;height:160px;border-radius:16px;background:#eef3ef;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:13px;color:#778;text-align:center}
+  .onizle img{width:100%;height:100%;object-fit:cover}
+  .bekle{font-size:18px;margin:10px 0}
+  .cubuk{height:14px;background:#e4ece6;border-radius:8px;overflow:hidden}
+  .cubuk div{height:100%;width:0;background:linear-gradient(90deg,#f2c14e,#7cc68a);transition:width .2s}
+  .yapici{display:grid;grid-template-columns:300px 1fr;gap:20px;align-items:start}
+  .avatar{background:radial-gradient(#fff,#dff1ff);border-radius:20px;padding:10px;text-align:center}
+  .avatar svg{width:100%;height:auto}
+  .grup{margin-bottom:12px}
+  .grup b{display:block;margin-bottom:6px}
+  .ops{display:flex;gap:8px;flex-wrap:wrap}
+  .op{border:3px solid #dde;border-radius:12px;padding:7px 12px;background:#fff;cursor:pointer;font-size:15px}
+  .op.sec{border-color:#f2a81e;background:#fff5d8}
+  .renk{width:36px;height:36px;border-radius:50%;padding:0}
+  input[type=text]{font-size:17px;padding:9px 12px;border-radius:10px;border:2px solid #ccd;width:220px}
+  .sonuc{position:relative;border-radius:18px;overflow:hidden;box-shadow:0 6px 20px #0003}
+  .sonuc>img{width:100%;display:block}
+  .kahraman{position:absolute;left:50%;bottom:2%;width:20%;transform:translateX(-50%);animation:zipla 2.6s ease-in-out infinite}
+  .kahraman img,.kahraman svg{width:100%;display:block;filter:drop-shadow(0 6px 8px #0005)}
+  .kahraman img{border-radius:50%;border:5px solid #fff;aspect-ratio:1;object-fit:cover}
+  .isim{position:absolute;left:50%;transform:translateX(-50%);top:-34px;background:#fff;border-radius:12px;padding:3px 12px;font-weight:700;white-space:nowrap;font-size:15px}
+  .balon{position:absolute;left:4%;top:5%;background:#fff;border-radius:16px;padding:10px 16px;font-size:18px;font-weight:600;max-width:46%;box-shadow:0 4px 12px #0003}
+  @keyframes zipla{0%,100%{transform:translateX(-50%) translateY(0)}45%{transform:translateX(-50%) translateY(-7%)}55%{transform:translateX(-50%) translateY(-7%)}}
+  .not{font-size:13px;color:#677;text-align:center;margin-top:14px}
+  .satir{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+  @media(max-width:720px){.secim,.yapici{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="kap">
+
+<!-- 1. Seçim -->
+<div class="ekran acik" id="e1">
+  <h1>🎬 Bugün filmde sen de varsın!</h1>
+  <p class="alt">Elif, Can ve orman arkadaşları seni bekliyor. Nasıl katılmak istersin?</p>
+  <div class="secim">
+    <div class="kart" onclick="git('e2')"><div class="ikon">📷</div><h2>Fotoğrafını ekle</h2><p>Fotoğrafın çizgi film kahramanına dönüşsün.<br><small>(Veli izni gerekir)</small></p></div>
+    <div class="kart" onclick="git('e3')"><div class="ikon">🦸</div><h2>Kahramanını seç</h2><p>Saçını, kıyafetini, kostümünü sen seç.<br><small>(Fotoğraf gerekmez)</small></p></div>
+  </div>
+  <div class="afis"><img src="sahne.jpg" alt="Elif, Can ve orman arkadaşları"></div>
+</div>
+
+<!-- 2. Fotoğraf -->
+<div class="ekran" id="e2">
+  <h1>📷 Fotoğrafını ekle</h1>
+  <div class="kutu">
+    <div class="onay"><label><input type="checkbox" id="veli" onchange="kontrol()">
+      <span><b>Veli onayı:</b> Çocuğumun fotoğrafının çizgi film karakterine dönüştürülmesine izin veriyorum. Fotoğraf sadece bu iş için kullanılır ve iş bitince silinir; yalnızca çizgi resim kalır. <u>Aydınlatma metni</u></span></label></div>
+    <div class="yukle">
+      <div class="onizle" id="onizle">Fotoğraf burada görünecek</div>
+      <div>
+        <input type="file" id="dosya" accept="image/*" capture="user" onchange="secildi(this)" style="display:none">
+        <button id="secBtn" onclick="document.getElementById('dosya').click()" disabled>Fotoğraf çek / seç</button>
+        <p style="font-size:14px;color:#566">Yüzün net görünsün, yüzün kameraya baksın.</p>
+      </div>
+    </div>
+    <div id="donusum" style="display:none">
+      <div class="bekle">✨ Sihir yapılıyor… çizgi film kahramanına dönüşüyorsun!</div>
+      <div class="cubuk"><div id="cubuk"></div></div>
+    </div>
+    <div class="satir"><button class="geri" onclick="git('e1')">← Geri</button><button id="donBtn" onclick="donustur()" disabled>Kahramana dönüştür ✨</button></div>
+    <p class="not">Deneme sayfası: fotoğraf hiçbir yere gönderilmez, örnek olarak hazır bir çizgi resim gösterilir.</p>
+  </div>
+</div>
+
+<!-- 3. Kahraman yapıcı -->
+<div class="ekran" id="e3">
+  <h1>🦸 Kahramanını seç</h1>
+  <div class="kutu yapici">
+    <div class="avatar" id="avatarKutu"></div>
+    <div>
+      <div class="grup"><b>Kahraman</b><div class="ops" data-k="cins"><span class="op sec" data-v="kiz">👧 Kız</span><span class="op" data-v="erkek">👦 Erkek</span></div></div>
+      <div class="grup"><b>Ten rengi</b><div class="ops" data-k="ten"><span class="op renk sec" data-v="#f6d2b8" style="background:#f6d2b8"></span><span class="op renk" data-v="#e8b48e" style="background:#e8b48e"></span><span class="op renk" data-v="#c98b5e" style="background:#c98b5e"></span><span class="op renk" data-v="#8d5a3b" style="background:#8d5a3b"></span></div></div>
+      <div class="grup"><b>Saç rengi</b><div class="ops" data-k="sac"><span class="op renk sec" data-v="#6b3a1f" style="background:#6b3a1f"></span><span class="op renk" data-v="#1f1a17" style="background:#1f1a17"></span><span class="op renk" data-v="#c98a2e" style="background:#c98a2e"></span><span class="op renk" data-v="#e8c96a" style="background:#e8c96a"></span><span class="op renk" data-v="#b5492b" style="background:#b5492b"></span></div></div>
+      <div class="grup"><b>Gözlük</b><div class="ops" data-k="gozluk"><span class="op sec" data-v="0">Yok</span><span class="op" data-v="1">👓 Var</span></div></div>
+      <div class="grup"><b>Kostüm</b><div class="ops" data-k="kostum"><span class="op sec" data-v="kral">👑 Kral / Kraliçe</span><span class="op" data-v="sovalye">🛡️ Şövalye</span><span class="op" data-v="sihirbaz">🪄 Sihirbaz</span><span class="op" data-v="astronot">🚀 Astronot</span><span class="op" data-v="super">🦸 Süper kahraman</span></div></div>
+      <div class="grup"><b>Kostüm rengi</b><div class="ops" data-k="renk"><span class="op sec" data-v="">Kendi rengi</span><span class="op renk" data-v="#d7353b" style="background:#d7353b"></span><span class="op renk" data-v="#ef8a1f" style="background:#ef8a1f"></span><span class="op renk" data-v="#f2c933" style="background:#f2c933"></span><span class="op renk" data-v="#3aa655" style="background:#3aa655"></span><span class="op renk" data-v="#2f7fd8" style="background:#2f7fd8"></span><span class="op renk" data-v="#7b3fb5" style="background:#7b3fb5"></span><span class="op renk" data-v="#ec6fb0" style="background:#ec6fb0"></span><span class="op renk" data-v="#2b2b2b" style="background:#2b2b2b"></span></div></div>
+      <div class="grup"><b>Desen</b><div class="ops" data-k="desen"><span class="op sec" data-v="">Düz</span><span class="op" data-v="satranc">♟️ Satranç tahtası</span><span class="op" data-v="yildiz">⭐ Yıldızlı</span><span class="op" data-v="puan">⚪ Puantiyeli</span><span class="op" data-v="cizgi">〰️ Çizgili</span><span class="op" data-v="kalp">❤️ Kalpli</span><span class="op" data-v="cicek">🌼 Çiçekli</span></div></div>
+      <div class="grup"><b>Kahramanının adı</b><input type="text" id="ad" maxlength="14" placeholder="Örneğin: Zeynep" oninput="ciz()"></div>
+      <div class="satir" style="justify-content:flex-start"><button class="geri" onclick="git('e1')">← Geri</button><button onclick="basla('avatar')">Filme gir! 🎬</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- 4. Sonuç -->
+<div class="ekran" id="e4">
+  <h1>🎉 Hoş geldin kahraman!</h1>
+  <div class="sonuc"><img src="sahne.jpg" alt=""><div class="balon" id="balon"></div><div class="kahraman" id="kahraman"></div></div>
+  <p class="not">Derste kahramanın Elif ve Can'la birlikte koşar, zıplar, konuşur ve kazanınca kutlama yapar. (Burada sadece giriş gösteriliyor.)</p>
+  <div class="satir"><button class="geri" onclick="git('e1')">↺ Baştan dene</button><button onclick="alert('Burada ders başlayacak.')">Derse başla ♟️</button></div>
+</div>
+
+</div>
+<script>
+var S={cins:'kiz',ten:'#f6d2b8',sac:'#6b3a1f',gozluk:'0',kostum:'kral',renk:'',desen:''},foto=false;
+function git(id){document.querySelectorAll('.ekran').forEach(function(e){e.classList.remove('acik')});document.getElementById(id).classList.add('acik');window.scrollTo(0,0);if(id==='e3')ciz();}
+function kontrol(){var v=document.getElementById('veli').checked;document.getElementById('secBtn').disabled=!v;document.getElementById('donBtn').disabled=!(v&&foto);}
+function secildi(inp){if(!inp.files[0])return;var r=new FileReader();r.onload=function(){document.getElementById('onizle').innerHTML='<img src="'+r.result+'">';foto=true;kontrol();};r.readAsDataURL(inp.files[0]);}
+function donustur(){document.getElementById('donusum').style.display='block';var c=document.getElementById('cubuk'),p=0;var t=setInterval(function(){p+=4;c.style.width=p+'%';if(p>=100){clearInterval(t);basla('foto');}},120);}
+document.querySelectorAll('.ops').forEach(function(g){g.addEventListener('click',function(e){var o=e.target.closest('.op');if(!o)return;g.querySelectorAll('.op').forEach(function(x){x.classList.remove('sec')});o.classList.add('sec');S[g.dataset.k]=o.dataset.v;ciz();});});
+function avatarSVG(){
+  var t=S.ten,s=S.sac,k=S.kostum,kiz=S.cins==='kiz';
+  var govdeRenk={kral:'#7b3fb5',sovalye:'#9aa7b4',sihirbaz:'#2b4f9e',astronot:'#f2f4f7',super:'#d7353b'}[k];
+  if(S.renk) govdeRenk=S.renk;
+  var D='<defs>'
+   +'<pattern id="p_satranc" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="rgba(255,255,255,.55)"/><rect x="8" y="8" width="8" height="8" fill="rgba(255,255,255,.55)"/></pattern>'
+   +'<pattern id="p_yildiz" width="22" height="22" patternUnits="userSpaceOnUse"><text x="3" y="15" font-size="13" fill="rgba(255,240,150,.95)">★</text></pattern>'
+   +'<pattern id="p_puan" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="7" cy="7" r="3.2" fill="rgba(255,255,255,.8)"/></pattern>'
+   +'<pattern id="p_cizgi" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="5" fill="rgba(255,255,255,.55)"/></pattern>'
+   +'<pattern id="p_kalp" width="20" height="20" patternUnits="userSpaceOnUse"><text x="3" y="15" font-size="12" fill="rgba(255,255,255,.85)">♥</text></pattern>'
+   +'<pattern id="p_cicek" width="22" height="22" patternUnits="userSpaceOnUse"><g transform="translate(11 11)" fill="rgba(255,255,255,.85)"><circle cx="0" cy="-4" r="3"/><circle cx="4" cy="0" r="3"/><circle cx="0" cy="4" r="3"/><circle cx="-4" cy="0" r="3"/></g><circle cx="11" cy="11" r="2.2" fill="#f6c933"/></pattern>'
+   +'</defs>';
+  var gov='M62 128 Q100 116 138 128 L144 206 Q100 214 56 206Z';
+  var g='<svg viewBox="0 0 200 260" xmlns="http://www.w3.org/2000/svg">'+D;
+  // pelerin
+  if(k==='super'||k==='kral'||k==='sihirbaz') g+='<path d="M52 120 Q100 108 148 120 L168 250 Q100 238 32 250Z" fill="'+(S.renk?S.renk:(k==='super'?'#1f5fbf':k==='kral'?'#c0262d':'#3a2a7a'))+'" '+(S.renk?'style="filter:brightness(.75)"':'')+'/>';
+  // bacaklar
+  g+='<rect x="74" y="200" width="20" height="44" rx="8" fill="'+(k==='astronot'?'#e5e8ec':'#34507a')+'"/><rect x="106" y="200" width="20" height="44" rx="8" fill="'+(k==='astronot'?'#e5e8ec':'#34507a')+'"/>';
+  g+='<ellipse cx="84" cy="246" rx="15" ry="8" fill="#5b3a26"/><ellipse cx="116" cy="246" rx="15" ry="8" fill="#5b3a26"/>';
+  // gövde
+  g+='<path d="M62 128 Q100 116 138 128 L144 206 Q100 214 56 206Z" fill="'+govdeRenk+'"/>';
+  if(kiz&&k!=='astronot'&&k!=='sovalye') g+='<path d="M58 180 Q100 196 142 180 L150 214 Q100 224 50 214Z" fill="'+govdeRenk+'" opacity=".85"/>';
+  if(S.desen){g+='<path d="'+gov+'" fill="url(#p_'+S.desen+')"/>';if(kiz&&k!=='astronot'&&k!=='sovalye')g+='<path d="M58 180 Q100 196 142 180 L150 214 Q100 224 50 214Z" fill="url(#p_'+S.desen+')"/>';}
+  if(k==='sovalye') g+='<path d="M86 140 h28 v26 q-14 14 -28 0z" fill="#c9a227"/><path d="M100 144 v20 M90 152 h20" stroke="#7b3fb5" stroke-width="4"/>';
+  if(k==='super') g+='<circle cx="100" cy="158" r="15" fill="#f6d33c"/><text x="100" y="165" font-size="18" text-anchor="middle" font-weight="900" fill="#d7353b">♞</text>';
+  if(k==='astronot') g+='<rect x="84" y="146" width="32" height="20" rx="4" fill="#4aa3df"/>';
+  if(k==='sihirbaz') g+='<text x="100" y="172" font-size="20" text-anchor="middle" fill="#f6d33c">★</text>';
+  // kollar
+  g+='<rect x="40" y="132" width="18" height="58" rx="9" fill="'+govdeRenk+'" transform="rotate(14 49 132)"/><rect x="142" y="132" width="18" height="58" rx="9" fill="'+govdeRenk+'" transform="rotate(-14 151 132)"/>';
+  g+='<circle cx="38" cy="190" r="9" fill="'+t+'"/><circle cx="162" cy="190" r="9" fill="'+t+'"/>';
+  if(k==='sihirbaz') g+='<rect x="158" y="150" width="5" height="46" fill="#5b3a26" transform="rotate(20 160 190)"/><text x="176" y="152" font-size="16" fill="#f6d33c">✦</text>';
+  // boyun ve baş
+  g+='<rect x="91" y="108" width="18" height="16" fill="'+t+'"/>';
+  if(kiz) g+='<path d="M52 70 Q50 128 70 132 L130 132 Q150 128 148 70Z" fill="'+s+'"/>';
+  g+='<circle cx="100" cy="72" r="42" fill="'+t+'"/>';
+  // saç üstü
+  g+=kiz?'<path d="M58 66 Q62 26 100 26 Q140 26 142 66 Q120 46 100 52 Q78 44 58 66Z" fill="'+s+'"/>'
+        :'<path d="M60 62 Q60 28 100 28 Q140 28 140 62 Q128 50 114 52 Q104 42 92 50 Q76 46 60 62Z" fill="'+s+'"/>';
+  // yüz
+  g+='<circle cx="85" cy="74" r="6" fill="#2b2b2b"/><circle cx="115" cy="74" r="6" fill="#2b2b2b"/><circle cx="87" cy="72" r="2" fill="#fff"/><circle cx="117" cy="72" r="2" fill="#fff"/>';
+  g+='<circle cx="76" cy="88" r="7" fill="#f08a8a" opacity=".45"/><circle cx="124" cy="88" r="7" fill="#f08a8a" opacity=".45"/>';
+  g+='<path d="M86 92 Q100 106 114 92" stroke="#7a2e22" stroke-width="4" fill="#fff" stroke-linecap="round"/>';
+  if(S.gozluk==='1') g+='<g fill="none" stroke="#222" stroke-width="3.5"><rect x="72" y="64" width="24" height="19" rx="5"/><rect x="104" y="64" width="24" height="19" rx="5"/><path d="M96 72 h8"/></g>';
+  // başlık
+  if(k==='kral') g+='<path d="M68 38 L74 14 L88 30 L100 8 L112 30 L126 14 L132 38Z" fill="#f6c933" stroke="#c99a12" stroke-width="2"/><circle cx="100" cy="28" r="4" fill="#d7353b"/>';
+  if(k==='sovalye') g+='<path d="M58 62 Q58 22 100 22 Q142 22 142 62 L138 66 L62 66Z" fill="#aab6c2" stroke="#7d8a96" stroke-width="2"/><path d="M100 22 Q112 6 128 10" stroke="#d7353b" stroke-width="7" fill="none" stroke-linecap="round"/>';
+  if(k==='sihirbaz') g+='<path d="M54 46 L100 -4 L146 46Z" fill="#2b4f9e"/><ellipse cx="100" cy="46" rx="52" ry="9" fill="#23407f"/><text x="96" y="32" font-size="14" fill="#f6d33c">★</text>';
+  if(k==='astronot') g+='<circle cx="100" cy="72" r="54" fill="#cfeaff" opacity=".35" stroke="#e5e8ec" stroke-width="7"/>';
+  if(k==='super') g+='<path d="M64 66 Q100 54 136 66 L132 80 Q100 70 68 80Z" fill="#1f5fbf" opacity=".9"/><circle cx="85" cy="74" r="5" fill="#fff"/><circle cx="115" cy="74" r="5" fill="#fff"/><circle cx="85" cy="74" r="3" fill="#2b2b2b"/><circle cx="115" cy="74" r="3" fill="#2b2b2b"/>';
+  return g+'</svg>';
+}
+function ciz(){document.getElementById('avatarKutu').innerHTML=avatarSVG()+'<div style="font-weight:700;font-size:18px;margin-top:4px">'+(adAl()||'Kahramanın')+'</div>';}
+function adAl(){var a=(document.getElementById('ad').value||'').trim();return a.replace(/[<>&"]/g,'');}
+function basla(tur){
+  var k=document.getElementById('kahraman'),ad=tur==='foto'?'Sen':(adAl()||'Kahraman');
+  k.innerHTML='<div class="isim">'+ad+'</div>'+(tur==='foto'?'<img src="ornek_cizgi.jpg" alt="">':avatarSVG());
+  document.getElementById('balon').textContent='Elif: "Merhaba '+ad+'! Hadi birlikte şahı kurtaralım!"';
+  git('e4');
+}
+</script>
+</body>
+</html>
