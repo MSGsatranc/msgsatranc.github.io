@@ -161,13 +161,13 @@ import { kutla } from '../ozel-ders/eglence.js';
 const AJAN = 'agent_4201ma33bsa3eew9yc68zvm3qh5k';
 const $ = i => document.getElementById(i);
 const OGR = [
- { v: 'qe9pmliafciAKKZKKhNq', h: 1.0, n: 'Elif', r: 'elif', f: 'Merhaba! Ben Elif. Bugün seninle matematik çalışacağız. Adın ne, kaçıncı sınıftasın?' },
- { v: 'wRfRD9nLN4QfAuuFAyqY', h: 1.0, n: 'Can', r: 'can', f: 'Selam! Ben Can. Matematik benim en sevdiğim oyun! Adın ne, kaçıncı sınıftasın?' },
- { v: 'pDx8Z50wrzWlatwIixrm', h: 1.05, n: 'Zıpzıp Tavşan', r: 'zipzip-tavsan', f: 'Zıp zıp! Ben Zıpzıp Tavşan. Havuçlarımı sayarak matematik öğreneceğiz! Adın ne, kaçıncı sınıftasın?' },
- { v: 'sJ0xHHPzz1LOio4QNlB0', h: 1.0, n: 'Satranç Perisi', r: 'peri', f: 'Tiling tiling! Ben Peri. Sayıların sihirli dünyasına hoş geldin! Adın ne, kaçıncı sınıftasın?' },
- { v: 'DiI1HGz0OtLfDH3aM4tZ', h: 0.95, n: 'Bilge Baykuş', r: 'bilge-baykus', f: 'Hu huuu! Ben Bilge Baykuş. Matematiğin sırlarını birlikte çözeceğiz. Adın ne, kaçıncı sınıftasın?' },
- { v: 'SzZQNegufmCDR5ddzTaO', h: 0.85, n: 'Kaplumbağa Dede', r: 'kaplumbaga-dede', f: 'Merhaba evladım, ben Kaplumbağa Dede. Yavaş ama emin adımlarla çözeceğiz. Adın ne, kaçıncı sınıftasın?' },
- { v: 'xtPlXcRNvdlUVw2QsITM', h: 1.0, n: 'Kaptan Kale', r: 'kaptan-kale', f: 'Merhaba! Ben Kaptan Kale. Sayılar denizinde dümdüz ilerleyeceğiz! Adın ne, kaçıncı sınıftasın?' }];
+ { v: 'qe9pmliafciAKKZKKhNq', h: 1.0, n: 'Elif', r: 'elif', f: 'Merhaba, ben Elif! Adın ne, kaçıncı sınıftasın?' },
+ { v: 'wRfRD9nLN4QfAuuFAyqY', h: 1.0, n: 'Can', r: 'can', f: 'Merhaba, ben Can! Adın ne, kaçıncı sınıftasın?' },
+ { v: 'pDx8Z50wrzWlatwIixrm', h: 1.05, n: 'Zıpzıp Tavşan', r: 'zipzip-tavsan', f: 'Merhaba, ben Zıpzıp Tavşan! Adın ne, kaçıncı sınıftasın?' },
+ { v: 'sJ0xHHPzz1LOio4QNlB0', h: 1.0, n: 'Satranç Perisi', r: 'peri', f: 'Merhaba, ben Peri! Adın ne, kaçıncı sınıftasın?' },
+ { v: 'DiI1HGz0OtLfDH3aM4tZ', h: 0.95, n: 'Bilge Baykuş', r: 'bilge-baykus', f: 'Merhaba, ben Bilge Baykuş! Adın ne, kaçıncı sınıftasın?' },
+ { v: 'SzZQNegufmCDR5ddzTaO', h: 0.85, n: 'Kaplumbağa Dede', r: 'kaplumbaga-dede', f: 'Merhaba evladım, ben Kaplumbağa Dede. Adın ne, kaçıncı sınıftasın?' },
+ { v: 'xtPlXcRNvdlUVw2QsITM', h: 1.0, n: 'Kaptan Kale', r: 'kaptan-kale', f: 'Merhaba, ben Kaptan Kale! Adın ne, kaçıncı sınıftasın?' }];
 $('ogrListe').innerHTML = OGR.map((o, i) => `<label><input type="radio" name="ogr" value="${i}"${i ? '' : ' checked'}><img src="../gorseller/ogretmenler/${o.r}.webp" alt="" width="64" height="64">${o.n}</label>`).join('');
 const ogr = () => OGR[+document.querySelector('input[name=ogr]:checked').value];
 const sinif = () => document.querySelector('input[name=sinif]:checked').value;
