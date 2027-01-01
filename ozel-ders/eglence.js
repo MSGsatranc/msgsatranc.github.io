@@ -155,3 +155,29 @@ export function parcaOynat(video, bas, bit, bitince) {
   if (video.readyState >= 1) bas1(); else video.addEventListener('loadedmetadata', bas1, { once: true });
   if (bit > bas) { const izle = () => { if (video.currentTime >= bit) { video.pause(); video.removeEventListener('timeupdate', izle); bitince && bitince(); } }; video.addEventListener('timeupdate', izle); }
 }
+
+/* ---------- ödev ve veli raporu ---------- */
+export function odevKutusu(ad, ogretmen, { ozet, odev, veli_notu }) {
+  ad = String(ad || '').trim().slice(0, 40) || 'Satranç Öğrencisi';
+  const t = v => String(v || '').trim().slice(0, 600);
+  ozet = t(ozet); odev = t(odev); veli_notu = t(veli_notu);
+  if (!odev) return 'Ödev metni boş; önce ödevi söyle, sonra odev_ver aracını odev alanıyla çağır.';
+  let k = document.getElementById('egOdev');
+  if (!k) { k = document.createElement('div'); k.id = 'egOdev'; k.className = 'eg-kaplama'; k.setAttribute('role', 'dialog'); k.setAttribute('aria-modal', 'true'); k.setAttribute('aria-label', 'Ödevim'); document.body.appendChild(k); }
+  const tarih = new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
+  k.innerHTML = `<div class="eg-sertifika eg-odev"><img src="../gorseller/logo/kalpli-at.svg" alt="" width="64" height="64"><p class="ust">Elif ile Can'ın Satranç Okulu</p><h2>📒 Ödevim</h2><p class="alt ust2"></p>
+<div class="blok"><h4>Bugün öğrendiklerim</h4><p class="oz"></p></div><div class="blok"><h4>Ödevim</h4><p class="od"></p></div><div class="blok veli"><h4>Veliye not</h4><p class="vn"></p></div>
+<div class="dug"><button type="button" class="yaz">🖨️ Yazdır</button><button type="button" class="wa">💬 WhatsApp'a gönder</button><button type="button" class="kap">Kapat</button></div></div>`;
+  k.querySelector('.ust2').textContent = ad + ' · ' + tarih + ' · Öğretmen: ' + (ogretmen || 'Elif');
+  k.querySelector('.oz').textContent = ozet || '—'; k.querySelector('.od').textContent = odev;
+  const vb = k.querySelector('.veli'); if (veli_notu) k.querySelector('.vn').textContent = veli_notu; else vb.remove();
+  const metin = `♟️ Elif ile Can'ın Satranç Okulu\n${ad} · ${tarih}\n\nBugün öğrendiklerim: ${ozet || '-'}\n\nÖdevim: ${odev}` + (veli_notu ? `\n\nVeliye not: ${veli_notu}` : '') + `\n\nmsgsatranc.com`;
+  k.hidden = false;
+  k.querySelector('.yaz').onclick = () => { document.body.classList.add('eg-odev-yaz'); window.print(); setTimeout(() => document.body.classList.remove('eg-odev-yaz'), 500); };
+  k.querySelector('.wa').onclick = () => window.open('https://wa.me/?text=' + encodeURIComponent(metin), '_blank', 'noopener');
+  k.querySelector('.kap').onclick = () => { k.hidden = true; };
+  try { localStorage.setItem('msgSonOdev', JSON.stringify({ ad, tarih, ozet, odev })); } catch (e) {}
+  k.querySelector('.kap').focus();
+  return `Ödev kutusu ekranda açıldı (${ad}). Öğrenci yazdırabilir ya da WhatsApp ile veliye gönderebilir. Öğrenciye bunu kısaca söyle.`;
+}
+export function sonOdev() { try { return JSON.parse(localStorage.getItem('msgSonOdev') || 'null'); } catch (e) { return null; } }

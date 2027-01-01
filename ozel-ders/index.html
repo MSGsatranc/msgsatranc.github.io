@@ -96,7 +96,8 @@ body.buyuk #altyazi{font-size:30px}
 .eg-sertifika .dug{display:flex;gap:10px;justify-content:center;margin-top:14px}
 .eg-sertifika button{font:800 16px Nunito,sans-serif;border:0;border-radius:999px;padding:12px 20px;cursor:pointer;background:#1f6b3a;color:#fff;min-height:44px}
 .eg-sertifika button.kap{background:#fff;color:#1f6b3a;border:2px solid #1f6b3a}
-@media print{body.eg-yaz>*:not(#egSertifika){display:none!important}body.eg-yaz #egSertifika{position:static;background:none}body.eg-yaz .eg-sertifika .dug{display:none}}
+@media print{body.eg-yaz>*:not(#egSertifika){display:none!important}body.eg-yaz #egSertifika{position:static;background:none}body.eg-yaz .eg-sertifika .dug{display:none}body.eg-odev-yaz>*:not(#egOdev){display:none!important}body.eg-odev-yaz #egOdev{position:static;background:none}body.eg-odev-yaz .eg-sertifika .dug{display:none}}
+.eg-odev{text-align:left;max-height:92vh;overflow:auto}.eg-odev img,.eg-odev .ust,.eg-odev h2,.eg-odev .ust2{text-align:center;display:block;margin-left:auto;margin-right:auto}.eg-odev h2{font-size:32px}.eg-odev .blok{background:#fff;border:2px solid #ffe3a3;border-radius:12px;padding:10px 14px;margin:10px 0}.eg-odev h4{margin:0 0 4px;color:#1f6b3a;font:800 17px Nunito,sans-serif}.eg-odev .blok p{margin:0;white-space:pre-wrap;font-size:17px}.eg-odev .dug{flex-wrap:wrap}
 @media (prefers-reduced-motion: reduce){.eg-yildiz,.eg-iz,.eg-karakter img{animation:none!important}}
 #tahtaCerceve.tam{position:fixed;inset:0;z-index:9000;background:#2b1d10;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px;box-sizing:border-box}
 #tahtaCerceve.tam .dt{max-width:none;width:min(96vw,calc(100vh - 80px));width:min(96vw,calc(100dvh - 80px))}
@@ -280,7 +281,7 @@ body.buyuk #altyazi{font-size:30px}
 <script type="module">
 import { DersTahtasi } from './ders-tahtasi.js';
 import { tehditRaporu, enIyiHamle, hamleDegerlendir } from './motor.js';
-import { Ses, Karakter, kutla, yurut, MiniOyun, bulmacaVer, sertifika, parcaOynat } from './eglence.js';
+import { Ses, Karakter, kutla, yurut, MiniOyun, bulmacaVer, sertifika, parcaOynat, odevKutusu, sonOdev } from './eglence.js';
 const OGR = [{"v": "qe9pmliafciAKKZKKhNq", "h": 1.0, "n": "Elif", "f": "Merhaba! Ben Elif. Bugün seninle satranç çalışacağız. Önce tanışalım: adın ne ve kaç yaşındasın?"}, {"v": "wRfRD9nLN4QfAuuFAyqY", "h": 1.0, "n": "Can", "f": "Selam! Ben Can. Elif'le birlikte satranç öğreniyorum, şimdi de seninle çalışacağız. Adın ne, kaç yaşındasın?"}, {"v": "pDx8Z50wrzWlatwIixrm", "h": 1.05, "n": "Zıpzıp Tavşan", "f": "Zıp zıp! Merhaba, ben Zıpzıp Tavşan! Hadi hemen tanışalım: adın ne, kaç yaşındasın?"}, {"v": "sJ0xHHPzz1LOio4QNlB0", "h": 1.0, "n": "Satranç Perisi", "f": "Tiling tiling! Merhaba, ben Satranç Perisi! Sihirli değneğimle seni satranç dünyasına götüreceğim. Adın ne, kaç yaşındasın?"}, {"v": "DiI1HGz0OtLfDH3aM4tZ", "h": 0.95, "n": "Bilge Baykuş", "f": "Hu huuu! Merhaba, ben Bilge Baykuş. Satrancın sırlarını birlikte keşfedeceğiz. Adın ne, kaç yaşındasın?"}, {"v": "SzZQNegufmCDR5ddzTaO", "h": 0.8, "n": "Kaplumbağa Dede", "f": "Merhaba evladım, ben Kaplumbağa Dede. Acele etmeyiz, her şeyi yavaş yavaş öğreniriz. Adın ne, kaç yaşındasın?"}, {"v": "xtPlXcRNvdlUVw2QsITM", "h": 1.0, "n": "Kaptan Kale", "f": "Merhaba! Ben Kaptan Kale. Tahtada dümdüz giderim, sen de benimle dosdoğru öğreneceksin! Adın ne, kaç yaşındasın?"}];
 const AJAN = 'agent_7201ma1g1ytyfds842a82s1qeg7d';
 const $ = i => document.getElementById(i);
@@ -364,7 +365,7 @@ const PAKETLER = [
   [6,9,'Taşların dizilişi','Başlangıç dizilişini tahta_kur ile kur: kaleler köşelerde, yanlarında atlar, sonra filler, vezir kendi renginde, şah yanında, piyonlar önde. Sonra "yanlışı bul": bir taşı bilerek yanlış koy, öğrenci bulsun.'],
   [9,15,'Taşların hareketleri','Sırayla kale, fil, vezir, at, piyon, şah: her birini tahtada göster, tekerlemesini söyle, ok_ciz ve tehditleri_goster kullan. At için mini_oyun yildiz_topla (b1, 4 yıldız).'],
   [15,19,'Sorular ve alıştırmalar','Kısa sorular sor (her seferinde bir tane) ve tahtada en az iki alıştırma yaptır: "Fil c1’den nereye gidebilir? Birini oynat", "Atla e5’e git" gibi. Doğruya kutla, yanlışa ipucu ver.'],
-  [19,20,'Kapanış','İki cümlelik özet, küçük bir ödev, veliye kısa rapor. Basamak öğrenildiyse yildiz_yak 1 ve sertifika_ver.']]},
+  [19,20,'Kapanış','İki cümlelik özet, küçük bir ödev, veliye kısa not; sonra odev_ver aracını ozet, odev ve veli_notu ile çağır. Basamak öğrenildiyse yildiz_yak 1 ve sertifika_ver.']]},
  { b:2, ad:'Taşların değeri ve notasyon' },
  { b:3, ad:'Şah, mat ve pat' },
  { b:4, ad:'Özel hamleler: rok, terfi, geçerken alma' },
@@ -388,6 +389,7 @@ let saat = null, basZaman = 0, sonAsama = -1;
 function sureBaslat() {
   basZaman = Date.now(); sonAsama = -1; clearInterval(saat);
   const bildir = m => { try { sohbet && sohbet.sendContextualUpdate(m); } catch (e) {} };
+  setTimeout(() => { const o = sonOdev(); if (o && o.odev) bildir('[Ödev] Geçen ders (' + o.tarih + ') verilen ödev: ' + o.odev + '. Derse önce bu ödevi sorarak, birlikte kısaca kontrol ederek başla; sonra yeni konuya geç. Ödevi yapmadıysa azarlama, birlikte yapın.'); }, 1800);
   setTimeout(() => ogrAdi() && bildir('[Öğrenci] Öğrencinin adı ' + ogrAdi() + '. Adını tekrar sorma; bütün ders boyunca ona adıyla seslen.'), 1200);
   setTimeout(() => bildir('[Mekân] Bugün ders ' + MEKANLAR[mekan].ad + ' manzarasında (' + MEKANLAR[mekan].zaman + '). Ara sıra mekâna uygun benzetmeler yap (örneğin kışta "penguenler gibi sıraya girelim"). Dikey anlatırken kuslar_kondur(dikey) ile ' + MEKANLAR[mekan].dikeyAd + ', yatay anlatırken kuslar_kondur(yatay) ile ' + MEKANLAR[mekan].yatayAd + ' konar; bunları adıyla söyle, mekânı da sohbete kat.'), 900);
   setTimeout(() => bildir('[Ders planı] Bugünkü paket: "' + paket.ad + '". Öğrencinin açık paketleri: ' + acikPaketler().join(', ') + '. Ders 20 dakika sürer, plan: ' + paket.plan.map(([a,b,ad,ne]) => a+'-'+b+'. dakika '+ad+': '+ne)  .join(' | ')), 1500);
@@ -512,6 +514,8 @@ const araclar = {
   mini_oyun: ({ oyun, sure, tas, baslangic, yildiz_sayisi }) => oyun === 'yildiz_topla' ? mini.yildizTopla(tas, baslangic, yildiz_sayisi) : mini.kareBul(sure),
   bulmaca_ver: async ({ tur, en_fazla_puan }) => { try { return await bulmacaVer(tahta, tur, en_fazla_puan); } catch (e) { return 'Bulmaca yüklenemedi: ' + e.message; } },
   sertifika_ver: ({ ad, basamak }) => sertifika(ad, basamak, ogr().n),
+  odev_ver: ({ ozet, odev, veli_notu }) => odevKutusu(ogrAdi(), ogr().n, { ozet, odev, veli_notu }),
+  gecen_odev: () => { const o = sonOdev(); return o ? `Geçen ders (${o.tarih}) verilen ödev: ${o.odev}. Derse bu ödevi sorarak başla.` : 'Kayıtlı ödev yok; bu ilk ders olabilir.'; },
   yildiz_yak: ({ basamak }) => { const r = basamakTamam(basamak); kutla('yildiz', { kok: $('tahta'), karakter }); return r + ' Ekranda yıldız kutlaması yapıldı.'; }
 };
 window.__ozel = { tahta, araclar };
