@@ -470,7 +470,7 @@ function bolumAc(n, bas, bit){
   if(!k){k=document.createElement('div');k.id='bolumKutu';
     k.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;z-index:999;flex-direction:column;gap:10px;padding:12px';
     document.body.appendChild(k);}
-  k.innerHTML='<video id="bolumVideo" controls autoplay playsinline style="max-width:100%;max-height:80vh;border-radius:12px" poster="../cizgi-film/bolum-'+n+'.jpg" src="../cizgi-film/bolum-'+n+'.mp4"></video><button type="button" style="font-size:1.1rem;padding:8px 18px;border-radius:10px;border:0;cursor:pointer">Kapat ve derse dön</button>';
+  k.innerHTML='<video id="bolumVideo" controls autoplay playsinline style="max-width:100%;max-height:80vh;border-radius:12px" poster="../cizgi-film/bolum-'+n+'.jpg" src="../cizgi-film/bolum-'+n+(n===1?'-ders':'')+'.mp4"></video><button type="button" style="font-size:1.1rem;padding:8px 18px;border-radius:10px;border:0;cursor:pointer">Kapat ve derse dön</button>';
   k.style.display='flex';
   const kapat=()=>{const v=document.getElementById('bolumVideo'); if(v) v.pause(); k.style.display='none';};
   k.querySelector('button').onclick=kapat;
