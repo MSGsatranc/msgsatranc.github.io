@@ -104,6 +104,20 @@ body.buyuk #altyazi{font-size:30px}
 #tahtaCerceve:fullscreen{background:#2b1d10;display:flex;flex-direction:column;align-items:center;justify-content:center}
 #tahtaCerceve:fullscreen .dt{max-width:none;width:min(96vw,calc(100vh - 80px))}
 #tahtaCerceve.tam .gezinti button,#tahtaCerceve:fullscreen .gezinti button{font-size:18px!important}
+
+.ucret .tur{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
+.ucret .tur button{min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid #d8c9b0;background:#fff;font:800 16px Nunito,sans-serif;cursor:pointer;color:#2b1d10}
+.ucret .tur button[aria-pressed="true"]{background:#1f6b3a;border-color:#1f6b3a;color:#fff}
+.fiyatlar{width:100%;display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:10px}
+.fiyat{border:2px solid #ffe3a3;border-radius:16px;padding:12px 14px;background:#fffdf6;display:flex;flex-direction:column;gap:4px}
+.fiyat.one{border-color:#1f6b3a;box-shadow:0 0 0 3px rgba(31,107,58,.15)}
+.fiyat h3{margin:0;font:800 18px Nunito,sans-serif;color:#1f6b3a}
+.fiyat .tl{font:900 26px Nunito,sans-serif;color:#2b1d10}
+.fiyat .tl small{font-size:14px;font-weight:700;color:#6b5a48}
+.fiyat p{margin:0;font-size:14px;color:#6b5a48}
+.fiyat .eski{text-decoration:line-through;color:#a08c74;font-size:14px}
+.fiyat button{margin-top:auto;min-height:44px;border:0;border-radius:12px;background:#f2b51d;color:#2b1d10;font:800 16px Nunito,sans-serif;cursor:pointer}
+.kurallar{width:100%;box-sizing:border-box;margin:12px 0 0;padding-left:20px;font-size:14px;color:#4a3a2a}
 .paketler{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
 .paket{border:2px solid #d8c9b0;border-radius:14px;padding:10px 12px;background:#fff;font:700 15px Nunito,sans-serif;text-align:left;cursor:pointer;min-height:44px;color:#2b1d10}
 .paket small{display:block;font-weight:600;color:#6b5a48;margin-top:2px}
@@ -213,6 +227,22 @@ body.buyuk #altyazi{font-size:30px}
 <section class="kart"><h2>🎬 Derse ısınalım: Elif ile Can, birinci bölüm</h2>
 <p class="not">Dersten önce çizgi filmimizin ilk bölümünü izleyebilirsin (yaklaşık 5,5 dakika).</p>
 <video controls playsinline preload="none" poster="../cizgi-film/bolum-1.jpg" src="../cizgi-film/bolum-1.mp4" style="width:100%;border-radius:14px;background:#000"></video></section>
+<section class="kart ucret" id="ucretler" aria-labelledby="ucretBaslik">
+<h2 id="ucretBaslik">💳 Ders paketleri ve ücretler</h2>
+<p class="not" style="margin-top:0">Her ders yaklaşık 20 dakika: önce anlatım, sonra sorular ve alıştırmalar. Ders bitince ödev ve veli notu ekranda çıkar.</p>
+<div class="tur" role="group" aria-label="Ders türü">
+<button type="button" data-tur="n" aria-pressed="true">📘 Normal ders</button>
+<button type="button" data-tur="c" aria-pressed="false">🎬 Çizgi filmli ders</button>
+</div>
+<p class="not" id="turNot" style="width:100%"></p>
+<div class="fiyatlar" id="fiyatlar"></div>
+<ul class="kurallar">
+<li>Günde en fazla 1 ders; iki ders arasında en az 2 gün olur. Böylece ödevlere zaman kalır.</li>
+<li>Aylık paket 8 derstir (haftada 2 ders).</li>
+<li>Eğitim-öğretim yılı paketi Eylül'den Haziran'a kadardır; kullanılmayan dersler saklı kalır. Yazın isteyen aylık paket alabilir.</li>
+</ul>
+<p class="not" id="odemeNot" style="width:100%" role="status" aria-live="polite"></p>
+</section>
 <section class="kart">
 <h2>Bugünkü konun</h2>
 <div class="paketler" id="paketler" role="radiogroup" aria-label="Ders paketi seç"></div>
@@ -737,4 +767,23 @@ window.dersTahtasi = tahta; window.dersAraclari = araclar;
 MSGSayac.goster('ozel-ders', $('sayac'), '📚 Bugüne kadar {n} ders yapıldı');
 </script>
 <script src="../konular/tahta.js"></script>
+
+<script>
+(()=>{const F={n:[['Giriş dersi',200,'Tek ders, tanışma','Seviye belirlenir, ilk konu başlar.',0],['Aylık paket',6000,'8 ders','Ders başı 750 TL',0],['3 aylık paket',16000,'24 ders','2.000 TL kazancınız var',18000],['Eğitim yılı paketi',45000,'9 ay · 72 ders','9.000 TL kazancınız var',54000]],
+c:[['Giriş dersi',200,'Tek ders, tanışma','Seviye belirlenir, ilk konu başlar.',0],['Aylık paket',7500,'8 ders','Ders başı 937,5 TL',0],['3 aylık paket',20000,'24 ders','2.500 TL kazancınız var',22500],['Eğitim yılı paketi',56000,'9 ay · 72 ders','11.500 TL kazancınız var',67500]]};
+const NOT={n:'Normal ders: sade anlatım, tahta, soru ve alıştırmalar. Büyük çocuklar ve yetişkinler için uygun.',c:'Çizgi filmli ders: Elif ile Can bölümleri, teneffüs sahneleri, kupa törenleri ve çocuğun kendi kahramanı. Küçükler için.'};
+const LINK={};/* Shopier bağlantıları buraya: LINK['n-1']='https://www.shopier.com/...' */
+const tl=x=>x.toLocaleString('tr-TR')+' TL';let tur='n';
+function ciz(){const k=document.getElementById('fiyatlar');k.innerHTML='';document.getElementById('turNot').textContent=NOT[tur];
+F[tur].forEach((f,i)=>{const d=document.createElement('div');d.className='fiyat'+(i==1?' one':'');
+d.innerHTML='<h3></h3><div class="tl"></div><p class="ac"></p>'+(f[4]?'<p><span class="eski"></span> yerine</p>':'')+'<p class="ek"></p><button type="button">Satın al</button>';
+d.querySelector('h3').textContent=f[0];d.querySelector('.tl').textContent=tl(f[1]);d.querySelector('.ac').textContent=f[2];d.querySelector('.ek').textContent=f[3];
+if(f[4])d.querySelector('.eski').textContent=tl(f[4]);
+d.querySelector('button').onclick=()=>{const u=LINK[tur+'-'+i];const n=document.getElementById('odemeNot');
+if(u){window.open(u,'_blank','noopener');n.textContent='Ödeme Shopier\'in güvenli sayfasında açıldı. Kart bilgileriniz bu siteye gelmez.';}
+else n.textContent='Kartla ödeme çok yakında bu düğmeden açılacak. Şimdilik bilgi için WhatsApp: 0505 581 35 87';};
+k.appendChild(d);});}
+document.querySelectorAll('.ucret .tur button').forEach(b=>b.onclick=()=>{tur=b.dataset.tur;document.querySelectorAll('.ucret .tur button').forEach(x=>x.setAttribute('aria-pressed',x===b));ciz();});
+ciz();})();
+</script>
 </body></html>
